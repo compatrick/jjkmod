@@ -1,0 +1,13 @@
+{
+  "itemGroup.jjkmod": "JJK Mod Tab",
+  "block.jjkmod.example_block": "Example Block",
+  "item.jjkmod.example_item": "Example Item",
+
+  "jjkmod.configuration.title": "JJK Mod Configs",
+  "jjkmod.configuration.section.jjkmod.common.toml": "JJK Mod Configs",
+  "jjkmod.configuration.section.jjkmod.common.toml.title": "JJK Mod Configs",
+  "jjkmod.configuration.items": "Item List",
+  "jjkmod.configuration.logDirtBlock": "Log Dirt Block",
+  "jjkmod.configuration.magicNumberIntroduction": "Magic Number Text",
+  "jjkmod.configuration.magicNumber": "Magic Number"
+}
