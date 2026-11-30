@@ -20,6 +20,8 @@ spec), *Proposed* (my choice where the spec left room; needs creator approval) o
 | D-013 | 2026-11-29 | Proposed | **Early Hand Sign Guide.** The pause-menu entry and a searchable text guide ship now, generated from the same gesture registry, so entries can't drift out of sync. Animated 3D hands, live finger feedback and practice mode remain Phase 3 deliverables. |
 | D-014 | 2026-11-29 | Fixed | **Dedicated-server safety.** All client and VR code lives in `com.jjkmod.client` and is reached only from the `Dist.CLIENT` entry point. Vivecraft is `compileOnly` and touched only after `ModList.isLoaded("vivecraft")`. A GameTest on the dedicated GameTest server asserts that neither the client entry point nor the VR classes loaded. |
 
+| D-015 | 2026-11-30 | Fixed | **Vivecraft in the dev client.** Vivecraft is loaded in dev runs via `localRuntime`, so it isn't bundled in the JAR. Enabling VR failed with `NoClassDefFoundError: Could not initialize class ...GraphicsHelper`. **Cause:** in dev (non-production), NeoForge wraps Minecraft's `GlDevice` in a `ValidationGpuDevice` (`enableB3DValidationLayer` defaults to true), and Vivecraft's `GraphicsHelper` throws unless the device is a raw `GlDevice`. **Fix:** the `disableB3dValidationLayer` Gradle task runs before every client launch and sets `enableB3DValidationLayer = false` in `run/config/neoforge-client.toml`. Real installs are unaffected because the layer is off in production. Verified 2026-11-30 on an Oculus headset via SteamVR: with the layer off, VR initialized and rendered in a world. |
+
 ## Open questions for the creator
 
 1. **D-003:** which path should we take for real finger tracking? This needs your decision and, later, your headset.

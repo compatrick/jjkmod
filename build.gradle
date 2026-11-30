@@ -41,6 +41,30 @@ base {
 // Mojang ships Java 21 to end users in 1.21.11, so mods should target Java 21.
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
+// In dev runs NeoForge wraps Minecraft's OpenGL GpuDevice in a ValidationGpuDevice (enableB3DValidationLayer defaults
+// to true outside production). Vivecraft 1.21.11-1.3.15 requires the raw GlDevice, so enabling VR fails with
+// "NoClassDefFoundError: Could not initialize class ...GraphicsHelper". The setting lives in run/config (not in git),
+// so this task enforces it before every client launch, including fresh clones. Real installs are unaffected
+// (the layer is off by default in production).
+def neoForgeClientConfig = file('run/config/neoforge-client.toml')
+tasks.register('disableB3dValidationLayer') {
+    description = 'Turns off NeoForge\'s Blaze3D validation layer in the dev client so Vivecraft can start VR.'
+    def cfg = neoForgeClientConfig
+    outputs.upToDateWhen { false }
+    doLast {
+        cfg.parentFile.mkdirs()
+        def setting = 'enableB3DValidationLayer = false'
+        def text = cfg.exists() ? cfg.getText('UTF-8') : ''
+        def updated
+        if (text =~ /(?m)^\s*enableB3DValidationLayer\s*=/) {
+            updated = text.replaceAll(/(?m)^\s*enableB3DValidationLayer\s*=.*$/, setting)
+        } else {
+            updated = text + ((text.isEmpty() || text.endsWith('\n')) ? '' : '\n') + setting + '\n'
+        }
+        if (updated != text) cfg.setText(updated, 'UTF-8')
+    }
+}
+
 neoForge {
     // Specify the version of NeoForge to use.
     version = project.neo_version
@@ -60,6 +84,8 @@ neoForge {
             client()
             // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            // Vivecraft needs the raw OpenGL device; see disableB3dValidationLayer above.
+            taskBefore tasks.named('disableB3dValidationLayer')
         }
 
         server {

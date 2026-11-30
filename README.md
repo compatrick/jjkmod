@@ -35,6 +35,10 @@ gradlew.bat runClient          # launch a dev client with the mod
 
 In IntelliJ, open the folder as a Gradle project and set the Gradle JVM to Java 21.
 
+**VR in the dev client:** Vivecraft is included in dev runs automatically. Start SteamVR with your headset connected
+before `runClient`. Every client launch turns off NeoForge's dev-only Blaze3D validation layer, which otherwise makes
+Vivecraft fail with `Could not initialize class ...GraphicsHelper` ([D-015](docs/DECISIONS.md)).
+
 ### Layout
 - `com.jjkmod.core.*`: platform-independent logic (no Minecraft imports), fully unit tested
 - `com.jjkmod.client.*`: client-only integration (screens, HUD, Vivecraft adapter). Never loaded on servers.
