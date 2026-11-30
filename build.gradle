@@ -98,6 +98,12 @@ neoForge {
             // You can set various levels here.
             // Please read: https://stackoverflow.com/questions/2031163/when-to-use-the-different-log-levels
             logLevel = org.slf4j.event.Level.DEBUG
+
+            // The IDE run configurations launch with @build/moddev/<run>Run*Args.txt files, which ModDevGradle
+            // otherwise only writes during an IDE Gradle sync. A `gradlew clean` (or any wipe of build/) deletes
+            // them and the IntelliJ "Client" run then fails to start. Running the prepare task before every launch
+            // regenerates them (it is up-to-date and near-instant when nothing changed).
+            taskBefore tasks.named("prepare${name.capitalize()}Run")
         }
     }
 
