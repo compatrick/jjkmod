@@ -40,7 +40,7 @@ displayName="${mod_name}" #mandatory
 
 # The description text for the mod (multi line!) (#mandatory)
 description='''
-Example mod description.
+Jujutsu VR: a Jujutsu Kaisen-inspired mod built around hand signs, physical combat and collectible innate techniques. Works with keyboard/mouse and (optionally) Vivecraft VR.
 '''
 
 # The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.
@@ -79,6 +79,14 @@ Example mod description.
     versionRange="${minecraft_version_range}"
     ordering="NONE"
     side="BOTH"
+
+# Vivecraft is optional: VR controller support activates when it is installed.
+[[dependencies.${mod_id}]]
+    modId="vivecraft"
+    type="optional"
+    versionRange="*"
+    ordering="NONE"
+    side="CLIENT"
 
 # Features are specific properties of the game environment, that you may want to declare you require. This example declares
 # that your mod requires GL version 3.2 or higher. Other features will be added. They are side aware so declaring this won't

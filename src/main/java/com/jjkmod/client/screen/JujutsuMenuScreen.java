@@ -1,0 +1,104 @@
+package com.jjkmod.client.screen;
+
+import com.jjkmod.client.ClientController;
+import com.jjkmod.core.calibration.CalibrationProfile;
+import com.jjkmod.core.input.InputCapabilities;
+import com.jjkmod.core.tutorial.OnboardingProgress;
+import com.jjkmod.core.tutorial.TutorialStage;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+
+/**
+ * The Jujutsu menu: opened by R (desktop), a key bound to controller Grip (Vivecraft), or the pinky emergency gesture.
+ * Abilities are added to it in later phases; for now it holds training, guide and comfort settings.
+ */
+public final class JujutsuMenuScreen extends Screen {
+    public JujutsuMenuScreen() {
+        super(Component.translatable("jjkmod.menu.title"));
+    }
+
+    @Override
+    protected void init() {
+        ClientController c = ClientController.get();
+        int cx = width / 2 - 100;
+        int y = height / 2 - 70;
+        int step = 22;
+
+        boolean finished = c.onboarding().map(OnboardingProgress::isFinished).orElse(false);
+        if (c.activeStage() != null) {
+            addRenderableWidget(Button.builder(Component.translatable("jjkmod.menu.skip_stage"), b -> {
+                c.skipCurrentStage(minecraft);
+                rebuildWidgets();
+            }).bounds(cx, y, 200, 20).build());
+        } else if (!finished) {
+            addRenderableWidget(Button.builder(Component.translatable("jjkmod.menu.continue_training"),
+                    b -> c.startOnboarding(minecraft)).bounds(cx, y, 200, 20).build());
+        } else {
+            addRenderableWidget(Button.builder(Component.translatable("jjkmod.menu.replay_training"),
+                    b -> c.replayOnboarding(minecraft)).bounds(cx, y, 200, 20).build());
+        }
+        y += step;
+        addRenderableWidget(Button.builder(Component.translatable("jjkmod.menu.skip_training"), b -> {
+            c.skipOnboarding(minecraft);
+            rebuildWidgets();
+        }).bounds(cx, y, 98, 20).build());
+        addRenderableWidget(Button.builder(Component.translatable("jjkmod.menu.recalibrate"),
+                b -> c.replayStage(minecraft, TutorialStage.CALIBRATION)).bounds(cx + 102, y, 98, 20).build());
+        y += step;
+        addRenderableWidget(Button.builder(Component.translatable("jjkmod.menu.guide"),
+                b -> minecraft.setScreen(new HandSignGuideScreen(this))).bounds(cx, y, 200, 20).build());
+        y += step;
+        addRenderableWidget(Button.builder(turnLabel(c), b -> {
+            c.toggleTurnMode();
+            b.setMessage(turnLabel(c));
+        }).bounds(cx, y, 98, 20).build());
+        addRenderableWidget(Button.builder(crouchLabel(c), b -> {
+            c.locomotion().toggleCrouch();
+            b.setMessage(crouchLabel(c));
+        }).bounds(cx + 102, y, 98, 20).build());
+        y += step;
+        addRenderableWidget(Button.builder(prefLabel(c), b -> {
+            c.cyclePreference();
+            b.setMessage(prefLabel(c));
+        }).bounds(cx, y, 200, 20).build());
+        y += step;
+        addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
+                .bounds(cx, y, 200, 20).build());
+    }
+
+    private static Component turnLabel(ClientController c) {
+        CalibrationProfile p = c.profile();
+        return p.turnMode == CalibrationProfile.TurnMode.SNAP
+                ? Component.translatable("jjkmod.menu.turn_snap", (int) p.snapTurnDegrees)
+                : Component.translatable("jjkmod.menu.turn_smooth");
+    }
+
+    private static Component crouchLabel(ClientController c) {
+        return Component.translatable(c.locomotion().crouchToggled() ? "jjkmod.menu.crouch_on" : "jjkmod.menu.crouch_off");
+    }
+
+    private static Component prefLabel(ClientController c) {
+        return Component.translatable("jjkmod.menu.input_pref",
+                Component.translatable("jjkmod.input.pref." + c.preference().name().toLowerCase()));
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        super.render(g, mouseX, mouseY, partialTick);
+        ClientController c = ClientController.get();
+        g.drawCenteredString(font, title, width / 2, height / 2 - 108, 0xFFFFFFFF);
+        g.drawCenteredString(font, Component.translatable("jjkmod.menu.mode",
+                Component.translatable("jjkmod.input.mode." + c.mode().name().toLowerCase())), width / 2, height / 2 - 94, 0xFF9FD3FF);
+        InputCapabilities caps = c.capabilities();
+        String fingers = caps.fingerTracking() ? "jjkmod.menu.fingers_ok"
+                : c.vivecraftInstalled() ? "jjkmod.menu.fingers_vivecraft" : "jjkmod.menu.fingers_none";
+        g.drawCenteredString(font, Component.translatable(fingers), width / 2, height / 2 - 82, 0xFFAAAAAA);
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+}

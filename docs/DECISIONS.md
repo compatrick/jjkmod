@@ -1,0 +1,27 @@
+# Design decision log
+
+Decisions made while implementing `docs/MASTER_SPEC.md`. **Status** is *Fixed* (verified fact or required by the
+spec), *Proposed* (my choice where the spec left room; needs creator approval) or *Open* (needs a creator decision).
+
+| ID | Date | Status | Decision |
+|---|---|---|---|
+| D-001 | 2026-11-29 | Fixed | **Versions:** Minecraft 1.21.11, NeoForge 21.11.48, Java 21 (Temurin 21.0.13.1), Gradle 9.2.1, ModDevGradle 2.0.149, Vivecraft 1.21.11-1.3.15-neoforge (optional; latest NeoForge 1.21.11 build on Modrinth, published 2026-07-17). All verified by building and launching. |
+| D-002 | 2026-11-29 | Fixed | **Build JDK:** the machine default is JDK 27, which Gradle 9.2.1 cannot run on ("Unsupported class file major version 71"). `gradle/gradle-daemon-jvm.properties` pins the daemon to Java 21, which Minecraft 1.21.11 requires anyway. |
+| D-003 | 2026-11-29 | **Open — blocker** | **No real finger tracking via Vivecraft.** Inspected the Vivecraft 1.21.11-1.3.15 jar: its public API (`VRAPI`, `VRClientAPI`, `VRPose`, `VRBodyPartData`) exposes only body-part position, direction and rotation, plus haptics. It bundles LWJGL's OpenVR skeletal-input classes, but none of Vivecraft's own classes call them. **Consequence:** hand-sign/gesture mode can't run on real hardware yet. The input adapter reports `fingerTracking=false`, so VR players get controller mode and desktop players get keyboard/mouse, both fully functional. The gesture engine is complete and tested with the mock provider. **Options:** (a) add a skeletal/finger API to Vivecraft upstream (cleanest); (b) read OpenVR skeletal input ourselves (must coexist with Vivecraft's action manifest; risky); (c) OpenXR `XR_EXT_hand_tracking` (Vivecraft uses OpenVR, so we'd need a second runtime session; likely infeasible). Needs a creator decision plus headset testing. |
+| D-004 | 2026-11-29 | Proposed | **Jump vs Focused Recharge conflict.** Spec: jump = "open palm upward near waist"; recharge = "both palms up at waist, remain still". Resolved by requiring jump to include a brisk upward lift of the main hand (≥ 0.6 m/s). Recharge requires both hands to be still (≤ 0.15 m/s). |
+| D-005 | 2026-11-29 | Proposed | **Hand roles.** The spec's "left hand" locomotion is authored as the *off* hand, so left-handed players get a mirror (spec: "configurable handedness"). The spec doesn't say which hand turns; I chose the *main* hand so walking and turning work together. |
+| D-006 | 2026-11-29 | Proposed | **Desktop keys.** Phase 1 registers only **R** (Jujutsu Menu = radial/emergency menu). G (gesture mode), V (activate) and B (innate selection) will be added with the abilities they control (Phases 2–4), so no key exists without a function. |
+| D-007 | 2026-11-29 | Proposed | **Tutorial location.** Phase 1's calibration and movement stages run in place in the current world. They involve only harmless actions: no damage, items, rewards or game-mode changes. The Jujutsu High training-ground instance (with state save/restore) arrives with training instances (Phase 3) and structures (Phase 5). |
+| D-008 | 2026-11-29 | Proposed | **Onboarding persistence.** Client-side JSON per player profile UUID in `config/jjkmod/onboarding/` (versioned schema). It grants nothing, so client storage can't be exploited. Server-authoritative progression begins in Phase 2. |
+| D-009 | 2026-11-29 | Fixed (spec) | **Ambiguity.** At runtime, if two gestures match on a shared hand in the same tick, neither progresses. Statically, a unit test asserts the shipped registry has no pair of gestures that a single pose could satisfy. Half-bent fingers (curl between the extended and curled thresholds) satisfy neither state. |
+| D-010 | 2026-11-29 | Proposed | **Seated body scale.** Seated eye height says little about torso size, so seated players' zone geometry scales by measured reach, not eye height. |
+| D-011 | 2026-11-29 | Open | **Artificial turning under Vivecraft.** Snap/smooth gesture turning sets the player's yaw. Under Vivecraft, artificial rotation may need Vivecraft's world-rotation, which isn't in its public API. Unverified; this only matters once hand tracking exists (D-003). |
+| D-012 | 2026-11-29 | Proposed | **Physical crouch.** Triggered when the head drops ≥ 25% below the calibrated eye height (configurable). Seated players never crouch by sitting; everyone has the accessible crouch toggle in the Jujutsu Menu. |
+| D-013 | 2026-11-29 | Proposed | **Early Hand Sign Guide.** The pause-menu entry and a searchable text guide ship now, generated from the same gesture registry, so entries can't drift out of sync. Animated 3D hands, live finger feedback and practice mode remain Phase 3 deliverables. |
+| D-014 | 2026-11-29 | Fixed | **Dedicated-server safety.** All client and VR code lives in `com.jjkmod.client` and is reached only from the `Dist.CLIENT` entry point. Vivecraft is `compileOnly` and touched only after `ModList.isLoaded("vivecraft")`. A GameTest on the dedicated GameTest server asserts that neither the client entry point nor the VR classes loaded. |
+
+## Open questions for the creator
+
+1. **D-003:** which path should we take for real finger tracking? This needs your decision and, later, your headset.
+2. **D-004 / D-005:** do you approve the jump "lift" and turning with the main hand?
+3. **D-006 / D-007:** are you OK with adding G/V/B later, and with running the Phase 1 tutorial in place?

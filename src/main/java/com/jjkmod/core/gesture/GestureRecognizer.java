@@ -1,0 +1,234 @@
+package com.jjkmod.core.gesture;
+
+import com.jjkmod.core.calibration.CalibrationProfile;
+import com.jjkmod.core.input.HandFrame;
+import com.jjkmod.core.input.HandRole;
+import com.jjkmod.core.input.HandSide;
+import com.jjkmod.core.input.InputFrame;
+
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Turns per-tick hand frames into gesture events (spec section 2):
+ * <ul>
+ *   <li>requires deliberate activation: a pose must be held for {@code holdTicks};</li>
+ *   <li>requires release and re-arm before a HOLD gesture can fire again;</li>
+ *   <li>ambiguous poses activate nothing: if two gestures match on a shared hand in the same tick, neither progresses;</li>
+ *   <li>tracking loss immediately cancels active gestures (no grace period) and resets all progress;</li>
+ *   <li>low-confidence hands are treated as untracked.</li>
+ * </ul>
+ */
+public final class GestureRecognizer {
+    private final GestureRegistry registry;
+    private CalibrationProfile profile;
+    private final Map<String, State> states = new HashMap<>();
+    private final EnumSet<HandSide> usableLastTick = EnumSet.noneOf(HandSide.class);
+    private boolean trackingLostThisTick = false;
+
+    private static final class State {
+        int heldTicks;
+        int missedTicks;
+        int releasedTicks;
+        boolean active;
+        boolean needsRearm;
+        HandSide hand;
+    }
+
+    public GestureRecognizer(GestureRegistry registry, CalibrationProfile profile) {
+        this.registry = registry;
+        this.profile = profile;
+        for (GestureDefinition g : registry.all()) states.put(g.id(), new State());
+    }
+
+    public void setProfile(CalibrationProfile p) { profile = p; }
+    public GestureRegistry registry() { return registry; }
+
+    /** True if a previously usable hand became unusable on the last update. */
+    public boolean trackingLostThisTick() { return trackingLostThisTick; }
+
+    public boolean isActive(String id) {
+        State s = states.get(id);
+        return s != null && s.active;
+    }
+
+    /** Cancels everything (e.g. input mode switch, menu opened, player died). Returns ENDED events for active gestures. */
+    public List<GestureEvent> reset(InputFrame frame) {
+        List<GestureEvent> out = new ArrayList<>();
+        for (GestureDefinition g : registry.all()) {
+            State s = states.get(g.id());
+            if (s.active) out.add(new GestureEvent(g, GestureEvent.Kind.ENDED, s.hand, frame));
+            states.put(g.id(), new State());
+        }
+        return out;
+    }
+
+    /**
+     * @param raw     raw provider frame (normalized here with the calibration profile)
+     * @param enabled categories allowed in the current context, or null for all
+     */
+    public List<GestureEvent> update(InputFrame raw, Set<String> enabled) {
+        HandSide dom = profile.dominantHand;
+        InputFrame frame = raw.withHands(profile.normalize(HandSide.LEFT, raw.left()),
+                profile.normalize(HandSide.RIGHT, raw.right()));
+
+        EnumSet<HandSide> usable = EnumSet.noneOf(HandSide.class);
+        for (HandSide side : HandSide.values()) {
+            HandFrame h = frame.hand(side);
+            if (h.tracked() && h.confidence() >= profile.minConfidence) usable.add(side);
+        }
+        EnumSet<HandSide> lost = EnumSet.copyOf(usableLastTick);
+        lost.removeAll(usable);
+        trackingLostThisTick = !lost.isEmpty();
+        usableLastTick.clear();
+        usableLastTick.addAll(usable);
+
+        List<GestureEvent> out = new ArrayList<>();
+
+        // 1. Evaluate raw matches.
+        Map<String, EnumSet<HandSide>> matchedHands = new HashMap<>();
+        Map<String, HandSide> matchedPrimary = new HashMap<>();
+        for (GestureDefinition g : registry.all()) {
+            State s = states.get(g.id());
+            boolean allowed = enabled == null || enabled.contains(g.category());
+
+            // Tracking loss on a hand used by an active gesture cancels it immediately.
+            if (s.active && usesLostHand(g, s, lost, dom)) {
+                out.add(new GestureEvent(g, GestureEvent.Kind.CANCELLED_TRACKING_LOST, s.hand, frame));
+                s.active = false;
+                s.heldTicks = 0;
+                s.missedTicks = 0;
+                s.needsRearm = true;
+                s.releasedTicks = 0;
+                continue;
+            }
+            if (!allowed) continue;
+            HandSide hit = match(g, frame, dom);
+            if (hit != null) {
+                matchedPrimary.put(g.id(), hit);
+                matchedHands.put(g.id(), handsUsed(g, hit, dom));
+            }
+        }
+
+        // 2. Ambiguity: any two matches sharing a hand block each other.
+        Set<String> blocked = new java.util.HashSet<>();
+        List<String> ids = new ArrayList<>(matchedHands.keySet());
+        for (int i = 0; i < ids.size(); i++) {
+            for (int j = i + 1; j < ids.size(); j++) {
+                EnumSet<HandSide> a = EnumSet.copyOf(matchedHands.get(ids.get(i)));
+                a.retainAll(matchedHands.get(ids.get(j)));
+                if (!a.isEmpty()) {
+                    blocked.add(ids.get(i));
+                    blocked.add(ids.get(j));
+                }
+            }
+        }
+
+        // 3. Advance state machines.
+        for (GestureDefinition g : registry.all()) {
+            State s = states.get(g.id());
+            boolean allowed = enabled == null || enabled.contains(g.category());
+            boolean matched = matchedPrimary.containsKey(g.id()) && !blocked.contains(g.id());
+
+            if (!allowed) {
+                if (s.active) out.add(new GestureEvent(g, GestureEvent.Kind.ENDED, s.hand, frame));
+                states.put(g.id(), new State());
+                continue;
+            }
+
+            if (s.needsRearm) {
+                if (matched) {
+                    s.releasedTicks = 0;
+                    continue;
+                }
+                s.releasedTicks++;
+                if (s.releasedTicks >= Math.max(1, g.rearmTicks())) {
+                    s.needsRearm = false;
+                    s.releasedTicks = 0;
+                }
+                continue;
+            }
+
+            if (g.type() == GestureType.HOLD) {
+                if (matched) {
+                    s.heldTicks++;
+                    s.hand = matchedPrimary.get(g.id());
+                    if (s.heldTicks >= g.holdTicks()) {
+                        out.add(new GestureEvent(g, GestureEvent.Kind.TRIGGERED, s.hand, frame));
+                        s.heldTicks = 0;
+                        s.needsRearm = true;
+                    }
+                } else {
+                    s.heldTicks = 0;
+                }
+            } else if (s.active) {
+                if (matched) {
+                    s.missedTicks = 0;
+                    out.add(new GestureEvent(g, GestureEvent.Kind.ACTIVE, s.hand, frame));
+                } else if (++s.missedTicks > g.graceTicks()) {
+                    out.add(new GestureEvent(g, GestureEvent.Kind.ENDED, s.hand, frame));
+                    s.active = false;
+                    s.heldTicks = 0;
+                    s.missedTicks = 0;
+                    s.needsRearm = g.rearmTicks() > 0;
+                } else {
+                    out.add(new GestureEvent(g, GestureEvent.Kind.ACTIVE, s.hand, frame));
+                }
+            } else if (matched) {
+                s.heldTicks++;
+                s.hand = matchedPrimary.get(g.id());
+                if (s.heldTicks >= g.holdTicks()) {
+                    s.active = true;
+                    s.missedTicks = 0;
+                    out.add(new GestureEvent(g, GestureEvent.Kind.STARTED, s.hand, frame));
+                    out.add(new GestureEvent(g, GestureEvent.Kind.ACTIVE, s.hand, frame));
+                }
+            } else {
+                s.heldTicks = 0;
+            }
+        }
+        return out;
+    }
+
+    /** Returns the primary hand side that satisfies the gesture, or null. */
+    private HandSide match(GestureDefinition g, InputFrame f, HandSide dom) {
+        if (g.either() != null) {
+            // Prefer the dominant hand if both match; ambiguity between hands of one gesture is harmless.
+            if (g.either().matches(f.hand(dom), f.headPosition(), f.headYaw(), profile)) return dom;
+            HandSide other = dom.opposite();
+            if (g.either().matches(f.hand(other), f.headPosition(), f.headYaw(), profile)) return other;
+            return null;
+        }
+        if (g.main() != null && !g.main().matches(f.hand(HandRole.MAIN, dom), f.headPosition(), f.headYaw(), profile)) {
+            return null;
+        }
+        if (g.off() != null && !g.off().matches(f.hand(HandRole.OFF, dom), f.headPosition(), f.headYaw(), profile)) {
+            return null;
+        }
+        if (g.twoHanded() && !Double.isNaN(g.maxHandDistance())) {
+            double d = f.left().position().distanceTo(f.right().position());
+            if (d > g.maxHandDistance() * profile.bodyScale()) return null;
+        }
+        return g.main() != null ? dom : dom.opposite();
+    }
+
+    private static EnumSet<HandSide> handsUsed(GestureDefinition g, HandSide primary, HandSide dom) {
+        if (g.either() != null) return EnumSet.of(primary);
+        EnumSet<HandSide> s = EnumSet.noneOf(HandSide.class);
+        if (g.main() != null) s.add(dom);
+        if (g.off() != null) s.add(dom.opposite());
+        return s;
+    }
+
+    private static boolean usesLostHand(GestureDefinition g, State s, Set<HandSide> lost, HandSide dom) {
+        if (lost.isEmpty()) return false;
+        for (HandSide h : handsUsed(g, s.hand == null ? dom : s.hand, dom)) {
+            if (lost.contains(h)) return true;
+        }
+        return false;
+    }
+}

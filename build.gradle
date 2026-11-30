@@ -27,7 +27,11 @@ sourceSets.main.resources {
 }
 
 repositories {
-    // Add here additional repositories if required by some of the dependencies below.
+    // Modrinth's Maven, for compiling against Vivecraft's public API.
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
 }
 
 base {
@@ -116,6 +120,17 @@ configurations {
 }
 
 dependencies {
+    // Vivecraft (optional at runtime). compileOnly: we never bundle it, and all use is behind ModList.isLoaded checks
+    // in client-only classes. Version verified for NeoForge 1.21.11 (see docs/DECISIONS.md).
+    compileOnly "maven.modrinth:vivecraft:${vivecraft_version}"
+
+    // Unit tests for the platform-independent core (gestures, locomotion, calibration, tutorials).
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    // The core uses Gson for data files; same version Minecraft 1.21.11 ships (the test classpath excludes MC libs).
+    testImplementation 'com.google.code.gson:gson:2.13.2'
+
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
     // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"
@@ -173,6 +188,14 @@ publishing {
         maven {
             url "file://${project.projectDir}/repo"
         }
+    }
+}
+
+tasks.named('test', Test).configure {
+    useJUnitPlatform()
+    testLogging {
+        events 'failed'
+        exceptionFormat 'full'
     }
 }
 

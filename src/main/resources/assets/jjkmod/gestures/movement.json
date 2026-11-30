@@ -1,0 +1,61 @@
+{
+  "_comment": "Spec section 2 locomotion gestures. 'off' = non-dominant hand (left for right-handed players). Numbers are tuning defaults.",
+  "gestures": [
+    {
+      "id": "jjkmod:walk",
+      "category": "movement",
+      "type": "continuous",
+      "holdTicks": 3,
+      "graceTicks": 2,
+      "rearmTicks": 2,
+      "hands": {
+        "off": { "pinch": "index", "zone": "waist" }
+      },
+      "guide": {
+        "name": "Walk / Sprint",
+        "instructions": "With your off hand near your waist, pinch thumb and index finger together. Move the pinch away from where you started it to walk in that direction; move farther to sprint. Open the pinch to stop.",
+        "controller": "Use Vivecraft's normal thumbstick/teleport locomotion.",
+        "desktop": "W/A/S/D to walk, sprint key to sprint."
+      }
+    },
+    {
+      "id": "jjkmod:turn",
+      "category": "movement",
+      "type": "continuous",
+      "holdTicks": 3,
+      "graceTicks": 2,
+      "rearmTicks": 2,
+      "hands": {
+        "main": { "pinch": "ring", "zone": "waist" }
+      },
+      "guide": {
+        "name": "Turn",
+        "instructions": "With your main hand near your waist, pinch thumb and ring finger together, then flick your wrist sideways to snap-turn that way (smooth-turn mode: move the pinch sideways and hold). Physical turning always works too.",
+        "controller": "Use Vivecraft's snap/smooth turn on the thumbstick.",
+        "desktop": "Move the mouse."
+      }
+    },
+    {
+      "id": "jjkmod:jump",
+      "category": "movement",
+      "type": "hold",
+      "holdTicks": 1,
+      "rearmTicks": 8,
+      "hands": {
+        "main": {
+          "fingers": { "all": "extended" },
+          "pinch": "none",
+          "palm": "up",
+          "zone": "waist",
+          "motion": { "kind": "up", "minSpeed": 0.6 }
+        }
+      },
+      "guide": {
+        "name": "Jump",
+        "instructions": "Open your main hand flat, palm facing up, near your waist, and lift it upward briskly. (The upward lift keeps it distinct from Focused Recharge, which is both palms up held still.)",
+        "controller": "Vivecraft jump button.",
+        "desktop": "Space."
+      }
+    }
+  ]
+}
