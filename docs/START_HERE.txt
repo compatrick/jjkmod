@@ -1,0 +1,9 @@
+JUJUTSU VR — CLAUDE CODE HANDOFF (v1.1)
+
+1. Extract this ZIP into a folder named JujutsuVR (or copy the contents into your existing project).
+2. Open Claude Code in that folder.
+3. Paste the following prompt:
+
+Read MASTER_SPEC.md in full and inspect both reference images in assets/. This is the authoritative game design document for my Jujutsu VR mod. Build the actual NeoForge project in this folder, not just a plan. First verify Minecraft version, Java, Vivecraft and real finger-tracking compatibility; then implement Phase 1 and run the build/tests. Keep DEVELOPMENT_PROGRESS.md and a decision log. Follow the latest confirmed design rules, treat proposed numbers as configurable, and ask before changing them or resolving major open questions. Do not claim headset testing you have not performed. Create real source files and ultimately an installable JAR. Only ask me to do things requiring my own computer or headset. Work in phases. Include the first-time interactive tutorial and permanent Hand Sign Guide in section 2.1; keep guide entries synchronized with every implemented ability.
+
+The two PNGs are design references, not finished Minecraft assets. The selected golden throne reference is described in the document but was not available as a file.
