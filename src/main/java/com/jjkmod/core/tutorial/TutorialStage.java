@@ -8,10 +8,11 @@ package com.jjkmod.core.tutorial;
 public enum TutorialStage {
     CALIBRATION("Calibration", true),
     MOVEMENT("Movement", true),
-    EMERGENCY_CONTROLS("Emergency controls", false),
-    CURSED_ENERGY("Cursed energy", false),
-    HAND_SIGNS("Hand signs", false),
-    COMBAT("Combat", false),
+    EMERGENCY_CONTROLS("Emergency controls", true),
+    CURSED_ENERGY("Cursed energy", true),
+    HAND_SIGNS("Hand signs", true),
+    COMBAT("Combat", true),
+    /** Flight locomotion is not built yet (spec 2: compact wing gestures still open), so its stage is pending. */
     FLIGHT("Flight", false);
 
     private final String title;

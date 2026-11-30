@@ -51,7 +51,42 @@ public final class Payloads {
         @Override public Type<FocusRequest> type() { return TYPE; }
     }
 
+    /** Cast a universal technique (gesture, menu or V key: same server validation for all). */
+    public record CastRequest(String techniqueId) implements CustomPacketPayload {
+        public static final Type<CastRequest> TYPE = typeOf("cast");
+        public static final StreamCodec<ByteBuf, CastRequest> CODEC =
+                ByteBufCodecs.stringUtf8(128).map(CastRequest::new, CastRequest::techniqueId);
+        @Override public Type<CastRequest> type() { return TYPE; }
+    }
+
+    /** Training ground control: action "preview" (guide practice of techniqueId), "combat" (onboarding drill), "leave". */
+    public record TrainingRequest(String action, String techniqueId) implements CustomPacketPayload {
+        public static final Type<TrainingRequest> TYPE = typeOf("training");
+        public static final StreamCodec<ByteBuf, TrainingRequest> CODEC = StreamCodec.composite(
+                ByteBufCodecs.stringUtf8(32), TrainingRequest::action,
+                ByteBufCodecs.stringUtf8(128), TrainingRequest::techniqueId,
+                TrainingRequest::new);
+        @Override public Type<TrainingRequest> type() { return TYPE; }
+    }
+
+    /** Onboarding stage 4: spend a little energy on a harmless demonstration pulse. */
+    public record TutorialPulse() implements CustomPacketPayload {
+        public static final Type<TutorialPulse> TYPE = typeOf("tutorial_pulse");
+        public static final StreamCodec<ByteBuf, TutorialPulse> CODEC = StreamCodec.unit(new TutorialPulse());
+        @Override public Type<TutorialPulse> type() { return TYPE; }
+    }
+
     // ------------------------------------------------------------------ server -> client
+
+    /** Training session status (JSON) for the training HUD; active=false means the session ended. */
+    public record TrainingStatus(String json, boolean active) implements CustomPacketPayload {
+        public static final Type<TrainingStatus> TYPE = typeOf("training_status");
+        public static final StreamCodec<ByteBuf, TrainingStatus> CODEC = StreamCodec.composite(
+                ByteBufCodecs.stringUtf8(8192), TrainingStatus::json,
+                ByteBufCodecs.BOOL, TrainingStatus::active,
+                TrainingStatus::new);
+        @Override public Type<TrainingStatus> type() { return TYPE; }
+    }
 
     /** Full progression snapshot (the player's own data only). */
     public record ProgressionSync(String json, boolean creative) implements CustomPacketPayload {

@@ -45,14 +45,33 @@ public final class ProgressionJson {
             throw new CorruptProgressionException("Progression schema " + v + " is newer than this mod supports ("
                     + ProgressionData.SCHEMA_VERSION + ")", null);
         }
-        // v0 -> v1: nothing to transform yet; future migrations go here, one step at a time.
-        o.addProperty("schemaVersion", ProgressionData.SCHEMA_VERSION);
+        // One step at a time, so any old save reaches the current schema.
+        if (v < 1) {
+            v = 1; // v0 -> v1: nothing to transform (pre-release data without a version field)
+        }
+        if (v < 2) {
+            // v1 -> v2: universal techniques. Existing players have learned nothing yet.
+            if (!o.has("learned")) o.add("learned", new com.google.gson.JsonArray());
+            if (!o.has("creativeLearned")) o.add("creativeLearned", new com.google.gson.JsonArray());
+            if (!o.has("cooldowns")) o.add("cooldowns", new JsonObject());
+            if (!o.has("trainingRewarded")) o.add("trainingRewarded", new com.google.gson.JsonArray());
+            v = 2;
+        }
+        o.addProperty("schemaVersion", v);
     }
 
     public static ProgressionData sanitize(ProgressionData d) {
         if (d.owned == null) d.owned = new LinkedHashSet<>();
         if (d.creativeOwned == null) d.creativeOwned = new LinkedHashSet<>();
         if (d.duplicates == null) d.duplicates = new LinkedHashMap<>();
+        if (d.learned == null) d.learned = new LinkedHashSet<>();
+        if (d.creativeLearned == null) d.creativeLearned = new LinkedHashSet<>();
+        if (d.cooldowns == null) d.cooldowns = new LinkedHashMap<>();
+        if (d.trainingRewarded == null) d.trainingRewarded = new LinkedHashSet<>();
+        d.learned.remove(null);
+        d.creativeLearned.remove(null);
+        d.trainingRewarded.remove(null);
+        d.cooldowns.entrySet().removeIf(e -> e.getKey() == null || e.getValue() == null);
         d.owned.remove(null);
         d.creativeOwned.remove(null);
         if (d.equipped != null && !d.owned.contains(d.equipped)) d.equipped = null;

@@ -19,6 +19,7 @@ public record GestureDefinition(
         HandConstraint off,
         HandConstraint either,
         double maxHandDistance,
+        double minHandDistance,
         String name,
         String instructions,
         String controllerInstructions,

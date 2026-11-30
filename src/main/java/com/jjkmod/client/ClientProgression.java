@@ -60,6 +60,7 @@ public final class ClientProgression {
         event.register(Payloads.ProgressionSync.TYPE, ClientProgression::onSync);
         event.register(Payloads.SpinResult.TYPE, ClientProgression::onSpinResult);
         event.register(Payloads.EnergySync.TYPE, ClientProgression::onEnergy);
+        event.register(Payloads.TrainingStatus.TYPE, ClientTraining::onStatus);
     }
 
     private static void onSync(Payloads.ProgressionSync msg, IPayloadContext ctx) {

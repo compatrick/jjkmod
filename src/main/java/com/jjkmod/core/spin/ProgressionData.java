@@ -14,7 +14,8 @@ import java.util.Set;
  * fields ("no creative contamination", Phase 2 exit test).
  */
 public final class ProgressionData {
-    public static final int SCHEMA_VERSION = 1;
+    /** v1: Phase 2 collection/energy. v2: universal techniques (learned, cooldowns, training rewards). */
+    public static final int SCHEMA_VERSION = 2;
 
     public int schemaVersion = SCHEMA_VERSION;
 
@@ -42,6 +43,16 @@ public final class ProgressionData {
     /** Current cursed energy. */
     public double energy;
 
+    // ---- universal techniques (v2)
+    /** Legitimately learned universal techniques (via scroll training). Permanent. */
+    public Set<String> learned = new LinkedHashSet<>();
+    /** Techniques "learned" while in Creative: test only, never progression. */
+    public Set<String> creativeLearned = new LinkedHashSet<>();
+    /** Technique id -> server game tick when it is ready again. Survives innate switching, relogging and training. */
+    public Map<String, Long> cooldowns = new LinkedHashMap<>();
+    /** Techniques whose one-time first-training capacity reward was already granted (anti-farming). */
+    public Set<String> trainingRewarded = new LinkedHashSet<>();
+
     public ProgressionData copy() {
         ProgressionData c = new ProgressionData();
         c.schemaVersion = schemaVersion;
@@ -57,6 +68,10 @@ public final class ProgressionData {
         c.creativeSpins = creativeSpins;
         c.earnedCapacity = earnedCapacity;
         c.energy = energy;
+        c.learned = new LinkedHashSet<>(learned);
+        c.creativeLearned = new LinkedHashSet<>(creativeLearned);
+        c.cooldowns = new LinkedHashMap<>(cooldowns);
+        c.trainingRewarded = new LinkedHashSet<>(trainingRewarded);
         return c;
     }
 }

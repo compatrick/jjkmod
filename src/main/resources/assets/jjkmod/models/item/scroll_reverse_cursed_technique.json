@@ -1,0 +1,1 @@
+{ "parent": "minecraft:item/generated", "textures": { "layer0": "jjkmod:item/scroll_reverse_cursed_technique" } }

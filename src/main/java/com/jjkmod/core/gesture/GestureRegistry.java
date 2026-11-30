@@ -103,14 +103,18 @@ public final class GestureRegistry {
             throw new GestureFormatException(id + ": 'either' cannot be combined with 'main'/'off'");
         }
         double maxDist = o.has("maxHandDistance") ? o.get("maxHandDistance").getAsDouble() : Double.NaN;
-        if (!Double.isNaN(maxDist) && (main == null || off == null)) {
-            throw new GestureFormatException(id + ": maxHandDistance requires both main and off hands");
+        double minDist = o.has("minHandDistance") ? o.get("minHandDistance").getAsDouble() : Double.NaN;
+        if ((!Double.isNaN(maxDist) || !Double.isNaN(minDist)) && (main == null || off == null)) {
+            throw new GestureFormatException(id + ": hand distance limits require both main and off hands");
+        }
+        if (!Double.isNaN(maxDist) && !Double.isNaN(minDist) && minDist >= maxDist) {
+            throw new GestureFormatException(id + ": minHandDistance must be below maxHandDistance");
         }
 
         JsonObject guide = o.has("guide") ? o.getAsJsonObject("guide") : new JsonObject();
         String name = str(guide, "name", id);
         return new GestureDefinition(id, str(o, "category", "general"), type, hold, rearm, grace, main, off, either,
-                maxDist, name, str(guide, "instructions", ""), str(guide, "controller", ""), str(guide, "desktop", ""));
+                maxDist, minDist, name, str(guide, "instructions", ""), str(guide, "controller", ""), str(guide, "desktop", ""));
     }
 
     private static HandConstraint parseHand(String id, JsonObject h) {

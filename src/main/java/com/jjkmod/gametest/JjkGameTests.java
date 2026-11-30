@@ -9,6 +9,9 @@ import com.jjkmod.core.spin.ProgressionService;
 import com.jjkmod.core.spin.Rng;
 import com.jjkmod.registry.ModAttachments;
 import com.jjkmod.server.ServerProgression;
+import com.jjkmod.server.ServerTechniques;
+import com.jjkmod.server.TrainingManager;
+import com.jjkmod.core.technique.TechniqueService;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.FunctionGameTestInstance;
@@ -43,6 +46,8 @@ public final class JjkGameTests {
             DeferredRegister.create(Registries.TEST_FUNCTION, JjkMod.MODID);
 
     private static final Map<String, Consumer<GameTestHelper>> TESTS = new LinkedHashMap<>();
+    /** Per-test time limits (default 40 ticks). */
+    private static final Map<String, Integer> MAX_TICKS = new java.util.HashMap<>();
 
     static {
         TESTS.put("dedicated_server_safety", JjkGameTests::dedicatedServerSafety);
@@ -51,8 +56,15 @@ public final class JjkGameTests {
         TESTS.put("survival_spins_save_and_pity", JjkGameTests::survivalSpinsSaveAndPity);
         TESTS.put("creative_spins_isolated", JjkGameTests::creativeSpinsIsolated);
         TESTS.put("leaving_creative_reverts_equip", JjkGameTests::leavingCreativeRevertsEquip);
+        TESTS.put("technique_cast_survival_rules", JjkGameTests::techniqueCastSurvivalRules);
+        TESTS.put("training_enter_safe_and_return", JjkGameTests::trainingEnterSafeAndReturn);
+        TESTS.put("training_refused_during_combat", JjkGameTests::trainingRefusedDuringCombat);
+        TESTS.put("barrier_fills_air_and_expires", JjkGameTests::barrierFillsAirAndExpires);
+        TESTS.put("scrolls_registered", JjkGameTests::scrollsRegistered);
+        MAX_TICKS.put("barrier_fills_air_and_expires", 360);
         TESTS.forEach((name, fn) -> FUNCTIONS.register(name, () -> fn));
     }
+
 
     public static void register(IEventBus modBus) {
         FUNCTIONS.register(modBus);
@@ -64,7 +76,7 @@ public final class JjkGameTests {
         for (String name : TESTS.keySet()) {
             ResourceKey<Consumer<GameTestHelper>> fn = ResourceKey.create(Registries.TEST_FUNCTION, id(name));
             event.registerTest(id(name), new FunctionGameTestInstance(fn,
-                    new TestData<>(env, id("empty"), 40, 0, true)));
+                    new TestData<>(env, id("empty"), MAX_TICKS.getOrDefault(name, 40), 0, true)));
         }
     }
 
@@ -144,6 +156,117 @@ public final class JjkGameTests {
         p.setGameMode(GameType.SURVIVAL);
         helper.assertTrue(d.creativeEquipped == null, "creative equip survived leaving Creative");
         helper.assertTrue("jjkmod:cloning".equals(d.equipped), "legit equip changed");
+        helper.succeed();
+    }
+
+    // ------------------------------------------------------------------ Phase 3
+
+    /** Survival rules through the real server cast pipeline: learned, energy cost, cooldown, pending technique. */
+    private static void techniqueCastSurvivalRules(GameTestHelper helper) {
+        ServerPlayer p = helper.makeMockServerPlayerInLevel();
+        ProgressionData d = p.getData(ModAttachments.PROGRESSION);
+        d.owned.add("jjkmod:cloning");
+        d.equipped = "jjkmod:cloning";
+        d.energy = 1000;
+        var survival = com.jjkmod.core.energy.CursedEnergy.Mode.SURVIVAL;
+        String rct = ServerTechniques.RCT;
+        helper.assertTrue(ServerTechniques.castAs(p, rct, survival) == TechniqueService.CastCheck.NOT_LEARNED,
+                "unlearned technique was castable in survival");
+        d.learned.add(rct);
+        helper.assertTrue(ServerTechniques.castAs(p, rct, survival) == TechniqueService.CastCheck.OK, "learned RCT not castable");
+        helper.assertTrue(Math.abs(d.energy - 700) < 1e-6, "RCT should cost 300, energy now " + d.energy);
+        helper.assertTrue(d.cooldowns.containsKey(rct), "cooldown not started");
+        helper.assertTrue(ServerTechniques.castAs(p, rct, survival) == TechniqueService.CastCheck.COOLDOWN, "cooldown ignored");
+        helper.assertTrue("jjkmod:cloning".equals(d.equipped), "casting changed the equipped innate");
+        helper.assertTrue(ServerTechniques.castAs(p, "jjkmod:domain_amplification", survival)
+                == TechniqueService.CastCheck.UNAVAILABLE, "pending technique was castable");
+        helper.succeed();
+    }
+
+    /** Enter training: moved to the private dimension; nothing can be hurt there; leaving restores everything. */
+    private static void trainingEnterSafeAndReturn(GameTestHelper helper) {
+        // The GameTest world has no datapack dimensions, so the Nether stands in for jjkmod:training here.
+        TrainingManager.useDimensionForTests(net.minecraft.world.level.Level.NETHER);
+        try {
+            trainingEnterSafeAndReturnBody(helper);
+        } finally {
+            TrainingManager.useDimensionForTests(null);
+        }
+    }
+
+    private static void trainingEnterSafeAndReturnBody(GameTestHelper helper) {
+        ServerPlayer p = helper.makeMockServerPlayerInLevel();
+        net.minecraft.server.level.ServerLevel home = p.level();
+        double hx = p.getX(), hz = p.getZ();
+        p.setHealth(15f);
+        var r = TrainingManager.startTechnique(p, ServerTechniques.RCT, true);
+        helper.assertTrue(r == TrainingManager.StartResult.OK, "start failed: " + r);
+        helper.assertTrue(p.level().dimension() == net.minecraft.world.level.Level.NETHER, "not moved to the training dimension");
+        helper.assertTrue(TrainingManager.inSession(p), "no session");
+        helper.assertTrue(!p.getData(ModAttachments.TRAINING_RETURN).isEmpty(), "return point not persisted");
+        helper.assertTrue(p.getHealth() <= p.getMaxHealth() / 2f + 0.01f, "RCT drill should halve health");
+
+        // Damage is impossible inside training (Hardcore safety), shown on a mob that is not invulnerable.
+        net.minecraft.server.level.ServerLevel training = p.level();
+        var zombie = net.minecraft.world.entity.EntityType.ZOMBIE.create(training, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+        zombie.snapTo(p.getX() + 3, p.getY(), p.getZ());
+        training.addFreshEntity(zombie);
+        float before = zombie.getHealth();
+        zombie.hurtServer(training, training.damageSources().generic(), 5f);
+        helper.assertTrue(zombie.getHealth() == before, "damage was dealt inside training");
+        zombie.discard();
+
+        TrainingManager.leave(p);
+        helper.assertTrue(p.level() == home, "not returned to the original dimension");
+        helper.assertTrue(Math.abs(p.getX() - hx) < 0.01 && Math.abs(p.getZ() - hz) < 0.01, "not returned to the original spot");
+        helper.assertTrue(Math.abs(p.getHealth() - 15f) < 0.01f, "health not restored: " + p.getHealth());
+        helper.assertTrue(p.getData(ModAttachments.TRAINING_RETURN).isEmpty(), "return point not cleared");
+        helper.assertTrue(!TrainingManager.inSession(p), "session still active");
+        helper.succeed();
+    }
+
+    /** Training can't be used to escape an active fight. */
+    private static void trainingRefusedDuringCombat(GameTestHelper helper) {
+        ServerPlayer p = helper.makeMockServerPlayerInLevel();
+        ServerProgression.markCombat(p);
+        var r = TrainingManager.startTechnique(p, ServerTechniques.RCT, true);
+        helper.assertTrue(r == TrainingManager.StartResult.IN_COMBAT, "entered training during combat: " + r);
+        helper.assertTrue(p.level().dimension() != TrainingManager.TRAINING, "player was moved anyway");
+        helper.succeed();
+    }
+
+    /** Basic Barrier only fills air, and the wall removes itself after its duration (scheduled block ticks). */
+    private static void barrierFillsAirAndExpires(GameTestHelper helper) {
+        ServerPlayer p = helper.makeMockServerPlayerInLevel();
+        // Stand inside this test's own area (the default position is spawn-protected for non-op players).
+        net.minecraft.world.phys.Vec3 at = helper.absoluteVec(new net.minecraft.world.phys.Vec3(0.5, 0, 0.5));
+        p.snapTo(at.x, at.y, at.z, 0f, 0f);
+        ProgressionData d = p.getData(ModAttachments.PROGRESSION);
+        d.learned.add(ServerTechniques.BARRIER);
+        d.owned.add("jjkmod:limitless");
+        d.equipped = "jjkmod:limitless";
+        d.energy = 6000;
+        var check = ServerTechniques.castAs(p, ServerTechniques.BARRIER, com.jjkmod.core.energy.CursedEnergy.Mode.SURVIVAL);
+        helper.assertTrue(check == TechniqueService.CastCheck.OK, "barrier cast failed: " + check);
+        net.minecraft.core.BlockPos front = p.blockPosition().relative(p.getDirection(), 2);
+        var veil = com.jjkmod.registry.ModContent.BARRIER_VEIL.get();
+        helper.assertTrue(p.level().getBlockState(front).is(veil), "no barrier block in front of the player");
+        int duration = (int) ServerTechniques.SERVICE.roster().get(ServerTechniques.BARRIER).orElseThrow()
+                .durationTicks(com.jjkmod.core.energy.CursedEnergy.Mode.SURVIVAL);
+        helper.runAfterDelay(duration + 5, () -> {
+            helper.assertTrue(!p.level().getBlockState(front).is(veil), "barrier did not expire");
+            helper.succeed();
+        });
+    }
+
+    /** One scroll per available technique, none for the pending one. */
+    private static void scrollsRegistered(GameTestHelper helper) {
+        var scrolls = com.jjkmod.registry.ModContent.SCROLLS;
+        helper.assertTrue(scrolls.size() == 6, "expected 6 scrolls, got " + scrolls.size());
+        helper.assertTrue(!scrolls.containsKey("jjkmod:domain_amplification"), "pending technique has a scroll");
+        for (var e : scrolls.entrySet()) {
+            helper.assertTrue(e.getValue().get().techniqueId().equals(e.getKey()), "scroll mapped to wrong technique");
+        }
         helper.succeed();
     }
 

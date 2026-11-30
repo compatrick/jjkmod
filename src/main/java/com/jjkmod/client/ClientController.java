@@ -5,6 +5,11 @@ import com.jjkmod.JjkModClient;
 import com.jjkmod.client.screen.CalibrationScreen;
 import com.jjkmod.client.screen.CollectionScreen;
 import com.jjkmod.client.screen.JujutsuMenuScreen;
+import com.jjkmod.client.screen.TechniquesScreen;
+import com.jjkmod.core.technique.TechniqueRoster;
+import com.jjkmod.core.tutorial.TaskList;
+import com.jjkmod.network.Payloads;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import com.jjkmod.client.screen.OnboardingOfferScreen;
 import com.jjkmod.client.vr.VivecraftCompat;
 import com.jjkmod.core.calibration.CalibrationProfile;
@@ -66,6 +71,13 @@ public final class ClientController {
     private CalibrationSession calibration;
     private MovementTutorial movement;
 
+    private TaskList stageTasks;
+    private float lastEnergy = -1;
+    private int focusTicks;
+    private final java.util.Set<String> viewedEntries = new java.util.HashSet<>();
+    private long combatSessionsSeen;
+    private String selectedTechnique;
+
     private MoveIntent intent = MoveIntent.NONE;
     private boolean focusSent;
     private boolean spinnerOnJoin;
@@ -119,9 +131,13 @@ public final class ClientController {
 
         if (mode.usesGestures() && frame != null && mc.screen == null) {
             List<GestureEvent> events = recognizer.update(frame, null);
+            // Forming a technique sign suspends gesture locomotion (spec 2).
+            locomotion.setSuspended(recognizer.anyInProgress("technique"));
             intent = locomotion.update(frame, events, recognizer.trackingLostThisTick());
             for (GestureEvent e : events) {
-                if (e.kind() == GestureEvent.Kind.TRIGGERED && e.is("jjkmod:emergency_menu")) openMenu(mc);
+                if (e.kind() != GestureEvent.Kind.TRIGGERED) continue;
+                if (e.is("jjkmod:emergency_menu")) openMenu(mc);
+                TechniqueRoster.defaults().byGesture(e.gesture().id()).ifPresent(t -> castTechnique(t.id()));
             }
             if (intent.turnDegrees() != 0) player.setYRot(player.getYRot() + (float) intent.turnDegrees());
         } else {
@@ -134,6 +150,7 @@ public final class ClientController {
 
         while (JjkModClient.MENU_KEY.consumeClick()) openMenu(mc);
         while (JjkModClient.COLLECTION_KEY.consumeClick()) mc.setScreen(new CollectionScreen(null));
+        while (JjkModClient.CAST_KEY.consumeClick()) onCastKey(mc);
 
         // Focused recharge: both-palms gesture (hand tracking) or held key. Sent only on change; server verifies stillness.
         boolean focusing = mc.screen == null && (mode.usesGestures()
@@ -194,8 +211,66 @@ public final class ClientController {
             MoveIntent observed = new MoveIntent(mv.y, -mv.x, player.isSprinting(), k.jump(), player.isCrouching(), 0);
             movement.tick(observed, moved, yawDelta);
             if (movement.isComplete()) completeStage(mc, TutorialStage.MOVEMENT);
+        } else if (activeStage == TutorialStage.EMERGENCY_CONTROLS && stageTasks != null) {
+            if (mc.screen instanceof JujutsuMenuScreen) stageTasks.complete("open_menu");
+            else if (stageTasks.isDone("open_menu") && mc.screen == null) stageTasks.complete("close_menu");
+            if (stageTasks.isComplete()) completeStage(mc, TutorialStage.EMERGENCY_CONTROLS);
+        } else if (activeStage == TutorialStage.CURSED_ENERGY && stageTasks != null) {
+            if (ClientProgression.equipped().isPresent()) stageTasks.complete("have_innate");
+            var e = ClientProgression.energy();
+            if (lastEnergy >= 0 && e.energy() < lastEnergy - 50) stageTasks.complete("spend");
+            lastEnergy = e.energy();
+            if (stageTasks.isDone("spend") && e.focused() && ++focusTicks >= 40) stageTasks.complete("recharge");
+            if (stageTasks.isComplete()) completeStage(mc, TutorialStage.CURSED_ENERGY);
+        } else if (activeStage == TutorialStage.HAND_SIGNS && stageTasks != null) {
+            if (viewedEntries.size() >= 3) stageTasks.complete("view_three");
+            if (stageTasks.isComplete() && mc.screen == null) completeStage(mc, TutorialStage.HAND_SIGNS);
+        } else if (activeStage == TutorialStage.COMBAT && stageTasks != null) {
+            if (ClientTraining.active() && "COMBAT".equals(ClientTraining.str("kind"))) stageTasks.complete("enter_drill");
+            if (ClientTraining.sessionCounter() != combatSessionsSeen) {
+                combatSessionsSeen = ClientTraining.sessionCounter();
+                if (ClientTraining.lastCombatCompleted()) stageTasks.complete("finish_drill");
+            }
+            if (stageTasks.isComplete()) completeStage(mc, TutorialStage.COMBAT);
         }
     }
+
+    // ------------------------------------------------------------------ techniques
+
+    /** Same server pipeline for gesture, menu and V key (spec 2: identical validation for all routes). */
+    public void castTechnique(String id) {
+        ClientPacketDistributor.sendToServer(new Payloads.CastRequest(id));
+    }
+
+    public String selectedTechnique() { return selectedTechnique; }
+
+    public void selectTechnique(String id) { selectedTechnique = id; }
+
+    private void onCastKey(Minecraft mc) {
+        if (activeStage == TutorialStage.CURSED_ENERGY && stageTasks != null && !stageTasks.isDone("spend")) {
+            ClientPacketDistributor.sendToServer(new Payloads.TutorialPulse());
+            return;
+        }
+        if (selectedTechnique == null) {
+            mc.setScreen(new TechniquesScreen(null)); // nothing selected yet: let the player pick
+        } else {
+            castTechnique(selectedTechnique);
+        }
+    }
+
+    public InputFrame lastFrame() { return lastFrame; }
+    public GestureRecognizer recognizer() { return recognizer; }
+
+    public void onGuideOpened() {
+        if (activeStage == TutorialStage.HAND_SIGNS && stageTasks != null) stageTasks.complete("open_guide");
+    }
+
+    public void onGuideEntryViewed(String techniqueId) {
+        viewedEntries.add(techniqueId);
+    }
+
+    /** Task keys and completion for the HUD (stages 3-6). */
+    public TaskList stageTasks() { return stageTasks; }
 
     private static boolean isChoiceStep(CalibrationSession.Step s) {
         return s == CalibrationSession.Step.HANDEDNESS || s == CalibrationSession.Step.POSTURE;
@@ -278,8 +353,35 @@ public final class ClientController {
                 movement = new MovementTutorial();
                 mc.setScreen(null);
             }
+            case EMERGENCY_CONTROLS -> {
+                stageTasks = new TaskList("open_menu", "close_menu");
+                mc.setScreen(null);
+            }
+            case CURSED_ENERGY -> {
+                stageTasks = new TaskList("have_innate", "spend", "recharge");
+                lastEnergy = -1;
+                focusTicks = 0;
+                mc.setScreen(null);
+            }
+            case HAND_SIGNS -> {
+                stageTasks = new TaskList("open_guide", "view_three");
+                viewedEntries.clear();
+                mc.setScreen(null);
+            }
+            case COMBAT -> {
+                // Safe drill in a private training ground against harmless dummies.
+                stageTasks = new TaskList("enter_drill", "finish_drill");
+                combatSessionsSeen = ClientTraining.sessionCounter();
+                mc.setScreen(null);
+                ClientTraining.requestCombat();
+            }
             default -> stopStage();
         }
+    }
+
+    /** Retry entering the combat drill (e.g. after being refused for being in combat). */
+    public void retryCombatDrill() {
+        if (activeStage == TutorialStage.COMBAT && !ClientTraining.active()) ClientTraining.requestCombat();
     }
 
     private void finishCalibration(Minecraft mc) {
@@ -303,6 +405,7 @@ public final class ClientController {
 
     private void stopStage() {
         activeStage = null;
+        stageTasks = null;
         calibration = null;
         movement = null;
     }

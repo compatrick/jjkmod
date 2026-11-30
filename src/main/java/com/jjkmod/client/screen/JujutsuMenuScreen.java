@@ -51,9 +51,33 @@ public final class JujutsuMenuScreen extends Screen {
         addRenderableWidget(Button.builder(Component.translatable("jjkmod.menu.recalibrate"),
                 b -> c.replayStage(minecraft, TutorialStage.CALIBRATION)).bounds(cx + 102, y, 98, 20).build());
         y += step;
+        addRenderableWidget(Button.builder(Component.translatable("jjkmod.menu.techniques"),
+                b -> minecraft.setScreen(new TechniquesScreen(this))).bounds(cx, y, 98, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("jjkmod.menu.guide"),
-                b -> minecraft.setScreen(new HandSignGuideScreen(this))).bounds(cx, y, 200, 20).build());
+                b -> minecraft.setScreen(new HandSignGuideScreen(this))).bounds(cx + 102, y, 98, 20).build());
         y += step;
+        // Context actions (shown only when relevant), to the right of the main column.
+        int ax = cx + 206;
+        int ay = height / 2 - 70;
+        if (com.jjkmod.client.ClientTraining.active()) {
+            addRenderableWidget(Button.builder(Component.translatable("jjkmod.menu.leave_training"), b -> {
+                com.jjkmod.client.ClientTraining.requestLeave();
+                onClose();
+            }).bounds(ax, ay, 110, 20).build());
+            ay += step;
+        }
+        if (c.activeStage() == com.jjkmod.core.tutorial.TutorialStage.COMBAT && !com.jjkmod.client.ClientTraining.active()) {
+            addRenderableWidget(Button.builder(Component.translatable("jjkmod.menu.combat_drill"), b -> {
+                c.retryCombatDrill();
+                onClose();
+            }).bounds(ax, ay, 110, 20).build());
+            ay += step;
+        }
+        if (c.activeStage() == com.jjkmod.core.tutorial.TutorialStage.CURSED_ENERGY) {
+            addRenderableWidget(Button.builder(Component.translatable("jjkmod.menu.energy_pulse"), b -> {
+                net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new com.jjkmod.network.Payloads.TutorialPulse());
+            }).bounds(ax, ay, 110, 20).build());
+        }
         addRenderableWidget(Button.builder(turnLabel(c), b -> {
             c.toggleTurnMode();
             b.setMessage(turnLabel(c));

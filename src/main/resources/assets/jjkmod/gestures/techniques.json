@@ -1,0 +1,113 @@
+{
+  "_comment": "Universal technique signs (spec section 12, reference: docs/assets/jujutsu_vr_hand_signs_infographic.png). Category 'technique' suspends gesture locomotion while a sign is being formed. Domain Amplification has no gesture until the creator decides its rules.",
+  "gestures": [
+    {
+      "id": "jjkmod:rct",
+      "category": "technique",
+      "type": "hold",
+      "holdTicks": 40,
+      "rearmTicks": 10,
+      "hands": {
+        "main": {
+          "fingers": { "index": "extended", "middle": "extended", "ring": "curled", "pinky": "curled" },
+          "pinch": "none",
+          "zone": "chest"
+        }
+      },
+      "guide": {
+        "name": "Reverse Cursed Technique",
+        "instructions": "Hold your index and middle fingers together and extended, ring and pinky curled, pointing toward the centre of your chest (no contact needed). Hold for 2 seconds to heal.",
+        "controller": "Open the Jujutsu Menu (Grip) > Techniques, point at Reverse Cursed Technique and press Trigger.",
+        "desktop": "Jujutsu Menu (R) > Techniques > Cast, or select it and press V."
+      }
+    },
+    {
+      "id": "jjkmod:simple_domain",
+      "category": "technique",
+      "type": "hold",
+      "holdTicks": 15,
+      "rearmTicks": 10,
+      "maxHandDistance": 0.12,
+      "hands": {
+        "main": { "fingers": { "thumb": "extended", "index": "extended", "middle": "curled", "ring": "curled", "pinky": "curled" }, "zone": "chest" },
+        "off": { "fingers": { "thumb": "extended", "index": "extended", "middle": "curled", "ring": "curled", "pinky": "curled" }, "zone": "chest" }
+      },
+      "guide": {
+        "name": "Simple Domain",
+        "instructions": "In front of your chest, touch your thumb tips together and your index tips together to form a diamond, other fingers curled. Hold for 0.75 seconds.",
+        "controller": "Jujutsu Menu (Grip) > Techniques > Simple Domain.",
+        "desktop": "Jujutsu Menu (R) > Techniques > Cast, or select it and press V."
+      }
+    },
+    {
+      "id": "jjkmod:black_flash_prime",
+      "category": "technique",
+      "type": "hold",
+      "holdTicks": 4,
+      "rearmTicks": 6,
+      "maxHandDistance": 0.12,
+      "hands": {
+        "main": { "fingers": { "all": "curled" }, "zone": "front" },
+        "off": { "fingers": { "all": "curled" }, "zone": "front" }
+      },
+      "guide": {
+        "name": "Black Flash",
+        "instructions": "Make two fists in front of you and press the knuckles together to prime, then strike a target 0.4-0.8 seconds later. Too early or too late is a normal hit.",
+        "controller": "Prime from Jujutsu Menu (Grip) > Techniques > Black Flash, then attack with your weapon hand in the timing window.",
+        "desktop": "Select Black Flash and press V to prime, then left-click to attack in the timing window."
+      }
+    },
+    {
+      "id": "jjkmod:reinforcement",
+      "category": "technique",
+      "type": "hold",
+      "holdTicks": 10,
+      "rearmTicks": 10,
+      "hands": {
+        "main": { "fingers": { "all": "curled" }, "zone": "chest" },
+        "off": { "fingers": { "all": "curled" }, "zone": "chest" }
+      },
+      "guide": {
+        "name": "Cursed Energy Reinforcement",
+        "instructions": "Close both fists and cross your forearms in an X over your chest. Hold for half a second.",
+        "controller": "Jujutsu Menu (Grip) > Techniques > Cursed Energy Reinforcement.",
+        "desktop": "Jujutsu Menu (R) > Techniques > Cast, or select it and press V."
+      }
+    },
+    {
+      "id": "jjkmod:detection",
+      "category": "technique",
+      "type": "hold",
+      "holdTicks": 10,
+      "rearmTicks": 10,
+      "hands": {
+        "main": { "fingers": { "index": "extended", "middle": "extended", "ring": "curled", "pinky": "curled" }, "zone": "temple" },
+        "off": { "fingers": { "all": "extended" }, "pinch": "none" }
+      },
+      "guide": {
+        "name": "Cursed Energy Detection",
+        "instructions": "Hold two fingers (index and middle) beside your temple, without touching your head or headset, and open your other palm. Hold for half a second.",
+        "controller": "Jujutsu Menu (Grip) > Techniques > Cursed Energy Detection.",
+        "desktop": "Jujutsu Menu (R) > Techniques > Cast, or select it and press V."
+      }
+    },
+    {
+      "id": "jjkmod:barrier",
+      "category": "technique",
+      "type": "hold",
+      "holdTicks": 15,
+      "rearmTicks": 10,
+      "minHandDistance": 0.15,
+      "hands": {
+        "main": { "fingers": { "thumb": "extended", "index": "extended", "middle": "curled", "ring": "curled", "pinky": "curled" }, "zone": "front" },
+        "off": { "fingers": { "thumb": "extended", "index": "extended", "middle": "curled", "ring": "curled", "pinky": "curled" }, "zone": "front" }
+      },
+      "guide": {
+        "name": "Basic Barrier Technique",
+        "instructions": "Make an L with thumb and index on both hands and hold them apart in front of you to frame a rectangle. Hold for 0.75 seconds.",
+        "controller": "Jujutsu Menu (Grip) > Techniques > Basic Barrier Technique.",
+        "desktop": "Jujutsu Menu (R) > Techniques > Cast, or select it and press V."
+      }
+    }
+  ]
+}

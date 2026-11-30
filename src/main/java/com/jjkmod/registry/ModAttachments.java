@@ -35,6 +35,13 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<ProgressionData>> PROGRESSION = TYPES.register("progression",
             () -> AttachmentType.builder(ProgressionData::new).serialize(PROGRESSION_CODEC).copyOnDeath().build());
 
+    /**
+     * Where to send a player back to after training (JSON of ReturnSnapshot; "" when not training). Persisted so a
+     * crash or disconnect during training still restores the player on next login.
+     */
+    public static final Supplier<AttachmentType<String>> TRAINING_RETURN = TYPES.register("training_return",
+            () -> AttachmentType.builder(() -> "").serialize(Codec.STRING.fieldOf("json"), s -> !s.isEmpty()).build());
+
     public static void register(IEventBus modBus) {
         TYPES.register(modBus);
     }

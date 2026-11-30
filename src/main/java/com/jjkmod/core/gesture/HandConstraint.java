@@ -87,6 +87,87 @@ public final class HandConstraint {
         };
     }
 
+    /** One line of live feedback: what is required and whether the current hand satisfies it. */
+    public record Check(String requirement, boolean ok) {}
+
+    /**
+     * Per-requirement breakdown for the Hand Sign Guide's live feedback (spec 2.1: "highlighting incorrectly
+     * positioned fingers or low-confidence tracking"). Uses exactly the same thresholds as {@link #matches}.
+     */
+    public java.util.List<Check> explain(HandFrame hand, Vec3d head, double headYaw, CalibrationProfile p) {
+        java.util.List<Check> out = new java.util.ArrayList<>();
+        boolean tracked = hand.tracked();
+        out.add(new Check("Hand tracked", tracked));
+        out.add(new Check("Tracking confidence", tracked && hand.confidence() >= p.minConfidence));
+        for (Finger f : Finger.values()) {
+            FingerState want = fingers.get(f);
+            if (want == FingerState.ANY) continue;
+            double c = hand.curl(f);
+            boolean ok = tracked && (want == FingerState.EXTENDED ? c <= p.extendedMaxCurl : c >= p.curledMinCurl);
+            out.add(new Check(cap(f.name()) + " " + want.name().toLowerCase(java.util.Locale.ROOT), ok));
+        }
+        if (pinch != null) {
+            boolean ok = tracked;
+            for (Finger f : Finger.PINCHABLE) {
+                double v = hand.pinch(f);
+                ok &= f == pinch ? v >= p.pinchOn : v <= p.pinchOff;
+            }
+            out.add(new Check(pinch == NO_PINCH ? "No fingertips pinched" : "Thumb pinching " + cap(pinch.name()), ok));
+        }
+        if (zone != Zone.ANY) {
+            Zone actual = BodyZones.classify(hand.position(), head, headYaw, p.bodyScale());
+            out.add(new Check("Hand near " + zone.name().toLowerCase(java.util.Locale.ROOT), tracked && actual == zone));
+        }
+        Vec3d fwd = Vec3d.forwardFromYaw(headYaw);
+        if (palm != PalmDirection.ANY) {
+            out.add(new Check("Palm facing " + palm.name().toLowerCase(java.util.Locale.ROOT),
+                    tracked && PalmDirection.classify(hand.palmNormal(), fwd) == palm));
+        }
+        if (motion != MotionKind.ANY) {
+            Vec3d v = hand.velocity();
+            boolean ok = tracked && switch (motion) {
+                case STILL -> v.length() <= maxSpeed;
+                case UP -> v.y() >= minSpeed;
+                case DOWN -> -v.y() >= minSpeed;
+                case LATERAL -> Math.abs(v.dot(Vec3d.rightFromYaw(headYaw))) >= minSpeed;
+                case FORWARD -> v.dot(fwd) >= minSpeed;
+                case ANY -> true;
+            };
+            out.add(new Check(describeMotion(), ok));
+        }
+        return out;
+    }
+
+    /** Precise, human-readable requirements (no live data), for the guide's instruction panel. */
+    public java.util.List<String> describe() {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        for (Finger f : Finger.values()) {
+            FingerState s = fingers.get(f);
+            if (s != FingerState.ANY) out.add(cap(f.name()) + ": " + s.name().toLowerCase(java.util.Locale.ROOT));
+        }
+        if (pinch == NO_PINCH) out.add("No fingertips touching the thumb");
+        else if (pinch != null) out.add("Thumb tip touching the " + pinch.name().toLowerCase(java.util.Locale.ROOT) + " tip");
+        if (zone != Zone.ANY) out.add("Position: near your " + zone.name().toLowerCase(java.util.Locale.ROOT));
+        if (palm != PalmDirection.ANY) out.add("Palm facing " + palm.name().toLowerCase(java.util.Locale.ROOT));
+        if (motion != MotionKind.ANY) out.add(describeMotion());
+        return out;
+    }
+
+    private String describeMotion() {
+        return switch (motion) {
+            case STILL -> "Keep the hand still";
+            case UP -> String.format(java.util.Locale.ROOT, "Lift upward briskly (>= %.1f m/s)", minSpeed);
+            case DOWN -> String.format(java.util.Locale.ROOT, "Move downward briskly (>= %.1f m/s)", minSpeed);
+            case LATERAL -> String.format(java.util.Locale.ROOT, "Flick sideways (>= %.1f m/s)", minSpeed);
+            case FORWARD -> String.format(java.util.Locale.ROOT, "Push forward (>= %.1f m/s)", minSpeed);
+            case ANY -> "Any movement";
+        };
+    }
+
+    private static String cap(String s) {
+        return s.charAt(0) + s.substring(1).toLowerCase(java.util.Locale.ROOT);
+    }
+
     /**
      * Conservative static check: could a single hand pose satisfy both constraints at once?
      * Returns true unless some requirement provably excludes the other.

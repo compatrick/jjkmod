@@ -2,6 +2,7 @@
   "_comment": "Gesture registry index. Every file listed here is loaded by GestureRegistry; add new ability files here.",
   "files": [
     "movement.json",
-    "system.json"
+    "system.json",
+    "techniques.json"
   ]
 }

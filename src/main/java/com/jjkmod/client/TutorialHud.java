@@ -38,6 +38,20 @@ public final class TutorialHud {
             lines.add(new Line(s.instruction(), 0xFFFFFFFF));
             if (s.stepProgress() > 0) lines.add(new Line(bar(s.stepProgress()), 0xFF9FD3FF));
             s.error().ifPresent(e -> lines.add(new Line(e, 0xFFFF7777)));
+        } else if (c.stageTasks() != null) {
+            lines.add(new Line(Component.translatable("jjkmod.tutorial.intro." + stage.name().toLowerCase()).getString(), 0xFFDDDDDD));
+            String mode = c.mode().name().toLowerCase();
+            var tasks = c.stageTasks();
+            for (String key : tasks.keys()) {
+                boolean done = tasks.isDone(key);
+                boolean current = tasks.current().map(key::equals).orElse(false);
+                String modeKey = "jjkmod.tutorial.task." + key + "." + mode;
+                String text = net.minecraft.client.resources.language.I18n.exists(modeKey)
+                        ? Component.translatable(modeKey).getString()
+                        : Component.translatable("jjkmod.tutorial.task." + key).getString();
+                lines.add(new Line((done ? "[x] " : current ? "> " : "[ ] ") + text,
+                        done ? 0xFF77DD77 : current ? 0xFFFFFFFF : 0xFF999999));
+            }
         } else if (stage == TutorialStage.MOVEMENT && c.movement() != null) {
             MovementTutorial m = c.movement();
             for (MovementTutorial.Task t : MovementTutorial.Task.values()) {

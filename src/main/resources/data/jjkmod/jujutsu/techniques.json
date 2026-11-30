@@ -1,0 +1,75 @@
+{
+  "_comment": "Universal techniques (spec section 12). Costs/cooldowns/durations are proposed tuning defaults (DECISIONS D-030). status: available | pending_rules. Creative: no cost, no cooldown. Training: 'practice' successful casts, then the 'objective' simulation.",
+  "techniques": [
+    {
+      "id": "jjkmod:reverse_cursed_technique", "name": "Reverse Cursed Technique", "gesture": "jjkmod:rct",
+      "status": "available",
+      "cost": { "survival": 300, "hardcore": 300 },
+      "cooldown": { "survival": 3, "hardcore": 6 },
+      "duration": { "survival": 0, "hardcore": 0 },
+      "power": 6,
+      "description": "Convert cursed energy into positive energy to heal 3 hearts.",
+      "training": { "practice": 2, "objective": "heal_to_full" }
+    },
+    {
+      "id": "jjkmod:simple_domain", "name": "Simple Domain", "gesture": "jjkmod:simple_domain",
+      "status": "available",
+      "cost": { "survival": 400, "hardcore": 600 },
+      "cooldown": { "survival": 20, "hardcore": 40 },
+      "duration": { "survival": 30, "hardcore": 15 },
+      "power": 5,
+      "description": "A protective circle (radius 5) that temporarily blocks guaranteed-hit domain effects. Strong domains can overwhelm it.",
+      "training": { "practice": 1, "objective": "survive_shrine" }
+    },
+    {
+      "id": "jjkmod:black_flash", "name": "Black Flash", "gesture": "jjkmod:black_flash_prime",
+      "status": "available",
+      "cost": { "survival": 100, "hardcore": 100 },
+      "cooldown": { "survival": 2, "hardcore": 3 },
+      "duration": { "survival": 0, "hardcore": 0 },
+      "power": 2.5,
+      "description": "Prime by pressing your fists' knuckles together, then land a melee strike 0.4-0.8 s later for 2.5x damage.",
+      "training": { "practice": 1, "objective": "black_flash_hit" }
+    },
+    {
+      "id": "jjkmod:ce_reinforcement", "name": "Cursed Energy Reinforcement", "gesture": "jjkmod:reinforcement",
+      "status": "available",
+      "cost": { "survival": 250, "hardcore": 250 },
+      "cooldown": { "survival": 30, "hardcore": 45 },
+      "duration": { "survival": 20, "hardcore": 15 },
+      "power": 1,
+      "description": "Reinforce your body: Resistance and Strength for a short time.",
+      "training": { "practice": 1, "objective": "cast" }
+    },
+    {
+      "id": "jjkmod:ce_detection", "name": "Cursed Energy Detection", "gesture": "jjkmod:detection",
+      "status": "available",
+      "cost": { "survival": 150, "hardcore": 150 },
+      "cooldown": { "survival": 15, "hardcore": 20 },
+      "duration": { "survival": 10, "hardcore": 10 },
+      "power": 32,
+      "description": "Sense curses (hostile creatures) within 32 blocks, visible only to you.",
+      "training": { "practice": 1, "objective": "detect_hidden" }
+    },
+    {
+      "id": "jjkmod:basic_barrier", "name": "Basic Barrier Technique", "gesture": "jjkmod:barrier",
+      "status": "available",
+      "cost": { "survival": 300, "hardcore": 300 },
+      "cooldown": { "survival": 20, "hardcore": 30 },
+      "duration": { "survival": 15, "hardcore": 10 },
+      "power": 5,
+      "description": "Raise a temporary 5x3 barrier wall in front of you. It only fills empty space and respects build protection.",
+      "training": { "practice": 2, "objective": "cast" }
+    },
+    {
+      "id": "jjkmod:domain_amplification", "name": "Domain Amplification", "gesture": "",
+      "status": "pending_rules",
+      "cost": { "survival": 0, "hardcore": 0 },
+      "cooldown": { "survival": 0, "hardcore": 0 },
+      "duration": { "survival": 0, "hardcore": 0 },
+      "power": 0,
+      "description": "Surrounds the body, bypasses Infinity on contact and weakens incoming techniques. Rules and gesture await the creator's decision.",
+      "training": { "practice": 0, "objective": "cast" }
+    }
+  ]
+}

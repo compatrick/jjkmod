@@ -27,7 +27,13 @@ class TutorialTest {
         p.complete(TutorialStage.CALIBRATION);
         assertEquals(TutorialStage.MOVEMENT, p.next().orElseThrow());
         p.complete(TutorialStage.MOVEMENT);
-        assertTrue(p.isFinished(), "unimplemented stages must not block completion");
+        assertEquals(TutorialStage.EMERGENCY_CONTROLS, p.next().orElseThrow(), "stages run in the confirmed order");
+        p.complete(TutorialStage.EMERGENCY_CONTROLS);
+        p.complete(TutorialStage.CURSED_ENERGY);
+        p.complete(TutorialStage.HAND_SIGNS);
+        assertEquals(TutorialStage.COMBAT, p.next().orElseThrow());
+        p.complete(TutorialStage.COMBAT);
+        assertTrue(p.isFinished(), "unimplemented stages (Flight) must not block completion");
     }
 
     @Test

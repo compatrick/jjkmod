@@ -56,6 +56,28 @@ public final class GestureRecognizer {
         return s != null && s.active;
     }
 
+    /** Hold progress 0..1 of a gesture currently being formed (for live feedback). */
+    public double holdProgress(String id) {
+        State s = states.get(id);
+        GestureDefinition g = registry.get(id).orElse(null);
+        if (s == null || g == null) return 0;
+        if (s.active) return 1;
+        return Math.min(1.0, s.heldTicks / (double) g.holdTicks());
+    }
+
+    /**
+     * True while any gesture of {@code category} is being held or is active. Gesture locomotion is suspended during
+     * technique signs (spec 2: "Combat gestures temporarily suspend conflicting movement input").
+     */
+    public boolean anyInProgress(String category) {
+        for (GestureDefinition g : registry.all()) {
+            if (!g.category().equals(category)) continue;
+            State s = states.get(g.id());
+            if (s.active || s.heldTicks > 0) return true;
+        }
+        return false;
+    }
+
     /** Cancels everything (e.g. input mode switch, menu opened, player died). Returns ENDED events for active gestures. */
     public List<GestureEvent> reset(InputFrame frame) {
         List<GestureEvent> out = new ArrayList<>();
@@ -209,9 +231,10 @@ public final class GestureRecognizer {
         if (g.off() != null && !g.off().matches(f.hand(HandRole.OFF, dom), f.headPosition(), f.headYaw(), profile)) {
             return null;
         }
-        if (g.twoHanded() && !Double.isNaN(g.maxHandDistance())) {
+        if (g.twoHanded()) {
             double d = f.left().position().distanceTo(f.right().position());
-            if (d > g.maxHandDistance() * profile.bodyScale()) return null;
+            if (!Double.isNaN(g.maxHandDistance()) && d > g.maxHandDistance() * profile.bodyScale()) return null;
+            if (!Double.isNaN(g.minHandDistance()) && d < g.minHandDistance() * profile.bodyScale()) return null;
         }
         return g.main() != null ? dom : dom.opposite();
     }

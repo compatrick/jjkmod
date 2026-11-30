@@ -63,10 +63,54 @@ public final class ServerProgression {
         r.playToServer(Payloads.EquipRequest.TYPE, Payloads.EquipRequest.CODEC, (p, ctx) -> handle(ctx, sp -> handleEquip(sp, p.innateId())));
         r.playToServer(Payloads.TargetRequest.TYPE, Payloads.TargetRequest.CODEC, (p, ctx) -> handle(ctx, sp -> handleTarget(sp, p.innateId())));
         r.playToServer(Payloads.FocusRequest.TYPE, Payloads.FocusRequest.CODEC, (p, ctx) -> handle(ctx, sp -> focusInput.put(sp.getUUID(), p.focusing())));
+        r.playToServer(Payloads.CastRequest.TYPE, Payloads.CastRequest.CODEC, (p, ctx) -> handle(ctx, sp -> ServerTechniques.cast(sp, p.techniqueId())));
+        r.playToServer(Payloads.TrainingRequest.TYPE, Payloads.TrainingRequest.CODEC, (p, ctx) -> handle(ctx, sp -> handleTraining(sp, p)));
+        r.playToServer(Payloads.TutorialPulse.TYPE, Payloads.TutorialPulse.CODEC, (p, ctx) -> handle(ctx, ServerProgression::handlePulse));
         // Client handlers are registered separately on the client (JjkModClient) so servers never load client code.
         r.playToClient(Payloads.ProgressionSync.TYPE, Payloads.ProgressionSync.CODEC);
         r.playToClient(Payloads.SpinResult.TYPE, Payloads.SpinResult.CODEC);
         r.playToClient(Payloads.EnergySync.TYPE, Payloads.EnergySync.CODEC);
+        r.playToClient(Payloads.TrainingStatus.TYPE, Payloads.TrainingStatus.CODEC);
+    }
+
+    private static void handleTraining(ServerPlayer sp, Payloads.TrainingRequest req) {
+        switch (req.action()) {
+            case "preview" -> TrainingManager.startTechnique(sp, req.techniqueId(), true);
+            case "combat" -> TrainingManager.startCombat(sp);
+            case "leave" -> TrainingManager.leave(sp);
+            default -> { }
+        }
+    }
+
+    /** Cost of the onboarding "cursed energy pulse": a harmless demo cast for tutorial stage 4 (D-033). */
+    public static final double PULSE_COST = 100;
+    private static final Map<UUID, Long> lastPulse = new HashMap<>();
+
+    private static void handlePulse(ServerPlayer p) {
+        long now = p.level().getGameTime();
+        Long last = lastPulse.get(p.getUUID());
+        if (last != null && now - last < 20) return;
+        lastPulse.put(p.getUUID(), now);
+        ProgressionData d = data(p);
+        double max = SERVICE.maxEnergy(d, p.isCreative());
+        if (!CursedEnergy.trySpend(d, PULSE_COST, max, energyMode(p))) {
+            p.displayClientMessage(net.minecraft.network.chat.Component.translatable("jjkmod.pulse.no_energy"), true);
+            return;
+        }
+        p.level().sendParticles(net.minecraft.core.particles.ParticleTypes.SOUL_FIRE_FLAME, p.getX(), p.getY() + 1, p.getZ(),
+                25, 0.5, 0.5, 0.5, 0.05);
+        syncEnergy(p, true);
+    }
+
+    /** Records combat for the player now (damage events call this; GameTests use it directly). */
+    public static void markCombat(ServerPlayer p) {
+        lastCombatTick.put(p.getUUID(), p.level().getGameTime());
+    }
+
+    /** True if the player dealt or took damage within the last {@code ticks} ticks. */
+    public static boolean inCombat(ServerPlayer p, int ticks) {
+        Long combat = lastCombatTick.get(p.getUUID());
+        return combat != null && p.level().getGameTime() - combat < ticks;
     }
 
     private static void handle(IPayloadContext ctx, java.util.function.Consumer<ServerPlayer> action) {
@@ -214,8 +258,6 @@ public final class ServerProgression {
      * simply don't receive UI updates; server-side state is unaffected.
      */
     private static void send(ServerPlayer p, net.minecraft.network.protocol.common.custom.CustomPacketPayload payload) {
-        if (p.connection != null && p.connection.hasChannel(payload)) {
-            PacketDistributor.sendToPlayer(p, payload);
-        }
+        PacketHelper.send(p, payload);
     }
 }

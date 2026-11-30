@@ -5,6 +5,8 @@ import com.jjkmod.client.ClientProgression;
 import com.jjkmod.client.EnergyHud;
 import com.jjkmod.client.JjkClientConfig;
 import com.jjkmod.client.TutorialHud;
+import com.jjkmod.client.TrainingHud;
+import com.jjkmod.client.ClientTraining;
 import com.jjkmod.client.screen.HandSignGuideScreen;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
@@ -42,6 +44,9 @@ public class JjkModClient {
     /** Spec section 2 desktop proposal: B = innate selection (collection). */
     public static final KeyMapping COLLECTION_KEY = new KeyMapping("key.jjkmod.collection", InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_B, CATEGORY);
+    /** Spec section 2 desktop proposal: V = activate the selected technique. */
+    public static final KeyMapping CAST_KEY = new KeyMapping("key.jjkmod.cast", InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_V, CATEGORY);
     /** Hold to focus-recharge cursed energy (keyboard/controller equivalent of both palms up). */
     public static final KeyMapping FOCUS_KEY = new KeyMapping("key.jjkmod.focus", InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_Z, CATEGORY);
@@ -63,6 +68,7 @@ public class JjkModClient {
         event.register(MENU_KEY);
         event.register(COLLECTION_KEY);
         event.register(FOCUS_KEY);
+        event.register(CAST_KEY);
     }
 
     private static void registerHud(RegisterGuiLayersEvent event) {
@@ -70,6 +76,7 @@ public class JjkModClient {
         event.registerAbove(VanillaGuiLayers.PLAYER_HEALTH, Identifier.fromNamespaceAndPath(JjkMod.MODID, "cursed_energy"),
                 EnergyHud::render);
         event.registerAboveAll(Identifier.fromNamespaceAndPath(JjkMod.MODID, "tutorial"), TutorialHud::render);
+        event.registerAboveAll(Identifier.fromNamespaceAndPath(JjkMod.MODID, "training"), TrainingHud::render);
     }
 
     private static void onClientTick(ClientTickEvent.Post event) {
@@ -82,6 +89,7 @@ public class JjkModClient {
 
     private static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientProgression.clear();
+        ClientTraining.clear();
         EnergyHud.reset();
     }
 

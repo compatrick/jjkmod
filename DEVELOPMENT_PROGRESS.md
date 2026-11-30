@@ -12,41 +12,42 @@ been verified on a headset.
 |---|---|---|
 | 1 | Compatibility, build scaffold, input/gesture/locomotion prototype, calibration tutorial | **Done except headset items.** Finger tracking is blocked (D-003). |
 | 2 | Save model, spinner, collection, pity, CE HUD | **Done. Automated tests pass; in-game UI needs a playtest.** |
-| 3 | Universal techniques, onboarding, Hand Sign Guide | Early guide and onboarding framework exist |
+| 3 | Universal techniques, first-time onboarding and Hand Sign Guide | **Done except Domain Amplification (awaiting rules, D-029) and the Flight stage (D-033). Automated tests pass; in-game playtest needed.** |
 | 4–10 | Innates … release | Not started |
 
-## Phase 2 checklist
+## Phase 3 checklist
 
-- [x] 37-innate roster as data (`data/jjkmod/jujutsu/innates.json`), validated: tier counts, spinnable grades, unique ids
-- [x] Server-authoritative save model: versioned JSON in a player attachment, migrations, sanitizing, copied on death, corrupt data logged for recovery
-- [x] Spinner: unlimited free spins; tier odds 40/30/20/9/1; Calamity/Signature/Divine never rolled
-- [x] Pity: soft after 50, guaranteed by spin 100, resets on Special; target selector with weighted hard-pity roll (60/40)
-- [x] Unlocks saved automatically; spinning never deletes unlocks; duplicates counted (no reward yet)
-- [x] Collection: grade tabs, hidden "???" silhouettes, unlock hints, equip (ownership checked by the server)
-- [x] Creative separation: test spins/equips never touch legitimate progress; reverts on leaving Creative
-- [x] Cursed energy: grade base capacity + earned capacity; passive/focused regen per mode; combat penalty; no refill by switching; Creative infinite
-- [x] CE HUD: blue animated bar above hearts, grows with capacity, drains right-to-left, stacks layers, low-energy pulse, ∞ in Creative, configurable position/scale
-- [x] Networking: request/response payloads, spin rate limit, client-only handlers registered on the client
-- [x] Admin commands `/jujutsu progression get|reset`, `/jujutsu energy fill` (gamemaster permission, audit-logged)
-- [x] Title-screen spinner entry, Jujutsu Menu entries, B = collection, Z = focused recharge
-- [ ] In-game playtest of spinner/collection/HUD (desktop and VR). **Needs a person.**
+- [x] Universal technique roster as data: 6 playable plus Domain Amplification listed as pending; all 7 on the God checklist
+- [x] Six technique signs in the gesture registry, still conflict-free (static test over all 11 gestures)
+- [x] One server cast pipeline for gesture, menu and V key: learned, energy cost, cooldown, rate limit; Creative free
+- [x] Effects: RCT heal, Simple Domain circle (state for Phase 6 domains), Black Flash timing window and damage, Reinforcement buffs, private Detection markers, Basic Barrier wall that removes itself on schedule
+- [x] Cast without switching innates; cooldowns independent of the innate, unaffected by training
+- [x] Training scrolls (6 items, creative tab) open a private training dimension: practice casts, then a simulation (heal to full, block a simulated Malevolent Shrine, land Black Flash on a dummy, find hidden curses, or cast)
+- [x] Training safety: no damage (Hardcore-safe), no block/item changes, no entry during combat, state and location restored (also after disconnect or crash), no duplicate rewards, locked previews grant nothing
+- [x] Onboarding stages 3–6 (emergency controls, cursed energy, hand signs, combat drill), all skippable and replayable; stage 7 Flight pending
+- [x] Hand Sign Guide: every gesture and technique; animated front/side demos; exact requirements; hold time; live feedback (needs finger tracking); controller and keyboard routes; status and requirements; Practice button (safe preview)
+- [ ] Domain Amplification. **Blocked on creator rules (D-029).**
+- [ ] Survival scroll source. **Phase 5, or a creator decision (D-034).**
+- [ ] In-game playtest of techniques, training ground and guide (desktop and VR). **Needs a person.**
 
 ## Test results, 2026-11-30
 
 | Command | Result |
 |---|---|
-| `gradlew.bat test` | **111 tests, 0 failures**: Phase 1's 70, plus Spinner 13, Progression 13, CursedEnergy 9, EnergyBarLayout 5 |
-| Mutation check (creative spins write to `owned`; pity never resets; equipping refills energy) | Each was caught by a failing test; source restored |
-| `gradlew.bat runGameTestServer` | **All 7 required tests passed**: Phase 1's 2 (dedicated-server safety, gesture registry), plus `progression_save_roundtrip`, `survival_spins_save_and_pity`, `creative_spins_isolated`, `leaving_creative_reverts_equip`, plus the built-in `minecraft:always_pass` |
-| `gradlew.bat build` | Success. JAR: `build/libs/jjkmod-0.1.0.jar` (Vivecraft not bundled) |
-| Client launch | **Not run for Phase 2.** SteamVR was running and Vivecraft would have taken over the headset. Phase 1's desktop launch was clean. |
+| `gradlew.bat test` | **141 tests, 0 failures**: Phases 1–2's 111, plus Technique 16, Training 8, TaskList 3, LiveFeedback 3 |
+| Mutation check (repeat training rewards, previews grant techniques, practice costs energy, training allows damage, combat lock removed) | Each was caught by a failing test (3 unit tests, 2 GameTests); source restored |
+| `gradlew.bat runGameTestServer` | **All 12 required tests passed**: Phase 2's 7, plus `technique_cast_survival_rules`, `training_enter_safe_and_return`, `training_refused_during_combat`, `barrier_fills_air_and_expires` (waits for real expiry), `scrolls_registered` |
+| `gradlew.bat build` | Success. JAR: `build/libs/jjkmod-0.1.0.jar` |
+| Client launch | **Not run for Phase 3.** SteamVR was running and Vivecraft would have taken over the headset. |
 
 ### Bugs found and fixed while testing
-- A Payloads helper named `type()` was hidden by each record's own `type()` method (compile error). Renamed it to `typeOf`.
-- Sending progression to a connection without the mod's channel threw an exception (3 GameTests failed). Sends are now
-  guarded by channel negotiation (D-028).
+- Moved/renamed 1.21.11 APIs: `Zombie` is now in `monster.zombie`, and entity tags use `getTags()`.
+- The GameTest world has no data-pack dimensions, so the training test uses a stand-in dimension (D-036).
+- The barrier GameTest player stood in spawn protection, so the barrier correctly refused to build. The test now
+  stands in its own area.
+- Marking onboarding stages 3–6 implemented changed the expected sequence in a Phase 1 test; the test was updated.
 
 ## Next steps
-1. Playtest the spinner, collection and energy bar in-game, desktop and VR.
-2. Answer the open questions in `docs/DECISIONS.md`.
-3. Phase 3: universal techniques (scroll training), full onboarding stages, Hand Sign Guide practice mode.
+1. Playtest techniques, scroll training, the guide and onboarding stages 3–6 (desktop and VR).
+2. Answer the open questions in `docs/DECISIONS.md` (D-003, D-029, D-034 especially).
+3. Phase 4: innates' abilities, transformations, cursed weapons, Heavenly Restriction.
