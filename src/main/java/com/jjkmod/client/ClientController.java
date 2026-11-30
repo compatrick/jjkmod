@@ -3,6 +3,7 @@ package com.jjkmod.client;
 import com.jjkmod.JjkMod;
 import com.jjkmod.JjkModClient;
 import com.jjkmod.client.screen.CalibrationScreen;
+import com.jjkmod.client.screen.CollectionScreen;
 import com.jjkmod.client.screen.JujutsuMenuScreen;
 import com.jjkmod.client.screen.OnboardingOfferScreen;
 import com.jjkmod.client.vr.VivecraftCompat;
@@ -66,6 +67,8 @@ public final class ClientController {
     private MovementTutorial movement;
 
     private MoveIntent intent = MoveIntent.NONE;
+    private boolean focusSent;
+    private boolean spinnerOnJoin;
     private InputFrame lastFrame;
     private long tick;
     private Vec3 lastPos;
@@ -130,14 +133,32 @@ public final class ClientController {
         }
 
         while (JjkModClient.MENU_KEY.consumeClick()) openMenu(mc);
+        while (JjkModClient.COLLECTION_KEY.consumeClick()) mc.setScreen(new CollectionScreen(null));
+
+        // Focused recharge: both-palms gesture (hand tracking) or held key. Sent only on change; server verifies stillness.
+        boolean focusing = mc.screen == null && (mode.usesGestures()
+                ? recognizer.isActive("jjkmod:focused_recharge")
+                : JjkModClient.FOCUS_KEY.isDown());
+        if (focusing != focusSent) {
+            focusSent = focusing;
+            ClientProgression.sendFocus(focusing);
+        }
 
         tickTutorial(mc, player, frame);
 
-        if (onboarding != null && !onboarding.offered && !offerShownThisSession && mc.screen == null
+        if (spinnerOnJoin && ClientProgression.synced() && mc.screen == null && player.tickCount > 20) {
+            spinnerOnJoin = false;
+            ClientProgression.openSpinner(mc);
+        } else if (onboarding != null && !onboarding.offered && !offerShownThisSession && mc.screen == null
                 && player.tickCount > 40) {
             offerShownThisSession = true;
             mc.setScreen(new OnboardingOfferScreen());
         }
+    }
+
+    /** Title-screen spinner shortcut: open the spinner as soon as the chosen world is joined and synced. */
+    public void openSpinnerOnNextJoin() {
+        spinnerOnJoin = true;
     }
 
     /** Applies gesture locomotion to the vanilla input. Only in hand-tracking mode, so desktop/VR controls are untouched. */
@@ -337,6 +358,7 @@ public final class ClientController {
         stopStage();
         intent = MoveIntent.NONE;
         lastPos = null;
+        focusSent = false;
         locomotion.stopAll();
     }
 

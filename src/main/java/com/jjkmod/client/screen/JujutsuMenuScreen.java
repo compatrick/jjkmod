@@ -23,8 +23,12 @@ public final class JujutsuMenuScreen extends Screen {
     protected void init() {
         ClientController c = ClientController.get();
         int cx = width / 2 - 100;
-        int y = height / 2 - 70;
         int step = 22;
+        int y = height / 2 - 70;
+        addRenderableWidget(Button.builder(Component.translatable("jjkmod.menu.spinner"),
+                b -> minecraft.setScreen(new SpinnerScreen(this))).bounds(cx, y - step, 98, 20).build());
+        addRenderableWidget(Button.builder(Component.translatable("jjkmod.menu.collection"),
+                b -> minecraft.setScreen(new CollectionScreen(this))).bounds(cx + 102, y - step, 98, 20).build());
 
         boolean finished = c.onboarding().map(OnboardingProgress::isFinished).orElse(false);
         if (c.activeStage() != null) {
@@ -88,13 +92,13 @@ public final class JujutsuMenuScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
         ClientController c = ClientController.get();
-        g.drawCenteredString(font, title, width / 2, height / 2 - 108, 0xFFFFFFFF);
+        g.drawCenteredString(font, title, width / 2, height / 2 - 128, 0xFFFFFFFF);
         g.drawCenteredString(font, Component.translatable("jjkmod.menu.mode",
-                Component.translatable("jjkmod.input.mode." + c.mode().name().toLowerCase())), width / 2, height / 2 - 94, 0xFF9FD3FF);
+                Component.translatable("jjkmod.input.mode." + c.mode().name().toLowerCase())), width / 2, height / 2 - 114, 0xFF9FD3FF);
         InputCapabilities caps = c.capabilities();
         String fingers = caps.fingerTracking() ? "jjkmod.menu.fingers_ok"
                 : c.vivecraftInstalled() ? "jjkmod.menu.fingers_vivecraft" : "jjkmod.menu.fingers_none";
-        g.drawCenteredString(font, Component.translatable(fingers), width / 2, height / 2 - 82, 0xFFAAAAAA);
+        g.drawCenteredString(font, Component.translatable(fingers), width / 2, height / 2 - 102, 0xFFAAAAAA);
     }
 
     @Override

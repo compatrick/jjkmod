@@ -1,6 +1,9 @@
 package com.jjkmod;
 
 import com.jjkmod.client.ClientController;
+import com.jjkmod.client.ClientProgression;
+import com.jjkmod.client.EnergyHud;
+import com.jjkmod.client.JjkClientConfig;
 import com.jjkmod.client.TutorialHud;
 import com.jjkmod.client.screen.HandSignGuideScreen;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -8,17 +11,22 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
 import org.lwjgl.glfw.GLFW;
 
@@ -31,22 +39,36 @@ public class JjkModClient {
     /** Desktop R; VR players bind it to controller Grip in Vivecraft's bindings. Spec section 2 fallback menu. */
     public static final KeyMapping MENU_KEY = new KeyMapping("key.jjkmod.menu", InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_R, CATEGORY);
+    /** Spec section 2 desktop proposal: B = innate selection (collection). */
+    public static final KeyMapping COLLECTION_KEY = new KeyMapping("key.jjkmod.collection", InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_B, CATEGORY);
+    /** Hold to focus-recharge cursed energy (keyboard/controller equivalent of both palms up). */
+    public static final KeyMapping FOCUS_KEY = new KeyMapping("key.jjkmod.focus", InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_Z, CATEGORY);
 
     public JjkModClient(IEventBus modBus, ModContainer container) {
         JjkMod.clientEntrypointLoaded = true;
+        container.registerConfig(ModConfig.Type.CLIENT, JjkClientConfig.SPEC);
         modBus.addListener(JjkModClient::registerKeys);
         modBus.addListener(JjkModClient::registerHud);
+        modBus.addListener(ClientProgression::registerHandlers);
         NeoForge.EVENT_BUS.addListener(JjkModClient::onClientTick);
         NeoForge.EVENT_BUS.addListener(JjkModClient::onMovementInput);
         NeoForge.EVENT_BUS.addListener(JjkModClient::onScreenInit);
+        NeoForge.EVENT_BUS.addListener(JjkModClient::onLoggingOut);
     }
 
     private static void registerKeys(RegisterKeyMappingsEvent event) {
         event.registerCategory(CATEGORY);
         event.register(MENU_KEY);
+        event.register(COLLECTION_KEY);
+        event.register(FOCUS_KEY);
     }
 
     private static void registerHud(RegisterGuiLayersEvent event) {
+        // Directly above the hearts: registered after PLAYER_HEALTH and before ARMOR_LEVEL, so armor moves up.
+        event.registerAbove(VanillaGuiLayers.PLAYER_HEALTH, Identifier.fromNamespaceAndPath(JjkMod.MODID, "cursed_energy"),
+                EnergyHud::render);
         event.registerAboveAll(Identifier.fromNamespaceAndPath(JjkMod.MODID, "tutorial"), TutorialHud::render);
     }
 
@@ -58,12 +80,24 @@ public class JjkModClient {
         ClientController.get().applyMovement(event.getInput());
     }
 
-    /** Spec 2.1: the Hand Sign Guide is a permanent pause-menu entry. */
+    private static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        ClientProgression.clear();
+        EnergyHud.reset();
+    }
+
     private static void onScreenInit(ScreenEvent.Init.Post event) {
+        // Spec 2.1: the Hand Sign Guide is a permanent pause-menu entry.
         if (event.getScreen() instanceof PauseScreen pause) {
             event.addListener(Button.builder(Component.translatable("jjkmod.guide.title"),
                     b -> Minecraft.getInstance().setScreen(new HandSignGuideScreen(pause)))
                     .bounds(4, 4, 110, 20).build());
+        }
+        // Spec 3: main-menu spinner. Spins are server-validated, so it picks a world and opens the spinner on join.
+        if (event.getScreen() instanceof TitleScreen title) {
+            event.addListener(Button.builder(Component.translatable("jjkmod.spinner.title_button"), b -> {
+                ClientController.get().openSpinnerOnNextJoin();
+                Minecraft.getInstance().setScreen(new SelectWorldScreen(title));
+            }).bounds(4, 4, 110, 20).build());
         }
     }
 }

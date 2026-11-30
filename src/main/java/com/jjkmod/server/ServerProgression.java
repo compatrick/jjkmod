@@ -1,0 +1,221 @@
+package com.jjkmod.server;
+
+import com.jjkmod.JjkMod;
+import com.jjkmod.core.energy.CursedEnergy;
+import com.jjkmod.core.innate.InnateRoster;
+import com.jjkmod.core.spin.ProgressionData;
+import com.jjkmod.core.spin.ProgressionJson;
+import com.jjkmod.core.spin.ProgressionService;
+import com.jjkmod.core.spin.Rng;
+import com.jjkmod.core.spin.SpinConfig;
+import com.jjkmod.network.Payloads;
+import com.jjkmod.registry.ModAttachments;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.GameType;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Server-authoritative progression: spins, equips, pity target and cursed energy. The client only sends requests;
+ * every rule is enforced here (spec section 20).
+ */
+public final class ServerProgression {
+    private ServerProgression() {}
+
+    public static final ProgressionService SERVICE = new ProgressionService(InnateRoster.defaults(), SpinConfig.defaults());
+
+    /** Minimum ticks between spins per player (rate limit; the reveal animation is longer and skippable). */
+    public static final int SPIN_COOLDOWN_TICKS = 4;
+    /** Max horizontal speed (blocks/tick) for focused recharge to count: the player must stay still. */
+    public static final double FOCUS_MAX_SPEED = 0.02;
+    /** Energy HUD sync interval when values change. */
+    private static final int ENERGY_SYNC_TICKS = 5;
+
+    private static final Map<UUID, Long> lastSpinTick = new HashMap<>();
+    private static final Map<UUID, Long> lastCombatTick = new HashMap<>();
+    private static final Map<UUID, Boolean> focusInput = new HashMap<>();
+    private static final Map<UUID, Payloads.EnergySync> lastEnergySent = new HashMap<>();
+
+    public static void register(IEventBus modBus, IEventBus gameBus) {
+        modBus.addListener(ServerProgression::registerPayloads);
+        gameBus.addListener(ServerProgression::onLogin);
+        gameBus.addListener(ServerProgression::onLogout);
+        gameBus.addListener(ServerProgression::onRespawn);
+        gameBus.addListener(ServerProgression::onGameModeChange);
+        gameBus.addListener(ServerProgression::onPlayerTick);
+        gameBus.addListener(ServerProgression::onDamage);
+    }
+
+    private static void registerPayloads(RegisterPayloadHandlersEvent event) {
+        PayloadRegistrar r = event.registrar("1");
+        r.playToServer(Payloads.SpinRequest.TYPE, Payloads.SpinRequest.CODEC, (p, ctx) -> handle(ctx, ServerProgression::handleSpin));
+        r.playToServer(Payloads.EquipRequest.TYPE, Payloads.EquipRequest.CODEC, (p, ctx) -> handle(ctx, sp -> handleEquip(sp, p.innateId())));
+        r.playToServer(Payloads.TargetRequest.TYPE, Payloads.TargetRequest.CODEC, (p, ctx) -> handle(ctx, sp -> handleTarget(sp, p.innateId())));
+        r.playToServer(Payloads.FocusRequest.TYPE, Payloads.FocusRequest.CODEC, (p, ctx) -> handle(ctx, sp -> focusInput.put(sp.getUUID(), p.focusing())));
+        // Client handlers are registered separately on the client (JjkModClient) so servers never load client code.
+        r.playToClient(Payloads.ProgressionSync.TYPE, Payloads.ProgressionSync.CODEC);
+        r.playToClient(Payloads.SpinResult.TYPE, Payloads.SpinResult.CODEC);
+        r.playToClient(Payloads.EnergySync.TYPE, Payloads.EnergySync.CODEC);
+    }
+
+    private static void handle(IPayloadContext ctx, java.util.function.Consumer<ServerPlayer> action) {
+        if (ctx.player() instanceof ServerPlayer sp) action.accept(sp);
+    }
+
+    // ------------------------------------------------------------------ public API (also used by commands/tests)
+
+    public static ProgressionData data(ServerPlayer p) {
+        return p.getData(ModAttachments.PROGRESSION);
+    }
+
+    /** Spin with an explicit mode and random source (GameTests use a seeded source). Does not send packets. */
+    public static ProgressionService.SpinOutcome spin(ServerPlayer p, boolean creative, Rng rng) {
+        ProgressionData d = data(p);
+        boolean hadInnate = d.equipped != null;
+        ProgressionService.SpinOutcome out = SERVICE.spin(d, creative, rng);
+        if (!hadInnate && d.equipped != null && !creative) {
+            // First innate ever: start with a full reserve.
+            d.energy = SERVICE.maxEnergy(d, false);
+        }
+        return out;
+    }
+
+    public static void sync(ServerPlayer p) {
+        send(p, new Payloads.ProgressionSync(ProgressionJson.toJson(data(p)), p.isCreative()));
+        lastEnergySent.remove(p.getUUID());
+        syncEnergy(p, true);
+    }
+
+    public static CursedEnergy.Mode energyMode(ServerPlayer p) {
+        if (p.isCreative()) return CursedEnergy.Mode.CREATIVE;
+        return p.level().getLevelData().isHardcore() ? CursedEnergy.Mode.HARDCORE : CursedEnergy.Mode.SURVIVAL;
+    }
+
+    // ------------------------------------------------------------------ request handlers
+
+    private static void handleSpin(ServerPlayer p) {
+        long now = p.level().getGameTime();
+        Long last = lastSpinTick.get(p.getUUID());
+        if (last != null && now - last < SPIN_COOLDOWN_TICKS) return; // too fast: ignore silently
+        lastSpinTick.put(p.getUUID(), now);
+
+        boolean creative = p.isCreative();
+        ProgressionService.SpinOutcome out = spin(p, creative, Rng.secure());
+        if (!creative) {
+            JjkMod.LOGGER.debug("{} spun {} (new={}, pity {} -> {})", p.getGameProfile().name(),
+                    out.innate().id(), out.isNew(), out.pityBefore(), out.pityAfter());
+        }
+        send(p, new Payloads.SpinResult(out.innate().id(), out.isNew(), creative,
+                out.pityAfter(), out.roll().hardPity()));
+        sync(p);
+    }
+
+    private static void handleEquip(ServerPlayer p, String id) {
+        ProgressionService.EquipResult r = SERVICE.equip(data(p), id, p.isCreative());
+        if (r != ProgressionService.EquipResult.OK) {
+            JjkMod.LOGGER.debug("Rejected equip of {} by {}: {}", id, p.getGameProfile().name(), r);
+        }
+        sync(p);
+    }
+
+    private static void handleTarget(ServerPlayer p, String id) {
+        SERVICE.setTarget(data(p), id == null || id.isEmpty() ? null : id);
+        sync(p);
+    }
+
+    // ------------------------------------------------------------------ events
+
+    private static void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
+        if (e.getEntity() instanceof ServerPlayer p) {
+            if (!p.isCreative()) SERVICE.onLeaveCreative(data(p)); // never resume in a stale creative test equip
+            sync(p);
+        }
+    }
+
+    private static void onLogout(PlayerEvent.PlayerLoggedOutEvent e) {
+        UUID id = e.getEntity().getUUID();
+        lastSpinTick.remove(id);
+        lastCombatTick.remove(id);
+        focusInput.remove(id);
+        lastEnergySent.remove(id);
+    }
+
+    private static void onRespawn(PlayerEvent.PlayerRespawnEvent e) {
+        if (e.getEntity() instanceof ServerPlayer p) {
+            // Death drains the reserve; respawn with full energy like vanilla health (proposed, D-024).
+            ProgressionData d = data(p);
+            d.energy = SERVICE.maxEnergy(d, p.isCreative());
+            sync(p);
+        }
+    }
+
+    private static void onGameModeChange(PlayerEvent.PlayerChangeGameModeEvent e) {
+        if (!(e.getEntity() instanceof ServerPlayer p)) return;
+        boolean wasCreative = e.getCurrentGameMode() == GameType.CREATIVE;
+        boolean nowCreative = e.getNewGameMode() == GameType.CREATIVE;
+        if (wasCreative && !nowCreative) {
+            SERVICE.onLeaveCreative(data(p));
+        }
+        // Sync after the change has been applied.
+        p.level().getServer().execute(() -> sync(p));
+    }
+
+    private static void onDamage(LivingDamageEvent.Post e) {
+        if (e.getNewDamage() <= 0) return;
+        long now = e.getEntity().level().getGameTime();
+        if (e.getEntity() instanceof ServerPlayer victim) lastCombatTick.put(victim.getUUID(), now);
+        Entity attacker = e.getSource().getEntity();
+        if (attacker instanceof ServerPlayer sp) lastCombatTick.put(sp.getUUID(), now);
+    }
+
+    private static void onPlayerTick(PlayerTickEvent.Post e) {
+        if (!(e.getEntity() instanceof ServerPlayer p)) return;
+        ProgressionData d = data(p);
+        CursedEnergy.Mode mode = energyMode(p);
+        double max = SERVICE.maxEnergy(d, p.isCreative());
+        long now = p.level().getGameTime();
+        Long combat = lastCombatTick.get(p.getUUID());
+        boolean inCombat = combat != null && now - combat < CursedEnergy.COMBAT_TICKS;
+        CursedEnergy.tick(d, max, mode, isFocusing(p), inCombat);
+        if (now % ENERGY_SYNC_TICKS == 0) syncEnergy(p, false);
+    }
+
+    /** Focused recharge needs the input AND the player standing still (spec: "remain still"). */
+    public static boolean isFocusing(ServerPlayer p) {
+        if (!focusInput.getOrDefault(p.getUUID(), false)) return false;
+        var v = p.getDeltaMovement();
+        return Math.sqrt(v.x * v.x + v.z * v.z) <= FOCUS_MAX_SPEED;
+    }
+
+    private static void syncEnergy(ServerPlayer p, boolean force) {
+        ProgressionData d = data(p);
+        boolean creative = p.isCreative();
+        Payloads.EnergySync msg = new Payloads.EnergySync((float) d.energy, (float) SERVICE.maxEnergy(d, creative),
+                creative, isFocusing(p));
+        Payloads.EnergySync prev = lastEnergySent.get(p.getUUID());
+        if (!force && msg.equals(prev)) return;
+        lastEnergySent.put(p.getUUID(), msg);
+        send(p, msg);
+    }
+
+    /**
+     * Sends only if the client negotiated this mod's channel. Clients without the mod (or GameTest fake players)
+     * simply don't receive UI updates; server-side state is unaffected.
+     */
+    private static void send(ServerPlayer p, net.minecraft.network.protocol.common.custom.CustomPacketPayload payload) {
+        if (p.connection != null && p.connection.hasChannel(payload)) {
+            PacketDistributor.sendToPlayer(p, payload);
+        }
+    }
+}

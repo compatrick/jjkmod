@@ -1,6 +1,10 @@
 package com.jjkmod;
 
 import com.jjkmod.gametest.JjkGameTests;
+import com.jjkmod.registry.ModAttachments;
+import com.jjkmod.server.JujutsuCommands;
+import com.jjkmod.server.ServerProgression;
+import net.neoforged.neoforge.common.NeoForge;
 import com.mojang.logging.LogUtils;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -25,6 +29,9 @@ public class JjkMod {
     public static volatile boolean clientVrClassesLoaded = false;
 
     public JjkMod(IEventBus modEventBus, ModContainer modContainer) {
+        ModAttachments.register(modEventBus);
+        ServerProgression.register(modEventBus, NeoForge.EVENT_BUS);
+        NeoForge.EVENT_BUS.addListener(JujutsuCommands::onRegister);
         JjkGameTests.register(modEventBus);
         LOGGER.info("Jujutsu VR common setup");
     }

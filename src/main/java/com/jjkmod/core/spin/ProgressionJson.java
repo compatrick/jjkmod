@@ -1,0 +1,75 @@
+package com.jjkmod.core.spin;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
+
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+
+/**
+ * Versioned (de)serialization of {@link ProgressionData}. Migrations run on the raw JSON before binding, so old
+ * saves load into the current schema; {@link #sanitize} repairs anything missing or out of range.
+ */
+public final class ProgressionJson {
+    private static final Gson GSON = new GsonBuilder().serializeNulls().create();
+
+    private ProgressionJson() {}
+
+    public static String toJson(ProgressionData d) {
+        return GSON.toJson(d);
+    }
+
+    /**
+     * Blank input yields a fresh profile. Malformed or too-new data throws {@link CorruptProgressionException} so the
+     * caller can keep the original bytes instead of silently replacing a player's collection.
+     */
+    public static ProgressionData fromJson(String json) {
+        if (json == null || json.isBlank()) return new ProgressionData();
+        try {
+            JsonObject o = JsonParser.parseString(json).getAsJsonObject();
+            migrate(o);
+            ProgressionData d = GSON.fromJson(o, ProgressionData.class);
+            return sanitize(d == null ? new ProgressionData() : d);
+        } catch (JsonParseException | IllegalStateException e) {
+            throw new CorruptProgressionException("Unreadable progression data", e);
+        }
+    }
+
+    /** Upgrades older schemas in place. Version 0 means "no version field" (never written by a release). */
+    static void migrate(JsonObject o) {
+        int v = o.has("schemaVersion") ? o.get("schemaVersion").getAsInt() : 0;
+        if (v > ProgressionData.SCHEMA_VERSION) {
+            throw new CorruptProgressionException("Progression schema " + v + " is newer than this mod supports ("
+                    + ProgressionData.SCHEMA_VERSION + ")", null);
+        }
+        // v0 -> v1: nothing to transform yet; future migrations go here, one step at a time.
+        o.addProperty("schemaVersion", ProgressionData.SCHEMA_VERSION);
+    }
+
+    public static ProgressionData sanitize(ProgressionData d) {
+        if (d.owned == null) d.owned = new LinkedHashSet<>();
+        if (d.creativeOwned == null) d.creativeOwned = new LinkedHashSet<>();
+        if (d.duplicates == null) d.duplicates = new LinkedHashMap<>();
+        d.owned.remove(null);
+        d.creativeOwned.remove(null);
+        if (d.equipped != null && !d.owned.contains(d.equipped)) d.equipped = null;
+        d.pity = Math.max(0, d.pity);
+        d.creativePity = Math.max(0, d.creativePity);
+        d.spins = Math.max(0, d.spins);
+        d.creativeSpins = Math.max(0, d.creativeSpins);
+        if (Double.isNaN(d.earnedCapacity) || d.earnedCapacity < 0) d.earnedCapacity = 0;
+        if (Double.isNaN(d.energy) || d.energy < 0) d.energy = 0;
+        d.schemaVersion = ProgressionData.SCHEMA_VERSION;
+        return d;
+    }
+
+    /** Thrown for data that cannot be loaded safely; callers must not overwrite the original. */
+    public static final class CorruptProgressionException extends RuntimeException {
+        public CorruptProgressionException(String message, Throwable cause) {
+            super(message, cause);
+        }
+    }
+}

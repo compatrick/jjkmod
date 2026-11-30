@@ -1,0 +1,49 @@
+{
+  "_comment": "Launch roster (spec section 4): 37 playable innates. Rarity is custom gameplay balance. 'unlock': spin | challenge | tbd | completion. 'weight' (optional, default 1) tunes selection within a tier.",
+  "innates": [
+    { "id": "jjkmod:tool_manipulation", "name": "Tool Manipulation", "grade": "grade_4", "unlock": "spin", "summary": "Remote tools, wind" },
+    { "id": "jjkmod:cloning", "name": "Cloning", "grade": "grade_4", "unlock": "spin", "summary": "Temporary copies" },
+    { "id": "jjkmod:blazing_courage", "name": "Blazing Courage", "grade": "grade_4", "unlock": "spin", "summary": "Flaming weapon" },
+
+    { "id": "jjkmod:construction", "name": "Construction", "grade": "grade_3", "unlock": "spin", "summary": "Construct objects and weapons" },
+    { "id": "jjkmod:puppet_manipulation", "name": "Puppet Manipulation", "grade": "grade_3", "unlock": "spin", "summary": "Combat puppets" },
+    { "id": "jjkmod:black_bird_manipulation", "name": "Black Bird Manipulation", "grade": "grade_3", "unlock": "spin", "summary": "Bird scouting and attacks" },
+    { "id": "jjkmod:inverse", "name": "Inverse", "grade": "grade_3", "unlock": "spin", "summary": "Invert damage effectiveness" },
+
+    { "id": "jjkmod:straw_doll", "name": "Straw Doll Technique", "grade": "grade_2", "unlock": "spin", "summary": "Nails, Resonance, Hairpin" },
+    { "id": "jjkmod:auspicious_beasts", "name": "Auspicious Beasts", "grade": "grade_2", "unlock": "spin", "summary": "Four spiritual abilities" },
+    { "id": "jjkmod:rot_technique", "name": "Rot Technique", "grade": "grade_2", "unlock": "spin", "summary": "Cursed decay" },
+    { "id": "jjkmod:love_rendezvous", "name": "Love Rendezvous", "grade": "grade_2", "unlock": "spin", "summary": "Marked movement rules" },
+    { "id": "jjkmod:antigravity_system", "name": "Antigravity System", "grade": "grade_2", "unlock": "spin", "summary": "Gravity manipulation" },
+
+    { "id": "jjkmod:boogie_woogie", "name": "Boogie Woogie", "grade": "grade_1", "unlock": "spin", "summary": "Clap to swap eligible targets" },
+    { "id": "jjkmod:blood_manipulation", "name": "Blood Manipulation", "grade": "grade_1", "unlock": "spin", "summary": "Piercing Blood, Supernova, Blood Edge, enhancement" },
+    { "id": "jjkmod:cursed_speech", "name": "Cursed Speech", "grade": "grade_1", "unlock": "spin", "summary": "Voice commands; non-voice alternative" },
+    { "id": "jjkmod:ratio_technique", "name": "Ratio Technique", "grade": "grade_1", "unlock": "spin", "summary": "Weak points, critical strikes" },
+    { "id": "jjkmod:disaster_tides", "name": "Disaster Tides", "grade": "grade_1", "unlock": "spin", "summary": "Water, Death Swarm, tidal waves, tropical domain" },
+    { "id": "jjkmod:disaster_plants", "name": "Disaster Plants", "grade": "grade_1", "unlock": "spin", "summary": "Roots, defenses, cursed buds" },
+    { "id": "jjkmod:projection_sorcery", "name": "Projection Sorcery", "grade": "grade_1", "unlock": "spin", "summary": "Fast movement, immobilization" },
+    { "id": "jjkmod:ice_formation", "name": "Ice Formation", "grade": "grade_1", "unlock": "spin", "summary": "Freeze, barriers, ice attacks" },
+
+    { "id": "jjkmod:limitless", "name": "Limitless", "grade": "special", "unlock": "spin", "summary": "Infinity, Blue, Red, Hollow Purple, Unlimited Void" },
+    { "id": "jjkmod:shrine", "name": "Shrine", "grade": "special", "unlock": "spin", "summary": "Dismantle, Cleave, Divine Flame, Malevolent Shrine" },
+    { "id": "jjkmod:ten_shadows", "name": "Ten Shadows", "grade": "special", "unlock": "spin", "summary": "Shikigami, Chimera Shadow Garden" },
+    { "id": "jjkmod:copy", "name": "Copy", "grade": "special", "unlock": "spin", "summary": "Rika, copied techniques, Authentic Mutual Love" },
+    { "id": "jjkmod:idle_transfiguration", "name": "Idle Transfiguration", "grade": "special", "unlock": "spin", "summary": "Body manipulation, Self-Embodiment of Perfection" },
+    { "id": "jjkmod:cursed_spirit_manipulation", "name": "Cursed Spirit Manipulation", "grade": "special", "unlock": "spin", "summary": "Capture and summon curses, Maximum Uzumaki" },
+    { "id": "jjkmod:disaster_flames", "name": "Disaster Flames", "grade": "special", "unlock": "spin", "summary": "Fire, lava, Maximum Meteor, Coffin of the Iron Mountain" },
+    { "id": "jjkmod:star_rage", "name": "Star Rage", "grade": "special", "unlock": "spin", "summary": "Virtual mass, physical strikes" },
+    { "id": "jjkmod:private_pure_love_train", "name": "Private Pure Love Train", "grade": "special", "unlock": "spin", "summary": "Idle Death Gamble, temporary jackpot" },
+    { "id": "jjkmod:judgment", "name": "Judgment", "grade": "special", "unlock": "spin", "summary": "Deadly Sentencing, Executioner's Sword" },
+    { "id": "jjkmod:mythical_beast_amber", "name": "Mythical Beast Amber", "grade": "special", "unlock": "spin", "summary": "Lightning and transformation" },
+    { "id": "jjkmod:technique_extinguishment", "name": "Technique Extinguishment", "grade": "special", "unlock": "spin", "summary": "Nullification, Jacob's Ladder" },
+
+    { "id": "jjkmod:sukunas_vessel", "name": "Sukuna's Vessel", "grade": "calamity", "unlock": "challenge", "summary": "Finger progression, Sukuna and Heian forms" },
+    { "id": "jjkmod:divine_adaptation", "name": "Divine Adaptation", "grade": "calamity", "unlock": "challenge", "summary": "Mahoraga's approval and adaptation" },
+    { "id": "jjkmod:the_honored_one", "name": "The Honored One", "grade": "calamity", "unlock": "challenge", "summary": "Toji awakening, enhanced Limitless, 200% Purple" },
+
+    { "id": "jjkmod:fox_spirit", "name": "Fox Spirit", "grade": "signature", "unlock": "tbd", "summary": "Fox form and mobility" },
+
+    { "id": "jjkmod:god_of_jujutsu", "name": "God of Jujutsu", "grade": "divine", "unlock": "completion", "summary": "All innates, Divine Authority, Throne of Eternity" }
+  ]
+}

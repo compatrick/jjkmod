@@ -22,6 +22,20 @@ spec), *Proposed* (my choice where the spec left room; needs creator approval) o
 
 | D-015 | 2026-11-30 | Fixed | **Vivecraft in the dev client.** Vivecraft is loaded in dev runs via `localRuntime`, so it isn't bundled in the JAR. Enabling VR failed with `NoClassDefFoundError: Could not initialize class ...GraphicsHelper`. **Cause:** in dev (non-production), NeoForge wraps Minecraft's `GlDevice` in a `ValidationGpuDevice` (`enableB3DValidationLayer` defaults to true), and Vivecraft's `GraphicsHelper` throws unless the device is a raw `GlDevice`. **Fix:** the `disableB3dValidationLayer` Gradle task runs before every client launch and sets `enableB3DValidationLayer = false` in `run/config/neoforge-client.toml`. Real installs are unaffected because the layer is off in production. Verified 2026-11-30 on an Oculus headset via SteamVR: with the layer off, VR initialized and rendered in a world. |
 
+| D-016 | 2026-11-30 | Approved | **Spinner location.** In-game screen (Jujutsu Menu → Innate Spinner, or Collection → Spinner) with server-validated spins. The title-screen "Innate Spinner" button opens the world list and then opens the spinner as soon as that world loads. |
+| D-017 | 2026-11-30 | Proposed | **Pity curve.** The spec gives the numbers: soft pity after 50 failures, guaranteed by spin 100. The shape is mine: base 1% through spin 50, then rising linearly to 100% at spin 100; resets on any Special Grade. While soft pity is active, the non-Special tiers keep their relative odds. |
+| D-018 | 2026-11-30 | Approved | **Pity target.** At hard pity, 60% chance of your target, otherwise one of the other 11 Specials. Natural and soft-pity Specials are uniform across all 12, so the target isn't favoured. |
+| D-019 | 2026-11-30 | Approved | **Duplicates.** Duplicates are allowed and counted per innate (`duplicates`), but give no reward yet; mastery/essence is undecided. |
+| D-020 | 2026-11-30 | Proposed | **Signature Grade base CE** isn't in the spec table; set to 6000, the same as Special. |
+| D-021 | 2026-11-30 | Fixed (spec) | **Creative separation.** Creative spins use a separate pity counter and fill `creativeOwned`, never `owned`. In Creative any innate can be equipped for testing, except God of Jujutsu, whose awakening rules come in Phase 7. Leaving Creative, or logging in outside it, clears the test equip. Verified by unit tests and the `creative_spins_isolated` / `leaving_creative_reverts_equip` GameTests. |
+| D-022 | 2026-11-30 | Proposed | **First innate.** Your first legitimate unlock is equipped automatically with a full energy reserve. Later spins never change your equipped innate. |
+| D-023 | 2026-11-30 | Proposed | **Combat and capacity.** For 5 s after dealing or taking damage, regeneration is halved. Earned capacity is provisionally capped at 20,000 until the final formula is defined. |
+| D-024 | 2026-11-30 | Proposed | **Respawn** refills cursed energy (like vanilla health). Collection and earned capacity carry over through death (`copyOnDeath`). |
+| D-025 | 2026-11-30 | Proposed | **Energy bar geometry.** One full row equals 2500 CE. Below that, the bar is shorter, so it grows visibly as you earn capacity. Above it, layers stack in deeper colours with an "xN" count. The bar's position and scale are set in `config/jjkmod-client.toml`. |
+| D-026 | 2026-11-30 | Proposed | **Focused recharge** uses the both-palms gesture in hand-tracking mode, or holding **Z** (bindable). The server only applies it while you stand still (≤ 0.02 blocks/tick). |
+| D-027 | 2026-11-30 | Proposed | **Storage.** Progression is saved as versioned JSON inside the player's NeoForge data attachment, with step-by-step migrations. Data too new or unreadable is never silently accepted: the original is logged in full for recovery. A Hardcore fresh profile is Phase 8. |
+| D-028 | 2026-11-30 | Fixed | **Packets** are only sent to clients that negotiated the mod's channel. Players without the mod lose nothing on the server; they just get no UI. |
+
 ## Open questions for the creator
 
 1. **D-003:** which path should we take for real finger tracking? This needs your decision and, later, your headset.

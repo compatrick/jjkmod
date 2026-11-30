@@ -2,53 +2,51 @@
 
 Authoritative design: [`docs/MASTER_SPEC.md`](docs/MASTER_SPEC.md). Decision log: [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
-**Honesty rule:** nothing in this file claims headset testing. No VR headset has been used. "Tested" means automated
-tests or a desktop launch, as stated for each item.
+**Honesty rule:** "Tested" means automated tests or a desktop launch, as stated for each item. VR status: Vivecraft
+VR starts and renders in the dev client on the creator's Oculus headset (2026-11-30, D-015). Nothing else has
+been verified on a headset.
 
 ## Phase status
 
 | Phase | Deliverable | Status |
 |---|---|---|
 | 1 | Compatibility, build scaffold, input/gesture/locomotion prototype, calibration tutorial | **Done except headset items.** Finger tracking is blocked (D-003). |
-| 2 | Save model, spinner, collection, pity, CE HUD | Not started |
+| 2 | Save model, spinner, collection, pity, CE HUD | **Done. Automated tests pass; in-game UI needs a playtest.** |
 | 3 | Universal techniques, onboarding, Hand Sign Guide | Early guide and onboarding framework exist |
 | 4–10 | Innates … release | Not started |
 
-## Phase 1 checklist
+## Phase 2 checklist
 
-- [x] Verify versions: MC 1.21.11 / NeoForge 21.11.48 / Java 21 / Vivecraft 1.21.11-1.3.15 (D-001, D-002)
-- [x] Investigate real finger-joint access. **Blocker documented:** Vivecraft exposes none (D-003)
-- [x] Input adapter with capability detection (`InputProvider`, `InputCapabilities`, `InputModeSelector`)
-- [x] Mock provider for automated tests (`MockInputProvider`)
-- [x] Vivecraft provider: hand/head poses, honestly reports no finger data. *Compiles against the real API; untested on a headset.*
-- [ ] Real headset hand-tracking prototype. **Blocked by D-003.**
-- [x] Data-driven gesture registry (JSON) with validation and static conflict detection
-- [x] Gesture recognizer: hold times, release/re-arm, confidence threshold, ambiguity rejection, immediate tracking-loss cancel
-- [x] Locomotion: pinch-anchor walk/sprint, snap (configurable angle) and smooth turn, jump, physical crouch and accessible toggle, suspension, tracking-loss stop
-- [x] Emergency menu: pinky gesture, R key (desktop), bindable to controller Grip (Vivecraft)
-- [x] Calibration (tutorial stage 1): handedness, standing/seated, height, reach, per-finger open/fist range; hardware-adaptive
-- [x] Movement tutorial (stage 2): walk, sprint, jump, crouch, stop, turn. Works for hand tracking, controllers and desktop
-- [x] Onboarding offer on first world join; skip, replay and "ask later"; saved per profile (versioned)
-- [x] Early Hand Sign Guide (pause menu + Jujutsu Menu), generated from the registry
-- [x] Dedicated server never loads client/VR classes (GameTest)
-- [x] Installable JAR builds
-- [ ] Manual in-world check of the screens, HUD and movement tutorial on desktop. **Needs a person (see below).**
+- [x] 37-innate roster as data (`data/jjkmod/jujutsu/innates.json`), validated: tier counts, spinnable grades, unique ids
+- [x] Server-authoritative save model: versioned JSON in a player attachment, migrations, sanitizing, copied on death, corrupt data logged for recovery
+- [x] Spinner: unlimited free spins; tier odds 40/30/20/9/1; Calamity/Signature/Divine never rolled
+- [x] Pity: soft after 50, guaranteed by spin 100, resets on Special; target selector with weighted hard-pity roll (60/40)
+- [x] Unlocks saved automatically; spinning never deletes unlocks; duplicates counted (no reward yet)
+- [x] Collection: grade tabs, hidden "???" silhouettes, unlock hints, equip (ownership checked by the server)
+- [x] Creative separation: test spins/equips never touch legitimate progress; reverts on leaving Creative
+- [x] Cursed energy: grade base capacity + earned capacity; passive/focused regen per mode; combat penalty; no refill by switching; Creative infinite
+- [x] CE HUD: blue animated bar above hearts, grows with capacity, drains right-to-left, stacks layers, low-energy pulse, ∞ in Creative, configurable position/scale
+- [x] Networking: request/response payloads, spin rate limit, client-only handlers registered on the client
+- [x] Admin commands `/jujutsu progression get|reset`, `/jujutsu energy fill` (gamemaster permission, audit-logged)
+- [x] Title-screen spinner entry, Jujutsu Menu entries, B = collection, Z = focused recharge
+- [ ] In-game playtest of spinner/collection/HUD (desktop and VR). **Needs a person.**
 
-## Test results, 2026-11-29
+## Test results, 2026-11-30
 
 | Command | Result |
 |---|---|
-| `gradlew.bat test` | **70 tests, 0 failures** (Calibration 11, GestureRecognizer 18, GestureRegistry 10, InputModeSelector 7, Locomotion 14, Tutorial 10) |
-| Mutation check (temporarily disabled ambiguity blocking, tracking-loss cancel and hold time) | Each was caught by a failing test; source restored |
-| `gradlew.bat runGameTestServer` | **All 3 required tests passed** (`jjkmod:dedicated_server_safety`, `jjkmod:gesture_registry_loads`, plus the built-in `minecraft:always_pass`). Server created only the `com.jjkmod.JjkMod` entry point. |
-| `gradlew.bat runClient` (desktop, no Vivecraft) | Loads to the title screen with no errors. Access transformer applied; log shows `Jujutsu VR input: Vivecraft absent, 5 gestures loaded` |
-| `gradlew.bat build` | Success. JAR: `build/libs/jjkmod-0.1.0.jar` |
+| `gradlew.bat test` | **111 tests, 0 failures**: Phase 1's 70, plus Spinner 13, Progression 13, CursedEnergy 9, EnergyBarLayout 5 |
+| Mutation check (creative spins write to `owned`; pity never resets; equipping refills energy) | Each was caught by a failing test; source restored |
+| `gradlew.bat runGameTestServer` | **All 7 required tests passed**: Phase 1's 2 (dedicated-server safety, gesture registry), plus `progression_save_roundtrip`, `survival_spins_save_and_pity`, `creative_spins_isolated`, `leaving_creative_reverts_equip`, plus the built-in `minecraft:always_pass` |
+| `gradlew.bat build` | Success. JAR: `build/libs/jjkmod-0.1.0.jar` (Vivecraft not bundled) |
+| Client launch | **Not run for Phase 2.** SteamVR was running and Vivecraft would have taken over the headset. Phase 1's desktop launch was clean. |
 
-### Not yet verified (needs a person)
-- Entering a world: onboarding offer, calibration screens, HUD panel, movement-tutorial completion, Jujutsu Menu, and the Hand Sign Guide button in the pause menu (desktop).
-- Anything with Vivecraft or a headset: controller mode, room-pose calibration, Grip binding.
+### Bugs found and fixed while testing
+- A Payloads helper named `type()` was hidden by each record's own `type()` method (compile error). Renamed it to `typeOf`.
+- Sending progression to a connection without the mod's channel threw an exception (3 GameTests failed). Sends are now
+  guarded by channel negotiation (D-028).
 
 ## Next steps
-1. Creator answers to the open questions in `docs/DECISIONS.md`.
-2. Desktop playtest of the Phase 1 UI.
-3. Phase 2: server-authoritative save model, spinner/collection/pity, cursed-energy HUD.
+1. Playtest the spinner, collection and energy bar in-game, desktop and VR.
+2. Answer the open questions in `docs/DECISIONS.md`.
+3. Phase 3: universal techniques (scroll training), full onboarding stages, Hand Sign Guide practice mode.

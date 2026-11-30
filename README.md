@@ -4,8 +4,9 @@ A Jujutsu Kaisen-inspired Minecraft mod for **NeoForge 1.21.11**, built around h
 collectible innate techniques. It plays with keyboard/mouse, and with VR controllers through
 [Vivecraft](https://modrinth.com/mod/vivecraft).
 
-> **Status: early development (Phase 1 of 10).** Currently included: input framework, calibration and movement
-> training, the Jujutsu Menu and an early Hand Sign Guide. No abilities yet. See
+> **Status: early development (Phase 2 of 10).** Currently included: input framework, calibration and movement
+> training, the innate spinner (pity and target), the 37-innate collection, the cursed-energy bar, the Jujutsu Menu
+> and an early Hand Sign Guide. Innates have no abilities yet (Phase 4). See
 > [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md).
 >
 > **Hand-sign recognition needs finger tracking, which Vivecraft doesn't currently provide**
@@ -20,8 +21,14 @@ collectible innate techniques. It plays with keyboard/mouse, and with VR control
 ## Controls
 | Action | Keyboard/mouse | VR controller |
 |---|---|---|
-| Jujutsu Menu (training, guide, comfort settings) | **R** | Grip (after binding) |
+| Jujutsu Menu (spinner, collection, training, guide, comfort settings) | **R** | Grip (after binding) |
+| Innate collection / equip | **B** | bind in Vivecraft |
+| Focused recharge (hold, standing still) | **Z** | bind in Vivecraft, or both palms up (hand tracking) |
+| Innate Spinner | Jujutsu Menu, Collection, or the title-screen button | same |
 | Hand Sign Guide | Pause menu → *Hand Sign Guide* (top-left) | same |
+
+Admin commands (gamemaster permission, audit-logged): `/jujutsu progression get|reset <players>`,
+`/jujutsu energy fill <players>`.
 
 ## Develop
 Requirements: Java 21 (Gradle is pinned to it via `gradle/gradle-daemon-jvm.properties`).
