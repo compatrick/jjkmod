@@ -115,6 +115,30 @@ class ProgressionTest {
     }
 
     @Test
+    void heavenlyRestrictionScrollUnlocksOnce() {
+        ProgressionData d = new ProgressionData();
+        assertFalse(svc.canSwitchRestriction(d, false), "locked in Survival before the scroll");
+        assertTrue(svc.canSwitchRestriction(d, true), "Creative can always test it");
+        assertEquals(ProgressionService.RestrictionUnlock.NOT_NEEDED_IN_CREATIVE, svc.unlockRestriction(d, true));
+        assertFalse(d.restrictionUnlocked, "Creative use doesn't count as progression");
+        assertEquals(ProgressionService.RestrictionUnlock.UNLOCKED, svc.unlockRestriction(d, false));
+        assertTrue(svc.canSwitchRestriction(d, false));
+        assertEquals(ProgressionService.RestrictionUnlock.ALREADY_UNLOCKED, svc.unlockRestriction(d, false));
+        // Leaving the restriction is always allowed, even if somehow not unlocked.
+        ProgressionData stuck = new ProgressionData();
+        stuck.restricted = true;
+        assertTrue(svc.canSwitchRestriction(stuck, false));
+    }
+
+    @Test
+    void v3SavesMigrateRestrictionAccess() {
+        assertTrue(ProgressionJson.fromJson("{\"schemaVersion\":3,\"restricted\":true}").restrictionUnlocked,
+                "players already restricted keep access");
+        assertFalse(ProgressionJson.fromJson("{\"schemaVersion\":3}").restrictionUnlocked);
+        assertEquals(ProgressionData.SCHEMA_VERSION, ProgressionJson.fromJson("{\"schemaVersion\":3}").schemaVersion);
+    }
+
+    @Test
     void leavingCreativeDropsTestForms() {
         ProgressionData d = new ProgressionData();
         d.owned.add("jjkmod:cloning");

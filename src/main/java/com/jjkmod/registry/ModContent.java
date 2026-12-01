@@ -84,6 +84,10 @@ public final class ModContent {
                                     net.minecraft.world.entity.EquipmentSlotGroup.MAINHAND)
                             .build()));
 
+    /** Unlocks the Heavenly Restriction trait (D-043). Found with the other scrolls (Phase 5 loot). */
+    public static final DeferredItem<com.jjkmod.content.RestrictionScrollItem> RESTRICTION_SCROLL = ITEMS.registerItem(
+            "scroll_heavenly_restriction", com.jjkmod.content.RestrictionScrollItem::new, p -> p.stacksTo(16).rarity(Rarity.RARE));
+
     /** One training scroll per available universal technique (Domain Amplification has none until its rules exist). */
     public static final Map<String, DeferredItem<TrainingScrollItem>> SCROLLS = new LinkedHashMap<>();
 
@@ -100,6 +104,7 @@ public final class ModContent {
             .icon(() -> new ItemStack(SCROLLS.values().iterator().next().get()))
             .displayItems((params, out) -> {
                 SCROLLS.values().forEach(s -> out.accept(s.get()));
+                out.accept(RESTRICTION_SCROLL.get());
                 out.accept(INVERTED_SPEAR.get());
                 out.accept(SPLIT_SOUL_KATANA.get());
                 out.accept(PLAYFUL_CLOUD.get());

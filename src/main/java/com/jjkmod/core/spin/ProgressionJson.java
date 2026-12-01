@@ -61,6 +61,12 @@ public final class ProgressionJson {
             // v2 -> v3: abilities/forms/restriction. New fields default to "none"; nothing to transform.
             v = 3;
         }
+        if (v < 4) {
+            // v3 -> v4: Heavenly Restriction is now unlocked by a scroll. Anyone already restricted keeps it.
+            boolean wasRestricted = o.has("restricted") && o.get("restricted").getAsBoolean();
+            if (!o.has("restrictionUnlocked")) o.addProperty("restrictionUnlocked", wasRestricted);
+            v = 4;
+        }
         o.addProperty("schemaVersion", v);
     }
 

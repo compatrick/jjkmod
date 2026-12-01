@@ -169,6 +169,21 @@ final class Phase4Tests {
         h.succeed();
     }
 
+    /** Creator decision D-043: Heavenly Restriction is unlocked by its scroll in Survival. */
+    static void restrictionScrollUnlock(GameTestHelper h) {
+        ServerPlayer p = player(h, "jjkmod:limitless", 1000);
+        ProgressionData d = p.getData(ModAttachments.PROGRESSION);
+        h.assertTrue(!ServerAbilities.toggleRestrictionAs(p, SURVIVAL), "entered restriction without the scroll");
+        h.assertTrue(!d.restricted, "restricted without unlock");
+        var r = ServerAbilities.useRestrictionScroll(p, false);
+        h.assertTrue(r == com.jjkmod.core.spin.ProgressionService.RestrictionUnlock.UNLOCKED, "scroll didn't unlock: " + r);
+        h.assertTrue(ServerAbilities.toggleRestrictionAs(p, SURVIVAL), "couldn't enter restriction after the scroll");
+        h.assertTrue(d.restricted, "not restricted");
+        h.assertTrue(ServerAbilities.useRestrictionScroll(p, false)
+                == com.jjkmod.core.spin.ProgressionService.RestrictionUnlock.ALREADY_UNLOCKED, "second scroll would be wasted");
+        h.succeed();
+    }
+
     static void creativeAwakenGodAndRevoke(GameTestHelper h) {
         ServerPlayer p = player(h, "jjkmod:cloning", 1000);
         p.setGameMode(GameType.CREATIVE);

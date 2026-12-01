@@ -209,6 +209,17 @@ public final class ServerAbilities {
         }
     }
 
+    /** Uses the Heavenly Restriction scroll: permanent unlock (consumed only on a real unlock). */
+    public static ProgressionService.RestrictionUnlock useRestrictionScroll(ServerPlayer p, boolean creative) {
+        var r = ServerProgression.SERVICE.unlockRestriction(ServerProgression.data(p), creative);
+        p.displayClientMessage(Component.translatable("jjkmod.restriction.scroll_" + r.name().toLowerCase()), false);
+        if (r == ProgressionService.RestrictionUnlock.UNLOCKED) {
+            p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8f, 0.8f);
+            ServerProgression.sync(p);
+        }
+        return r;
+    }
+
     /** Creative-only awakening of God of Jujutsu or Fox Spirit (creator request). */
     public static boolean awaken(ServerPlayer p, String innate) {
         ProgressionData d = ServerProgression.data(p);
@@ -317,12 +328,14 @@ public final class ServerAbilities {
     // ------------------------------------------------------------------ heavenly restriction
 
     public static boolean toggleRestriction(ServerPlayer p) {
+        return toggleRestrictionAs(p, ServerProgression.energyMode(p));
+    }
+
+    /** Switch with an explicit mode (GameTests use it). Needs the scroll unlock outside Creative (D-043). */
+    public static boolean toggleRestrictionAs(ServerPlayer p, CursedEnergy.Mode mode) {
         ProgressionData d = ServerProgression.data(p);
-        CursedEnergy.Mode mode = ServerProgression.energyMode(p);
         long now = now(p);
-        // The obtain method is still to be decided by the creator (spec 14, D-043): Creative only until then.
-        // Switching back off is always allowed.
-        if (!d.restricted && !p.isCreative()) {
+        if (!ServerProgression.SERVICE.canSwitchRestriction(d, mode == CursedEnergy.Mode.CREATIVE)) {
             p.displayClientMessage(Component.translatable("jjkmod.restriction.locked"), true);
             return false;
         }

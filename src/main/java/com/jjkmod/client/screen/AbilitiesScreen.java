@@ -78,7 +78,7 @@ public final class AbilitiesScreen extends Screen {
                     request("restriction", "");
                     onClose();
                 }).bounds(x + 124, y, 140, 18).build());
-        hr.active = creative || d.restricted; // obtain method TBD by the creator (D-043): Creative only for now
+        hr.active = creative || d.restricted || d.restrictionUnlocked; // unlocked by its scroll (D-043)
         hr.setTooltip(Tooltip.create(Component.translatable("jjkmod.abilities.restriction_tip")));
         y += 22;
         addRenderableWidget(Button.builder(Component.translatable("jjkmod.menu.techniques"),

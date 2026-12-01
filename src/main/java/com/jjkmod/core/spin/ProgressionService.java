@@ -111,6 +111,24 @@ public final class ProgressionService {
         return true;
     }
 
+    public enum RestrictionUnlock { UNLOCKED, ALREADY_UNLOCKED, NOT_NEEDED_IN_CREATIVE }
+
+    /**
+     * Using the Heavenly Restriction scroll (creator decision, D-043): permanently unlocks the trait. Creative players
+     * already have it for testing, so the scroll isn't used up there.
+     */
+    public RestrictionUnlock unlockRestriction(ProgressionData d, boolean creative) {
+        if (d.restrictionUnlocked) return RestrictionUnlock.ALREADY_UNLOCKED;
+        if (creative) return RestrictionUnlock.NOT_NEEDED_IN_CREATIVE;
+        d.restrictionUnlocked = true;
+        return RestrictionUnlock.UNLOCKED;
+    }
+
+    /** Heavenly Restriction can be entered when unlocked (or in Creative); leaving it is always allowed. */
+    public boolean canSwitchRestriction(ProgressionData d, boolean creative) {
+        return d.restricted || d.restrictionUnlocked || creative;
+    }
+
     /** What leaving Creative revoked. */
     public record LeaveResult(boolean divineRevoked) {}
 

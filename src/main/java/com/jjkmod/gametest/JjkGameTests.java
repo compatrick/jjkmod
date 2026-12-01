@@ -69,6 +69,7 @@ public final class JjkGameTests {
         TESTS.put("fox_form_stats", Phase4Tests::foxFormStats);
         TESTS.put("major_form_blocks_totem", Phase4Tests::majorFormBlocksTotem);
         TESTS.put("restriction_switch", Phase4Tests::restrictionSwitch);
+        TESTS.put("restriction_scroll_unlock", Phase4Tests::restrictionScrollUnlock);
         TESTS.put("creative_awaken_god_and_revoke", Phase4Tests::creativeAwakenGodAndRevoke);
         TESTS.put("copy_mimicry_costs_more", Phase4Tests::copyMimicry);
         TESTS.put("spear_cancels_infinity", Phase4Tests::spearCancelsInfinity);

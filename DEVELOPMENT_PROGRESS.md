@@ -25,12 +25,12 @@ been verified on a headset, and no Phase 2–4 screen has been opened in a live 
 - [x] Guide entries for every ability (same registry) with innate/owned status; new-innate tailored tutorial (safe training, try each ability)
 - [x] Transformations: Sukuna (fingers 1/3/15 abilities, RCT benefit at 5), Heian (20 fingers, major), Fox (spec stats per mode, small body, Hardcore 3-minute limit, blocks other techniques unless God), Mahoraga, Amber
 - [x] Totem rules: disabled (not consumed) in major forms, allowed otherwise, with a HUD warning
-- [x] Heavenly Restriction: spec stat table, zero cursed energy (bar hidden, stored energy kept), no techniques, switch sign or menu, per-mode cooldown. Creative-only until its obtain method is decided (D-043).
+- [x] Heavenly Restriction: spec stat table, zero cursed energy (bar hidden, stored energy kept), no techniques, switch sign or menu, per-mode cooldown. Unlocked permanently by the Heavenly Restriction scroll (creator decision, D-043).
 - [x] Cursed tools: Inverted Spear of Heaven, Split Soul Katana, Playful Cloud, Chain of a Thousand Miles
 - [x] Divine Adaptation, Infinity, Invert, empowered strikes, weapon buffs, Jackpot, Rendezvous mark, reveal, Mimicry
 - [x] Creative Awaken buttons for God of Jujutsu and Fox Spirit, with Divine Token scenes ("You have awakened me." / "So you do not choose me.")
 - [x] Switch persistence: form, restriction, God channel and copy slot saved (schema v3 with migration); stats re-applied on login and respawn
-- [ ] Canonical sign and name verification (D-040), Heavenly Restriction obtain method (D-043), balance review (D-047/D-048). **Creator decisions.**
+- [x] Creator review: all proposals approved (2026-11-30), including signs/names (D-040) and balance (D-047/D-048)
 - [ ] Form visuals (models, markings, fox model) and voice lines. **Phase 9.**
 - [ ] In-game playtest of the abilities, forms and screens (desktop and VR). **Needs a person.**
 
@@ -38,9 +38,9 @@ been verified on a headset, and no Phase 2–4 screen has been opened in a live 
 
 | Command | Result |
 |---|---|
-| `gradlew.bat test` | **161 tests, 0 failures**: Phases 1–3's 141 plus Ability 19, Progression +1 (Creative awakening); one obsolete Phase 2 test replaced |
+| `gradlew.bat test` | **163 tests, 0 failures**: Phases 1–3's 141 plus Ability 19, Progression +3 (Creative awakening, Restriction scroll, v3→v4 migration); one obsolete Phase 2 test replaced |
 | Mutation check (Copy bypassing ownership; Restriction allowing abilities; summons tracked after joining; allies hit by own techniques; totems always allowed) | Each was caught by a failing test (2 unit tests, 3 GameTests); source restored |
-| `gradlew.bat runGameTestServer` | **All 23 required tests passed**: Phase 3's 12 plus 11 Phase 4 tests: projectile hits, target/cost/cooldown/no-target-no-cost, area spares allies, summons expire, fox stats and toggle, major form blocks totem, restriction switch keeps energy, Creative awaken and revoke, Copy costs 1.5×, spear cancels Infinity, innate tutorial completes and returns |
+| `gradlew.bat runGameTestServer` | **All 24 required tests passed** (incl. `restriction_scroll_unlock`): Phase 3's 12 plus 11 Phase 4 tests: projectile hits, target/cost/cooldown/no-target-no-cost, area spares allies, summons expire, fox stats and toggle, major form blocks totem, restriction switch keeps energy, Creative awaken and revoke, Copy costs 1.5×, spear cancels Infinity, innate tutorial completes and returns |
 | `gradlew.bat build` | Success. JAR: `build/libs/jjkmod-0.1.0.jar` |
 | Client launch | **Not run.** SteamVR was running and Vivecraft would have taken over the headset. |
 
@@ -54,5 +54,5 @@ been verified on a headset, and no Phase 2–4 screen has been opened in a live 
 
 ## Next steps
 1. Playtest abilities, forms, Heavenly Restriction, cursed tools and the Creative Awaken buttons (desktop and VR).
-2. Creator decisions: D-003, D-029, D-034, D-040, D-043, D-047/D-048.
+2. Remaining creator decisions: D-003 (finger tracking), D-029 (Domain Amplification), D-034 (early Survival scroll source).
 3. Phase 5: structures, loot (scrolls, fingers, tools), missions, Toji and Mahoraga challenges, cursed spirits.

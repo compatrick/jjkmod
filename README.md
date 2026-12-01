@@ -31,6 +31,7 @@ collectible innate techniques. It plays with keyboard/mouse, and with VR control
 | Techniques (cast, select, practice) | Jujutsu Menu > Abilities > Techniques | same |
 | Creative test: Awaken God of Jujutsu / Fox Spirit | Collection (B) > select it > Awaken | same |
 | Learn a technique | Use its training scroll (Creative tab "Jujutsu VR" for now) | same |
+| Unlock Heavenly Restriction | Use the Heavenly Restriction scroll, then switch in Abilities (or its sign) | same |
 | Innate Spinner | Jujutsu Menu, Collection, or the title-screen button | same |
 | Hand Sign Guide | Pause menu → *Hand Sign Guide* (top-left) | same |
 

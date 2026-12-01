@@ -14,8 +14,9 @@ import java.util.Set;
  * fields ("no creative contamination", Phase 2 exit test).
  */
 public final class ProgressionData {
-    /** v1: Phase 2 collection/energy. v2: universal techniques. v3: abilities, forms, restriction, God channel. */
-    public static final int SCHEMA_VERSION = 3;
+    /** v1: Phase 2 collection/energy. v2: universal techniques. v3: abilities, forms, restriction, God channel.
+     *  v4: Heavenly Restriction unlocked by its scroll. */
+    public static final int SCHEMA_VERSION = 4;
 
     public int schemaVersion = SCHEMA_VERSION;
 
@@ -56,6 +57,8 @@ public final class ProgressionData {
     // ---- innate abilities, forms and traits (v3). Ability cooldowns share the cooldowns map (ability ids).
     /** Heavenly Restriction mode active (switchable trait, spec 14). */
     public boolean restricted;
+    /** Heavenly Restriction legitimately unlocked (by using its scroll, D-043). Permanent. */
+    public boolean restrictionUnlocked;
     /** Game tick when Heavenly Restriction may be switched again. */
     public long restrictionReadyAt;
     /** Active transformation form id, or null. Persisted so relogging can't clear it. */
@@ -89,6 +92,7 @@ public final class ProgressionData {
         c.cooldowns = new LinkedHashMap<>(cooldowns);
         c.trainingRewarded = new LinkedHashSet<>(trainingRewarded);
         c.restricted = restricted;
+        c.restrictionUnlocked = restrictionUnlocked;
         c.restrictionReadyAt = restrictionReadyAt;
         c.form = form;
         c.formSince = formSince;
