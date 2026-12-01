@@ -1,0 +1,14 @@
+{
+    "structures":  [
+                       {
+                           "structure":  "jjkmod:shibuya_station",
+                           "weight":  1
+                       }
+                   ],
+    "placement":  {
+                      "type":  "minecraft:random_spread",
+                      "spacing":  44,
+                      "separation":  16,
+                      "salt":  715203314
+                  }
+}

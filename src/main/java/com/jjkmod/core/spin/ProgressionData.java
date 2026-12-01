@@ -15,8 +15,9 @@ import java.util.Set;
  */
 public final class ProgressionData {
     /** v1: Phase 2 collection/energy. v2: universal techniques. v3: abilities, forms, restriction, God channel.
-     *  v4: Heavenly Restriction unlocked by its scroll. v5: Sukuna's Vessel timers. */
-    public static final int SCHEMA_VERSION = 5;
+     *  v4: Heavenly Restriction unlocked by its scroll. v5: Sukuna's Vessel timers.
+     *  v6: Mahoraga ritual and missions. */
+    public static final int SCHEMA_VERSION = 6;
 
     public int schemaVersion = SCHEMA_VERSION;
 
@@ -80,6 +81,21 @@ public final class ProgressionData {
     /** Game tick until which overload forces normal Sukuna. */
     public long overloadUntil;
 
+    // ---- Phase 5b/5c (v6)
+    /** Mahoraga rejections counted toward hostility (patience meter). */
+    public int mahoragaRejections;
+    /** Game tick before which the Choosing Ritual can't be repeated. */
+    public long mahoragaRetryAt;
+    /** Game tick of the last legitimate ritual (patience regeneration). */
+    public long mahoragaLastRitual;
+    /** Bonus percent for the next ritual (after defeating an angry Mahoraga). */
+    public int mahoragaBonus;
+    /** Active mission, or null. */
+    public com.jjkmod.core.mission.Missions.State mission;
+    /** Mission grade id -> game tick when that grade can be taken again. */
+    public Map<String, Long> missionReadyAt = new LinkedHashMap<>();
+    public int missionsCompleted;
+
     public ProgressionData copy() {
         ProgressionData c = new ProgressionData();
         c.schemaVersion = schemaVersion;
@@ -110,6 +126,13 @@ public final class ProgressionData {
         c.rejectionUntil = rejectionUntil;
         c.vesselRetryAt = vesselRetryAt;
         c.overloadUntil = overloadUntil;
+        c.mahoragaRejections = mahoragaRejections;
+        c.mahoragaRetryAt = mahoragaRetryAt;
+        c.mahoragaLastRitual = mahoragaLastRitual;
+        c.mahoragaBonus = mahoragaBonus;
+        c.mission = mission == null ? null : mission.copy();
+        c.missionReadyAt = new LinkedHashMap<>(missionReadyAt);
+        c.missionsCompleted = missionsCompleted;
         return c;
     }
 }

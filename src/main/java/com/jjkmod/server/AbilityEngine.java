@@ -109,6 +109,7 @@ public final class AbilityEngine {
                 yield true;
             }
             case "summon" -> summon(p, e);
+            case "purple200" -> ServerPurple.trigger(p, false);
             case "swap" -> swap(p, e);
             case "blocks" -> conjure(p, e);
             case "explosion" -> {

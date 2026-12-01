@@ -38,6 +38,12 @@ public class JjkMod {
         ServerTechniques.register(NeoForge.EVENT_BUS);
         com.jjkmod.server.ServerAbilities.register(NeoForge.EVENT_BUS);
         com.jjkmod.server.ServerVessel.register(NeoForge.EVENT_BUS);
+        com.jjkmod.registry.ModWorldgen.register(modEventBus);
+        com.jjkmod.server.ServerSettings.register(NeoForge.EVENT_BUS);
+        com.jjkmod.server.ServerToji.register(NeoForge.EVENT_BUS);
+        com.jjkmod.server.ServerPurple.register(NeoForge.EVENT_BUS);
+        com.jjkmod.server.ServerMahoraga.register(NeoForge.EVENT_BUS);
+        com.jjkmod.server.ServerMissions.register(NeoForge.EVENT_BUS);
         TrainingManager.register(NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.addListener(JujutsuCommands::onRegister);
         JjkGameTests.register(modEventBus);

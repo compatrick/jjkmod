@@ -65,6 +65,9 @@ public final class ClientProgression {
             if ("briefing".equals(msg.kind())) Minecraft.getInstance().setScreen(new com.jjkmod.client.screen.VesselBriefingScreen(msg.seconds()));
             else if ("rejection".equals(msg.kind()) && Minecraft.getInstance().screen != null) Minecraft.getInstance().setScreen(null);
         });
+        event.register(Payloads.ChallengeStatus.TYPE, (msg, ctx) -> com.jjkmod.client.ClientChallenge.update(msg));
+        event.register(Payloads.MissionBoard.TYPE, (msg, ctx) ->
+                Minecraft.getInstance().setScreen(new com.jjkmod.client.screen.MissionBoardScreen(msg.data())));
         event.register(Payloads.DivineScene.TYPE, (msg, ctx) -> Minecraft.getInstance().setScreen(
                 new com.jjkmod.client.screen.DivineTokenScreen("awaken".equals(msg.kind()))));
     }

@@ -1,0 +1,10 @@
+{
+    "type":  "jjkmod:blueprint",
+    "kind":  "tokyo_high",
+    "biomes":  "#jjkmod:has_structure/tokyo_jujutsu_high",
+    "step":  "surface_structures",
+    "spawn_overrides":  {
+
+                        },
+    "terrain_adaptation":  "none"
+}

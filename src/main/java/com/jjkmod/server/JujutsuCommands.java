@@ -3,6 +3,7 @@ package com.jjkmod.server;
 import com.jjkmod.JjkMod;
 import com.jjkmod.core.spin.ProgressionData;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -45,10 +46,124 @@ public final class JujutsuCommands {
                         .then(Commands.literal("reset")
                                 .then(Commands.argument("targets", EntityArgument.players())
                                         .executes(c -> vesselReset(c.getSource(), EntityArgument.getPlayers(c, "targets"))))))
+                .then(Commands.literal("mahoraga")
+                        // Spec 6: /jujutsu mahoraga chance <0-100>|default, creative_chance, get, reset (audit-logged).
+                        .then(Commands.literal("chance")
+                                .then(Commands.argument("percent", IntegerArgumentType.integer(0, 100))
+                                        .executes(c -> mahoragaChance(c.getSource(), IntegerArgumentType.getInteger(c, "percent"), false)))
+                                .then(Commands.literal("default").executes(c -> mahoragaChance(c.getSource(), null, false))))
+                        .then(Commands.literal("creative_chance")
+                                .then(Commands.argument("percent", IntegerArgumentType.integer(0, 100))
+                                        .executes(c -> mahoragaChance(c.getSource(), IntegerArgumentType.getInteger(c, "percent"), true))))
+                        .then(Commands.literal("get")
+                                .then(Commands.argument("targets", EntityArgument.players())
+                                        .executes(c -> mahoragaGet(c.getSource(), EntityArgument.getPlayers(c, "targets")))))
+                        .then(Commands.literal("reset")
+                                .then(Commands.argument("targets", EntityArgument.players())
+                                        .executes(c -> mahoragaReset(c.getSource(), EntityArgument.getPlayers(c, "targets"))))))
+                .then(Commands.literal("purple")
+                        .then(Commands.literal("creative_radius")
+                                .then(Commands.argument("blocks", IntegerArgumentType.integer(1, com.jjkmod.core.challenge.Purple200.MAX_CREATIVE_RADIUS))
+                                        .executes(c -> setting(c.getSource(), "purpleCreativeRadius", IntegerArgumentType.getInteger(c, "blocks")))))
+                        .then(Commands.literal("terrain")
+                                .then(Commands.argument("enabled", com.mojang.brigadier.arguments.BoolArgumentType.bool())
+                                        .executes(c -> setting(c.getSource(), "purpleTerrain", com.mojang.brigadier.arguments.BoolArgumentType.getBool(c, "enabled")))))
+                        .then(Commands.literal("blocks_per_tick")
+                                .then(Commands.argument("blocks", IntegerArgumentType.integer(1000, 1_000_000))
+                                        .executes(c -> setting(c.getSource(), "purpleBlocksPerTick", IntegerArgumentType.getInteger(c, "blocks"))))))
+                .then(Commands.literal("missions")
+                        .then(Commands.literal("enabled")
+                                .then(Commands.argument("enabled", com.mojang.brigadier.arguments.BoolArgumentType.bool())
+                                        .executes(c -> setting(c.getSource(), "missionsEnabled", com.mojang.brigadier.arguments.BoolArgumentType.getBool(c, "enabled")))))
+                        .then(Commands.literal("cancel")
+                                .then(Commands.argument("targets", EntityArgument.players())
+                                        .executes(c -> each(c.getSource(), EntityArgument.getPlayers(c, "targets"), "cancelled the mission of", ServerMissions::cancel)))))
+                .then(Commands.literal("challenge")
+                        .then(Commands.literal("end")
+                                .then(Commands.argument("targets", EntityArgument.players())
+                                        .executes(c -> each(c.getSource(), EntityArgument.getPlayers(c, "targets"), "ended the challenges of", p -> {
+                                            ServerToji.abort(p, "admin");
+                                            ServerMahoraga.end(p, false);
+                                            ServerPurple.cancel(p);
+                                        })))))
+                .then(Commands.literal("structure")
+                        // Places a blueprint at your feet (testing and building; worldgen places them naturally).
+                        .then(Commands.argument("kind", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                .suggests((ctx, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(com.jjkmod.core.world.Blueprints.KINDS, b))
+                                .executes(c -> placeStructure(c.getSource(), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "kind")))))
                 .then(Commands.literal("energy")
                         .then(Commands.literal("fill")
                                 .then(Commands.argument("targets", EntityArgument.players())
                                         .executes(c -> fill(c.getSource(), EntityArgument.getPlayers(c, "targets")))))));
+    }
+
+    private static int mahoragaChance(CommandSourceStack src, Integer percent, boolean creative) {
+        if (creative) ServerMahoraga.setCreativeChance(src.getServer(), percent);
+        else ServerMahoraga.setChance(src.getServer(), percent);
+        JjkMod.LOGGER.warn("[AUDIT] {} set the Mahoraga {}chance to {}", src.getTextName(), creative ? "Creative test " : "", percent == null ? "default" : percent + "%");
+        src.sendSuccess(() -> Component.translatable("jjkmod.command.mahoraga_chance", percent == null ? "default" : percent + "%"), true);
+        return 1;
+    }
+
+    private static int mahoragaGet(CommandSourceStack src, Collection<ServerPlayer> players) {
+        for (ServerPlayer p : players) {
+            ProgressionData d = ServerProgression.data(p);
+            src.sendSuccess(() -> Component.translatable("jjkmod.command.mahoraga_get", p.getDisplayName(),
+                    d.owned.contains(com.jjkmod.core.challenge.MahoragaRitual.DIVINE_ADAPTATION), d.mahoragaRejections, d.mahoragaBonus), false);
+        }
+        return players.size();
+    }
+
+    private static int mahoragaReset(CommandSourceStack src, Collection<ServerPlayer> players) {
+        for (ServerPlayer p : players) {
+            ProgressionData d = ServerProgression.data(p);
+            JjkMod.LOGGER.warn("[AUDIT] {} reset the Mahoraga ritual state of {}", src.getTextName(), p.getGameProfile().name());
+            d.mahoragaRejections = 0;
+            d.mahoragaRetryAt = 0;
+            d.mahoragaBonus = 0;
+            ServerProgression.sync(p);
+        }
+        src.sendSuccess(() -> Component.translatable("jjkmod.command.done"), true);
+        return players.size();
+    }
+
+    private static int setting(CommandSourceStack src, String key, Object value) {
+        ServerSettings.Values v = ServerSettings.get();
+        switch (key) {
+            case "purpleCreativeRadius" -> v.purpleCreativeRadius = (Integer) value;
+            case "purpleTerrain" -> v.purpleTerrain = (Boolean) value;
+            case "purpleBlocksPerTick" -> v.purpleBlocksPerTick = (Integer) value;
+            case "missionsEnabled" -> v.missionsEnabled = (Boolean) value;
+            default -> { return 0; }
+        }
+        ServerSettings.save(src.getServer());
+        JjkMod.LOGGER.warn("[AUDIT] {} set {} to {}", src.getTextName(), key, value);
+        src.sendSuccess(() -> Component.translatable("jjkmod.command.setting", key, String.valueOf(value)), true);
+        return 1;
+    }
+
+    private static int each(CommandSourceStack src, Collection<ServerPlayer> players, String what, java.util.function.Consumer<ServerPlayer> action) {
+        for (ServerPlayer p : players) {
+            JjkMod.LOGGER.warn("[AUDIT] {} {} {}", src.getTextName(), what, p.getGameProfile().name());
+            action.accept(p);
+        }
+        src.sendSuccess(() -> Component.translatable("jjkmod.command.done"), true);
+        return players.size();
+    }
+
+    private static int placeStructure(CommandSourceStack src, String kind) {
+        if (!com.jjkmod.core.world.Blueprints.KINDS.contains(kind)) {
+            src.sendFailure(Component.literal("Unknown structure " + kind));
+            return 0;
+        }
+        var level = src.getLevel();
+        var g = com.jjkmod.core.world.Blueprints.get(kind);
+        var at = net.minecraft.core.BlockPos.containing(src.getPosition()).below(g.groundY);
+        var piece = new com.jjkmod.content.world.JjkPiece(kind, at);
+        piece.place(level, level.getRandom(), piece.getBoundingBox());
+        JjkMod.LOGGER.warn("[AUDIT] {} placed structure {} at {}", src.getTextName(), kind, at);
+        src.sendSuccess(() -> Component.translatable("jjkmod.command.structure", kind), true);
+        return 1;
     }
 
     private static int get(CommandSourceStack src, Collection<ServerPlayer> players) {

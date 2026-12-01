@@ -1,0 +1,18 @@
+{
+    "structures":  [
+                       {
+                           "structure":  "jjkmod:tokyo_jujutsu_high",
+                           "weight":  1
+                       },
+                       {
+                           "structure":  "jjkmod:kyoto_jujutsu_high",
+                           "weight":  1
+                       }
+                   ],
+    "placement":  {
+                      "type":  "minecraft:random_spread",
+                      "spacing":  64,
+                      "separation":  24,
+                      "salt":  715203311
+                  }
+}

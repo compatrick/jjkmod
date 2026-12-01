@@ -91,6 +91,26 @@ public final class Payloads {
 
     // ------------------------------------------------------------------ server -> client
 
+    /** Challenge HUD: kind toji|purple|mahoraga|none, stage name, a = seconds left (-1 none) or charge %, b = boss health %. */
+    public record ChallengeStatus(String kind, String stage, int a, int b) implements CustomPacketPayload {
+        public static final Type<ChallengeStatus> TYPE = typeOf("challenge_status");
+        public static final StreamCodec<ByteBuf, ChallengeStatus> CODEC = StreamCodec.composite(
+                ByteBufCodecs.stringUtf8(16), ChallengeStatus::kind,
+                ByteBufCodecs.stringUtf8(32), ChallengeStatus::stage,
+                ByteBufCodecs.VAR_INT, ChallengeStatus::a,
+                ByteBufCodecs.VAR_INT, ChallengeStatus::b,
+                ChallengeStatus::new);
+        @Override public Type<ChallengeStatus> type() { return TYPE; }
+    }
+
+    /** Opens the mission board: "grade:secondsUntilReady" entries, comma separated. */
+    public record MissionBoard(String data) implements CustomPacketPayload {
+        public static final Type<MissionBoard> TYPE = typeOf("mission_board");
+        public static final StreamCodec<ByteBuf, MissionBoard> CODEC = StreamCodec.composite(
+                ByteBufCodecs.stringUtf8(1024), MissionBoard::data, MissionBoard::new);
+        @Override public Type<MissionBoard> type() { return TYPE; }
+    }
+
     /** Vessel UI events: "briefing" (before a first eat), "rejection" (countdown seconds), "extracted", "failed". */
     public record VesselEvent(String kind, int seconds) implements CustomPacketPayload {
         public static final Type<VesselEvent> TYPE = typeOf("vessel_event");

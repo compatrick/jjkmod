@@ -1,7 +1,5 @@
 package com.jjkmod.server;
 
-import com.google.gson.Gson;
-import com.google.gson.JsonObject;
 import com.jjkmod.JjkMod;
 import com.jjkmod.content.CursedSpirit;
 import com.jjkmod.core.energy.CursedEnergy;
@@ -21,17 +19,12 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.storage.LevelResource;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -41,16 +34,12 @@ public final class ServerVessel {
     private ServerVessel() {}
 
     private static final Map<UUID, CurseRewards> rewards = new HashMap<>();
-    /** Server/world override of the first-consumption acceptance chance (null = mode default). */
-    private static Integer chanceOverride;
-    private static Path settingsFile;
 
     public static void register(IEventBus gameBus) {
         gameBus.addListener(ServerVessel::onPlayerTick);
         gameBus.addListener(ServerVessel::onDeath);
         gameBus.addListener(ServerVessel::onDrops);
         gameBus.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> rewards.remove(e.getEntity().getUUID()));
-        gameBus.addListener((net.neoforged.neoforge.event.server.ServerStartedEvent e) -> loadSettings(e.getServer()));
     }
 
     // ------------------------------------------------------------------ eating
@@ -73,7 +62,7 @@ public final class ServerVessel {
         if (hand == null) return null;
         ProgressionData d = ServerProgression.data(p);
         long now = p.level().getGameTime();
-        int chance = mode == CursedEnergy.Mode.CREATIVE ? 100 : chanceOverride != null ? chanceOverride : VesselRules.defaultChancePercent(mode);
+        int chance = mode == CursedEnergy.Mode.CREATIVE ? 100 : chanceOverride() != null ? chanceOverride() : VesselRules.defaultChancePercent(mode);
         boolean usingVessel = VesselRules.VESSEL.equals(ServerAbilities.SERVICE.activeInnate(d, mode == CursedEnergy.Mode.CREATIVE));
         VesselRules.Outcome out = VesselRules.consume(d, mode, now, chance, usingVessel, rng);
         boolean consumed = out != VesselRules.Outcome.RETRY_COOLDOWN && out != VesselRules.Outcome.BUSY;
@@ -131,8 +120,8 @@ public final class ServerVessel {
             p.displayClientMessage(Component.translatable("jjkmod.vessel.failed_creative"), false);
         } else {
             p.displayClientMessage(Component.translatable("jjkmod.vessel.failed"), false);
-            p.hurtServer(p.level(), p.level().damageSources().wither(), Float.MAX_VALUE);
-            if (p.isAlive()) p.kill(p.level()); // totems may intercept the first hit; the rejection is still fatal
+            // generic_kill bypasses totems, so the rejection stays fatal without wasting a totem (D-063).
+            p.kill(p.level());
         }
         ServerProgression.sync(p);
     }
@@ -190,34 +179,10 @@ public final class ServerVessel {
 
     // ------------------------------------------------------------------ server settings (commands)
 
-    public static Integer chanceOverride() { return chanceOverride; }
+    public static Integer chanceOverride() { return ServerSettings.get().vesselChance; }
 
     public static void setChanceOverride(MinecraftServer server, Integer percent) {
-        chanceOverride = percent;
-        saveSettings(server);
-    }
-
-    private static void loadSettings(MinecraftServer server) {
-        settingsFile = server.getWorldPath(LevelResource.ROOT).resolve("jjkmod_server.json");
-        chanceOverride = null;
-        try {
-            if (Files.exists(settingsFile)) {
-                JsonObject o = new Gson().fromJson(Files.readString(settingsFile, StandardCharsets.UTF_8), JsonObject.class);
-                if (o != null && o.has("vesselChance")) chanceOverride = Math.max(0, Math.min(100, o.get("vesselChance").getAsInt()));
-            }
-        } catch (IOException | RuntimeException ex) {
-            JjkMod.LOGGER.warn("Could not read {}: {}", settingsFile, ex.toString());
-        }
-    }
-
-    private static void saveSettings(MinecraftServer server) {
-        if (settingsFile == null) settingsFile = server.getWorldPath(LevelResource.ROOT).resolve("jjkmod_server.json");
-        JsonObject o = new JsonObject();
-        if (chanceOverride != null) o.addProperty("vesselChance", chanceOverride);
-        try {
-            Files.writeString(settingsFile, o.toString(), StandardCharsets.UTF_8);
-        } catch (IOException ex) {
-            JjkMod.LOGGER.error("Could not save {}", settingsFile, ex);
-        }
+        ServerSettings.get().vesselChance = percent;
+        ServerSettings.save(server);
     }
 }

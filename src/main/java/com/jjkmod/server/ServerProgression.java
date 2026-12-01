@@ -74,6 +74,8 @@ public final class ServerProgression {
         r.playToClient(Payloads.TrainingStatus.TYPE, Payloads.TrainingStatus.CODEC);
         r.playToClient(Payloads.DivineScene.TYPE, Payloads.DivineScene.CODEC);
         r.playToClient(Payloads.VesselEvent.TYPE, Payloads.VesselEvent.CODEC);
+        r.playToClient(Payloads.ChallengeStatus.TYPE, Payloads.ChallengeStatus.CODEC);
+        r.playToClient(Payloads.MissionBoard.TYPE, Payloads.MissionBoard.CODEC);
     }
 
     private static void handleTraining(ServerPlayer sp, Payloads.TrainingRequest req) {

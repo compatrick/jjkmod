@@ -424,8 +424,11 @@
         "desc": "Rise and hover.",
         "effects": [ { "type": "self", "effects": [ { "id": "minecraft:levitation", "seconds": 2, "amp": 0 }, { "id": "minecraft:slow_falling", "seconds": 20, "amp": 0 } ] } ] },
       { "id": "hollow_purple", "name": "Hollow Technique: Purple", "sign": "three", "cost": 1500, "cooldown": 45,
-        "desc": "Purple at full output (the 200% Purple is learned from Toji's challenge in Phase 5; no terrain damage).",
-        "effects": [ { "type": "beam", "range": 40, "width": 2.0, "damage": 40, "pierce": true, "color": "purple" } ] }
+        "desc": "Purple at full output (no terrain damage). The 200% Purple is separate.",
+        "effects": [ { "type": "beam", "range": 40, "width": 2.0, "damage": 40, "pierce": true, "color": "purple" } ] },
+      { "id": "purple_200", "name": "200% Hollow Purple", "sign": "clap", "cost": 0, "cooldown": 0,
+        "desc": "Combine Blue and Red into a long charge (45 s; Hardcore 60 s), then cast again to release it forward: a 50-block blast and crater. Costs 75% of max energy (Hardcore 90%) on release; 5 min cooldown (Hardcore 10).",
+        "effects": [ { "type": "purple200" } ] }
     ],
     "jjkmod:fox_spirit": [
       { "id": "fox_form", "name": "Fox Form", "sign": "fox", "cost": 0, "cooldown": 3,

@@ -99,7 +99,7 @@ class VesselTest {
         ProgressionData back = ProgressionJson.fromJson(ProgressionJson.toJson(d));
         assertEquals(d.rejectionUntil, back.rejectionUntil, "relogging can't escape the countdown");
         assertEquals(999, back.overloadUntil);
-        assertEquals(5, ProgressionJson.fromJson("{\"schemaVersion\":4}").schemaVersion);
+        assertEquals(com.jjkmod.core.spin.ProgressionData.SCHEMA_VERSION, ProgressionJson.fromJson("{\"schemaVersion\":4}").schemaVersion);
     }
 
     @Test

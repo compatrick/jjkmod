@@ -73,6 +73,29 @@ public final class JujutsuMenuScreen extends Screen {
             }).bounds(ax, ay, 110, 20).build());
             ay += step;
         }
+        // Challenge actions (Toji: RCT and the 200% Purple; any Honored One: release a ready Purple).
+        String cs = com.jjkmod.client.ClientChallenge.stage();
+        if (com.jjkmod.client.ClientChallenge.is("toji") && ("TUTORIAL".equals(cs) || "NEAR_DEATH".equals(cs))) {
+            addRenderableWidget(Button.builder(Component.translatable("jjkmod.menu.use_rct"), b -> {
+                net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(
+                        new com.jjkmod.network.Payloads.CastRequest("jjkmod:reverse_cursed_technique"));
+                onClose();
+            }).bounds(cx, height / 2 - 70 - 2 * step, 200, 20).build());
+        }
+        if ((com.jjkmod.client.ClientChallenge.is("toji") && "FINISHER".equals(cs))
+                || (com.jjkmod.client.ClientChallenge.is("purple") && ("charging".equals(cs) || "ready".equals(cs)))) {
+            addRenderableWidget(Button.builder(Component.translatable("jjkmod.menu.purple200"), b -> {
+                AbilitiesScreen.request("purple200", "");
+                onClose();
+            }).bounds(cx, height / 2 - 70 - 2 * step, 200, 20).build());
+        }
+        if (com.jjkmod.client.ClientProgression.data().mission != null) {
+            addRenderableWidget(Button.builder(Component.translatable("jjkmod.menu.cancel_mission"), b -> {
+                AbilitiesScreen.request("mission_cancel", "");
+                onClose();
+            }).bounds(ax, ay, 110, 20).build());
+            ay += step;
+        }
         if (c.activeStage() == com.jjkmod.core.tutorial.TutorialStage.COMBAT && !com.jjkmod.client.ClientTraining.active()) {
             addRenderableWidget(Button.builder(Component.translatable("jjkmod.menu.combat_drill"), b -> {
                 c.retryCombatDrill();

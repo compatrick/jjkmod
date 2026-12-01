@@ -77,6 +77,7 @@ public final class ServerAbilities {
         UUID markTarget;
         long markUntil;
         long lastCast;
+        long infinityBlockedUntil;
         final Adaptation adaptation = new Adaptation();
         String appliedSignature = "";
     }
@@ -120,6 +121,7 @@ public final class ServerAbilities {
 
     /** The cast pipeline with explicit mode (GameTests use it; no rate limit). */
     public static AbilityService.Check castAs(ServerPlayer p, String id, CursedEnergy.Mode mode, boolean viaCopy) {
+        if (ServerToji.interceptCast(p, id)) return AbilityService.Check.OK; // the challenge's free 200% Purple
         ProgressionData d = ServerProgression.data(p);
         boolean practice = TrainingManager.inSession(p);
         long now = now(p);
@@ -206,6 +208,9 @@ public final class ServerAbilities {
             case "awaken" -> awaken(p, arg);
             case "eat_finger" -> ServerVessel.eat(p, ServerProgression.energyMode(p), com.jjkmod.core.spin.Rng.secure());
             case "extract" -> ServerVessel.extract(p);
+            case "purple200" -> { if (!ServerToji.interceptCast(p, "purple200")) ServerPurple.trigger(p, false); }
+            case "mission_accept" -> ServerMissions.accept(p, arg);
+            case "mission_cancel" -> ServerMissions.cancel(p);
             case "innate_tutorial" -> TrainingManager.startInnate(p, SERVICE.activeInnate(d, creative));
             default -> { }
         }
@@ -245,6 +250,10 @@ public final class ServerAbilities {
             case "invert" -> s.invert.grant((int) e.num("hits", 3), until, 1);
             case "empowered" -> s.empowered.grant((int) e.num("hits", 1), until, e.num("amount", 1.5));
             case "infinity" -> {
+                if (s.infinityBlockedUntil > now) {
+                    p.displayClientMessage(Component.translatable("jjkmod.ability.infinity_broken", (s.infinityBlockedUntil - now + 19) / 20), true);
+                    return false;
+                }
                 s.infinityUntil = until;
                 s.infinityAmount = e.num("amount", 0.9);
             }
@@ -299,6 +308,13 @@ public final class ServerAbilities {
             s.jackpotUntil = 0;
         }
         if (t instanceof ServerPlayer sp) ServerTechniques.cancelStates(sp);
+    }
+
+    /** The Inverted Spear broke Infinity: it drops now and can't be re-cast for {@code ticks} (spec 7: 3/5/8 s). */
+    public static void interruptInfinity(ServerPlayer p, int ticks) {
+        States s = st(p);
+        s.infinityUntil = 0;
+        s.infinityBlockedUntil = now(p) + ticks;
     }
 
     public static boolean infinityActive(Entity p) {

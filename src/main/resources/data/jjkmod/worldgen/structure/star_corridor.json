@@ -1,0 +1,26 @@
+{
+    "type":  "jjkmod:blueprint",
+    "kind":  "star_corridor",
+    "biomes":  "#jjkmod:has_structure/star_corridor",
+    "step":  "underground_structures",
+    "spawn_overrides":  {
+                            "monster":  {
+                                            "spawns":  [
+                                                           {
+                                                               "maxCount":  3,
+                                                               "weight":  20,
+                                                               "minCount":  1,
+                                                               "type":  "jjkmod:cursed_spirit"
+                                                           },
+                                                           {
+                                                               "maxCount":  1,
+                                                               "weight":  1,
+                                                               "minCount":  1,
+                                                               "type":  "jjkmod:finger_bearer"
+                                                           }
+                                                       ],
+                                            "bounding_box":  "full"
+                                        }
+                        },
+    "terrain_adaptation":  "none"
+}

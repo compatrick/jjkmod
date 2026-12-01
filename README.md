@@ -32,6 +32,10 @@ collectible innate techniques. It plays with keyboard/mouse, and with VR control
 | Creative test: Awaken God of Jujutsu / Fox Spirit | Collection (B) > select it > Awaken | same |
 | Learn a technique | Use its training scroll (Creative tab "Jujutsu VR" for now) | same |
 | Eat Sukuna's finger / extract it if rejected | Use the finger; if rejected, press R then Extract finger | Grip, then Extract finger (or pinch in front of your mouth and pull away) |
+| Challenge Toji (Limitless active) | Hold use on the Inverted Spear for 5 s | Same |
+| Use RCT / fire the 200% Purple in the challenge | R, then the top button | Grip, then the top button (or the hand signs shown on screen) |
+| Choosing Ritual (Mahoraga) | Use a Ritual Wheel (4 gold ingots around an eye of ender) | Same |
+| Missions | Use a mission board in a Jujutsu High | Same |
 | Unlock Heavenly Restriction | Use the Heavenly Restriction scroll, then switch in Abilities (or its sign) | same |
 | Innate Spinner | Jujutsu Menu, Collection, or the title-screen button | same |
 | Hand Sign Guide | Pause menu → *Hand Sign Guide* (top-left) | same |

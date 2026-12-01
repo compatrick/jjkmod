@@ -68,14 +68,45 @@ public final class ModContent {
             ENTITIES.registerEntityType("finger_bearer", com.jjkmod.content.CursedSpirit::fingerBearer,
                     net.minecraft.world.entity.MobCategory.MONSTER, b -> b.sized(0.6f, 1.95f).clientTrackingRange(8));
 
+    // ---- Phase 5b/5c: bosses and Disaster Curses (zombie body placeholder until Phase 9; bosses are never saved)
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.jjkmod.content.TojiBoss>> TOJI =
+            ENTITIES.registerEntityType("toji", com.jjkmod.content.TojiBoss::new, net.minecraft.world.entity.MobCategory.MONSTER,
+                    b -> b.sized(0.6f, 1.95f).clientTrackingRange(10).noSave().fireImmune());
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.jjkmod.content.MahoragaBoss>> MAHORAGA =
+            ENTITIES.registerEntityType("mahoraga", com.jjkmod.content.MahoragaBoss::new, net.minecraft.world.entity.MobCategory.MONSTER,
+                    b -> b.sized(1.0f, 3.2f).clientTrackingRange(10).noSave().fireImmune());
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.jjkmod.content.DisasterCurse>> JOGO =
+            disaster("jogo", com.jjkmod.content.DisasterCurse.Kind.JOGO);
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.jjkmod.content.DisasterCurse>> DAGON =
+            disaster("dagon", com.jjkmod.content.DisasterCurse.Kind.DAGON);
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.jjkmod.content.DisasterCurse>> HANAMI =
+            disaster("hanami", com.jjkmod.content.DisasterCurse.Kind.HANAMI);
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.jjkmod.content.DisasterCurse>> MAHITO =
+            disaster("mahito", com.jjkmod.content.DisasterCurse.Kind.MAHITO);
+
+    private static DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.jjkmod.content.DisasterCurse>> disaster(
+            String name, com.jjkmod.content.DisasterCurse.Kind kind) {
+        return ENTITIES.registerEntityType(name, (type, level) -> new com.jjkmod.content.DisasterCurse(type, level, kind),
+                net.minecraft.world.entity.MobCategory.MONSTER, b -> b.sized(0.7f, 2.1f).clientTrackingRange(10));
+    }
+
+    /** Mission board (spec 17), placed in the schools. */
+    public static final DeferredBlock<com.jjkmod.content.MissionBoardBlock> MISSION_BOARD = BLOCKS.registerBlock("mission_board",
+            com.jjkmod.content.MissionBoardBlock::new, p -> p.mapColor(MapColor.WOOD).strength(2.5f).sound(SoundType.WOOD));
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> MISSION_BOARD_ITEM = ITEMS.registerSimpleBlockItem(MISSION_BOARD);
+
+    /** The Choosing Ritual's focus (spec 6, proposed D-060). */
+    public static final DeferredItem<com.jjkmod.content.RitualWheelItem> RITUAL_WHEEL = ITEMS.registerItem("ritual_wheel",
+            com.jjkmod.content.RitualWheelItem::new, p -> p.stacksTo(1).rarity(Rarity.EPIC));
+
     /** One of Sukuna's fingers (spec 5). */
     public static final DeferredItem<com.jjkmod.content.SukunaFingerItem> SUKUNA_FINGER = ITEMS.registerItem("sukuna_finger",
             com.jjkmod.content.SukunaFingerItem::new, p -> p.stacksTo(20).rarity(Rarity.EPIC));
 
     // ---- cursed tools (spec 14)
     /** Cancels techniques on contact and pierces Infinity. */
-    public static final DeferredItem<net.minecraft.world.item.Item> INVERTED_SPEAR = ITEMS.registerItem("inverted_spear_of_heaven",
-            net.minecraft.world.item.Item::new, p -> p.sword(net.minecraft.world.item.ToolMaterial.DIAMOND, 4f, -2.6f).rarity(Rarity.EPIC));
+    public static final DeferredItem<com.jjkmod.content.InvertedSpearItem> INVERTED_SPEAR = ITEMS.registerItem("inverted_spear_of_heaven",
+            com.jjkmod.content.InvertedSpearItem::new, p -> p.sword(net.minecraft.world.item.ToolMaterial.DIAMOND, 4f, -2.6f).rarity(Rarity.EPIC));
     /** Bypasses conventional armor. */
     public static final DeferredItem<net.minecraft.world.item.Item> SPLIT_SOUL_KATANA = ITEMS.registerItem("split_soul_katana",
             net.minecraft.world.item.Item::new, p -> p.sword(net.minecraft.world.item.ToolMaterial.IRON, 4f, -2.2f).rarity(Rarity.EPIC));
@@ -120,6 +151,8 @@ public final class ModContent {
                 SCROLLS.values().forEach(s -> out.accept(s.get()));
                 out.accept(RESTRICTION_SCROLL.get());
                 out.accept(SUKUNA_FINGER.get());
+                out.accept(RITUAL_WHEEL.get());
+                out.accept(MISSION_BOARD_ITEM.get());
                 out.accept(INVERTED_SPEAR.get());
                 out.accept(SPLIT_SOUL_KATANA.get());
                 out.accept(PLAYFUL_CLOUD.get());
@@ -133,6 +166,29 @@ public final class ModContent {
                     .add(net.minecraft.world.entity.ai.attributes.Attributes.SPAWN_REINFORCEMENTS_CHANCE, 0).build());
             e.put(FINGER_BEARER.get(), net.minecraft.world.entity.monster.zombie.Zombie.createAttributes()
                     .add(net.minecraft.world.entity.ai.attributes.Attributes.SPAWN_REINFORCEMENTS_CHANCE, 0).build());
+            for (var t : java.util.List.of(JOGO.get(), DAGON.get(), HANAMI.get(), MAHITO.get())) {
+                e.put(t, net.minecraft.world.entity.monster.zombie.Zombie.createAttributes()
+                        .add(net.minecraft.world.entity.ai.attributes.Attributes.SPAWN_REINFORCEMENTS_CHANCE, 0)
+                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, 180)
+                        .add(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE, 40)
+                        .add(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0.6).build());
+            }
+            e.put(TOJI.get(), net.minecraft.world.entity.monster.zombie.Zombie.createAttributes()
+                    .add(net.minecraft.world.entity.ai.attributes.Attributes.SPAWN_REINFORCEMENTS_CHANCE, 0)
+                    .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, 500)
+                    .add(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE, 7)
+                    .add(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED, 0.32)
+                    .add(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE, 48)
+                    .add(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0.8).build());
+            e.put(MAHORAGA.get(), net.minecraft.world.entity.monster.zombie.Zombie.createAttributes()
+                    .add(net.minecraft.world.entity.ai.attributes.Attributes.SPAWN_REINFORCEMENTS_CHANCE, 0)
+                    .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, 400)
+                    .add(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE, 10)
+                    .add(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED, 0.27)
+                    .add(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE, 48)
+                    .add(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR, 10)
+                    .add(net.minecraft.world.entity.ai.attributes.Attributes.SCALE, 1.6)
+                    .add(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 1.0).build());
         });
         modBus.addListener((net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent e) -> {
             e.register(CURSED_SPIRIT.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,

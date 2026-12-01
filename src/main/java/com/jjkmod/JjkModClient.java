@@ -62,6 +62,11 @@ public class JjkModClient {
             e.registerEntityRenderer(com.jjkmod.registry.ModContent.CURSED_PROJECTILE.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
             e.registerEntityRenderer(com.jjkmod.registry.ModContent.CURSED_SPIRIT.get(), net.minecraft.client.renderer.entity.ZombieRenderer::new);
             e.registerEntityRenderer(com.jjkmod.registry.ModContent.FINGER_BEARER.get(), net.minecraft.client.renderer.entity.ZombieRenderer::new);
+            for (var t : java.util.List.of(com.jjkmod.registry.ModContent.TOJI.get(), com.jjkmod.registry.ModContent.MAHORAGA.get(),
+                    com.jjkmod.registry.ModContent.JOGO.get(), com.jjkmod.registry.ModContent.DAGON.get(),
+                    com.jjkmod.registry.ModContent.HANAMI.get(), com.jjkmod.registry.ModContent.MAHITO.get())) {
+                e.registerEntityRenderer(t, net.minecraft.client.renderer.entity.ZombieRenderer::new);
+            }
         });
         NeoForge.EVENT_BUS.addListener(JjkModClient::onClientTick);
         NeoForge.EVENT_BUS.addListener(JjkModClient::onMovementInput);
@@ -84,6 +89,7 @@ public class JjkModClient {
         event.registerAboveAll(Identifier.fromNamespaceAndPath(JjkMod.MODID, "tutorial"), TutorialHud::render);
         event.registerAboveAll(Identifier.fromNamespaceAndPath(JjkMod.MODID, "training"), TrainingHud::render);
         event.registerAboveAll(Identifier.fromNamespaceAndPath(JjkMod.MODID, "form"), com.jjkmod.client.FormHud::render);
+        event.registerAboveAll(Identifier.fromNamespaceAndPath(JjkMod.MODID, "challenge"), com.jjkmod.client.ChallengeHud::render);
     }
 
     private static void onClientTick(ClientTickEvent.Post event) {
@@ -98,6 +104,7 @@ public class JjkModClient {
         ClientProgression.clear();
         ClientTraining.clear();
         EnergyHud.reset();
+        com.jjkmod.client.ClientChallenge.clear();
     }
 
     private static void onScreenInit(ScreenEvent.Init.Post event) {

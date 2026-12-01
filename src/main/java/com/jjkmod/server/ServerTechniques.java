@@ -91,6 +91,8 @@ public final class ServerTechniques {
 
     /** The cast pipeline with an explicit mode (no rate limit). Used by {@link #cast} and by GameTests. */
     public static TechniqueService.CastCheck castAs(ServerPlayer p, String id, CursedEnergy.Mode mode) {
+        // The Honored One challenge teaches and tests RCT itself: no learning or cost needed there (spec 7).
+        if (RCT.equals(id) && ServerToji.onRct(p)) return TechniqueService.CastCheck.OK;
         long now = now(p);
         ProgressionData d = ServerProgression.data(p);
         boolean practice = TrainingManager.inSession(p);

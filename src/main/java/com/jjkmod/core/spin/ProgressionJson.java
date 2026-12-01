@@ -70,6 +70,10 @@ public final class ProgressionJson {
         if (v < 5) {
             v = 5; // v4 -> v5: vessel timers default to 0 (none pending)
         }
+        if (v < 6) {
+            if (!o.has("missionReadyAt")) o.add("missionReadyAt", new JsonObject());
+            v = 6; // v5 -> v6: no ritual history, no active mission
+        }
         o.addProperty("schemaVersion", v);
     }
 
@@ -81,6 +85,12 @@ public final class ProgressionJson {
         if (d.creativeLearned == null) d.creativeLearned = new LinkedHashSet<>();
         if (d.cooldowns == null) d.cooldowns = new LinkedHashMap<>();
         if (d.trainingRewarded == null) d.trainingRewarded = new LinkedHashSet<>();
+        if (d.missionReadyAt == null) d.missionReadyAt = new LinkedHashMap<>();
+        d.missionReadyAt.entrySet().removeIf(e -> e.getKey() == null || e.getValue() == null);
+        if (d.mission != null && (d.mission.grade == null || d.mission.dimension == null
+                || com.jjkmod.core.mission.Missions.Grade.byId(d.mission.grade).isEmpty())) d.mission = null;
+        d.mahoragaRejections = Math.max(0, d.mahoragaRejections);
+        d.mahoragaBonus = Math.max(0, Math.min(100, d.mahoragaBonus));
         d.learned.remove(null);
         d.creativeLearned.remove(null);
         d.trainingRewarded.remove(null);

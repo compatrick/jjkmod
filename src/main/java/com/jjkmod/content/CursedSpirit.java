@@ -85,6 +85,24 @@ public class CursedSpirit extends Zombie {
     }
 
     @Override
+    public boolean canAttack(net.minecraft.world.entity.LivingEntity target) {
+        return Owners.mayTarget(this, target) && super.canAttack(target);
+    }
+
+    @Override
+    public boolean hurtServer(net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, float amount) {
+        if (!Owners.mayBeHurtBy(this, source.getEntity())) return false; // a mission's curses belong to its owner
+        return super.hurtServer(level, source, amount);
+    }
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        // Mission curses from an encounter that no longer exists (relog, cancel, restart) clean themselves up.
+        if (!level().isClientSide() && tickCount % 100 == 7 && com.jjkmod.server.ServerMissions.isStale(this)) discard();
+    }
+
+    @Override
     protected boolean isSunSensitive() {
         return false;
     }

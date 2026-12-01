@@ -11,7 +11,7 @@ import java.util.Set;
 /** One effect step of an ability: a type plus parameters, read from the ability sheet. */
 public record Effect(String type, JsonObject params) {
     public static final Set<String> TYPES = Set.of("projectile", "beam", "area", "dash", "self", "target", "summon", "swap",
-            "blocks", "explosion", "lightning", "state", "transform", "cleanse", "teleport", "reveal", "copy");
+            "blocks", "explosion", "lightning", "state", "transform", "cleanse", "teleport", "reveal", "copy", "purple200");
 
     /** A status effect to apply: vanilla id, seconds and amplifier. */
     public record Status(String id, double seconds, int amp) {}
