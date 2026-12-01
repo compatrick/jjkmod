@@ -4,7 +4,7 @@ Authoritative design: [`docs/MASTER_SPEC.md`](docs/MASTER_SPEC.md). Decision log
 
 **Honesty rule:** "Tested" means automated tests or a desktop launch, as stated for each item. VR status: Vivecraft
 VR starts and renders in the dev client on the creator's Oculus headset (2026-11-30, D-015). Nothing else has
-been verified on a headset.
+been verified on a headset, and no Phase 2–4 screen has been opened in a live client yet.
 
 ## Phase status
 
@@ -12,42 +12,47 @@ been verified on a headset.
 |---|---|---|
 | 1 | Compatibility, build scaffold, input/gesture/locomotion prototype, calibration tutorial | **Done except headset items.** Finger tracking is blocked (D-003). |
 | 2 | Save model, spinner, collection, pity, CE HUD | **Done. Automated tests pass; in-game UI needs a playtest.** |
-| 3 | Universal techniques, first-time onboarding and Hand Sign Guide | **Done except Domain Amplification (awaiting rules, D-029) and the Flight stage (D-033). Automated tests pass; in-game playtest needed.** |
-| 4–10 | Innates … release | Not started |
+| 3 | Universal techniques, onboarding, Hand Sign Guide | **Done except Domain Amplification (D-029) and the Flight stage.** |
+| 4 | Innates, transformations, cursed weapons, Restriction | **Done (Phase 4 scope; domains are Phase 6). Automated tests pass; in-game playtest needed.** Creative Awaken buttons for God and Fox added on request. |
+| 5–10 | Structures/bosses … release | Not started |
 
-## Phase 3 checklist
+## Phase 4 checklist
 
-- [x] Universal technique roster as data: 6 playable plus Domain Amplification listed as pending; all 7 on the God checklist
-- [x] Six technique signs in the gesture registry, still conflict-free (static test over all 11 gestures)
-- [x] One server cast pipeline for gesture, menu and V key: learned, energy cost, cooldown, rate limit; Creative free
-- [x] Effects: RCT heal, Simple Domain circle (state for Phase 6 domains), Black Flash timing window and damage, Reinforcement buffs, private Detection markers, Basic Barrier wall that removes itself on schedule
-- [x] Cast without switching innates; cooldowns independent of the innate, unaffected by training
-- [x] Training scrolls (6 items, creative tab) open a private training dimension: practice casts, then a simulation (heal to full, block a simulated Malevolent Shrine, land Black Flash on a dummy, find hidden curses, or cast)
-- [x] Training safety: no damage (Hardcore-safe), no block/item changes, no entry during combat, state and location restored (also after disconnect or crash), no duplicate rewards, locked previews grant nothing
-- [x] Onboarding stages 3–6 (emergency controls, cursed energy, hand signs, combat drill), all skippable and replayable; stage 7 Flight pending
-- [x] Hand Sign Guide: every gesture and technique; animated front/side demos; exact requirements; hold time; live feedback (needs finger tracking); controller and keyboard routes; status and requirements; Practice button (safe preview)
-- [ ] Domain Amplification. **Blocked on creator rules (D-029).**
-- [ ] Survival scroll source. **Phase 5, or a creator decision (D-034).**
-- [ ] In-game playtest of techniques, training ground and guide (desktop and VR). **Needs a person.**
+- [x] Ability sheets for all 36 innates except God (119 abilities), each with a name, description, effects, cost, cooldown and sign. God channels any innate.
+- [x] Ability engine: 17 effect primitives (projectile, beam, area, dash, teleport, self, target, summon, swap, conjured blocks, explosion, lightning, states, transform, cleanse, reveal, copy). No terrain destruction.
+- [x] One cast pipeline for gesture, Abilities menu and V key; server-validated (active innate, form, fingers, restriction, energy, cooldown, rate limit)
+- [x] Signs: 119 generated from 15 templates; unique within each innate and against all always-on gestures (test)
+- [x] Guide entries for every ability (same registry) with innate/owned status; new-innate tailored tutorial (safe training, try each ability)
+- [x] Transformations: Sukuna (fingers 1/3/15 abilities, RCT benefit at 5), Heian (20 fingers, major), Fox (spec stats per mode, small body, Hardcore 3-minute limit, blocks other techniques unless God), Mahoraga, Amber
+- [x] Totem rules: disabled (not consumed) in major forms, allowed otherwise, with a HUD warning
+- [x] Heavenly Restriction: spec stat table, zero cursed energy (bar hidden, stored energy kept), no techniques, switch sign or menu, per-mode cooldown. Creative-only until its obtain method is decided (D-043).
+- [x] Cursed tools: Inverted Spear of Heaven, Split Soul Katana, Playful Cloud, Chain of a Thousand Miles
+- [x] Divine Adaptation, Infinity, Invert, empowered strikes, weapon buffs, Jackpot, Rendezvous mark, reveal, Mimicry
+- [x] Creative Awaken buttons for God of Jujutsu and Fox Spirit, with Divine Token scenes ("You have awakened me." / "So you do not choose me.")
+- [x] Switch persistence: form, restriction, God channel and copy slot saved (schema v3 with migration); stats re-applied on login and respawn
+- [ ] Canonical sign and name verification (D-040), Heavenly Restriction obtain method (D-043), balance review (D-047/D-048). **Creator decisions.**
+- [ ] Form visuals (models, markings, fox model) and voice lines. **Phase 9.**
+- [ ] In-game playtest of the abilities, forms and screens (desktop and VR). **Needs a person.**
 
 ## Test results, 2026-11-30
 
 | Command | Result |
 |---|---|
-| `gradlew.bat test` | **141 tests, 0 failures**: Phases 1–2's 111, plus Technique 16, Training 8, TaskList 3, LiveFeedback 3 |
-| Mutation check (repeat training rewards, previews grant techniques, practice costs energy, training allows damage, combat lock removed) | Each was caught by a failing test (3 unit tests, 2 GameTests); source restored |
-| `gradlew.bat runGameTestServer` | **All 12 required tests passed**: Phase 2's 7, plus `technique_cast_survival_rules`, `training_enter_safe_and_return`, `training_refused_during_combat`, `barrier_fills_air_and_expires` (waits for real expiry), `scrolls_registered` |
+| `gradlew.bat test` | **161 tests, 0 failures**: Phases 1–3's 141 plus Ability 19, Progression +1 (Creative awakening); one obsolete Phase 2 test replaced |
+| Mutation check (Copy bypassing ownership; Restriction allowing abilities; summons tracked after joining; allies hit by own techniques; totems always allowed) | Each was caught by a failing test (2 unit tests, 3 GameTests); source restored |
+| `gradlew.bat runGameTestServer` | **All 23 required tests passed**: Phase 3's 12 plus 11 Phase 4 tests: projectile hits, target/cost/cooldown/no-target-no-cost, area spares allies, summons expire, fox stats and toggle, major form blocks totem, restriction switch keeps energy, Creative awaken and revoke, Copy costs 1.5×, spear cancels Infinity, innate tutorial completes and returns |
 | `gradlew.bat build` | Success. JAR: `build/libs/jjkmod-0.1.0.jar` |
-| Client launch | **Not run for Phase 3.** SteamVR was running and Vivecraft would have taken over the headset. |
+| Client launch | **Not run.** SteamVR was running and Vivecraft would have taken over the headset. |
 
 ### Bugs found and fixed while testing
-- Moved/renamed 1.21.11 APIs: `Zombie` is now in `monster.zombie`, and entity tags use `getTags()`.
-- The GameTest world has no data-pack dimensions, so the training test uses a stand-in dimension (D-036).
-- The barrier GameTest player stood in spawn protection, so the barrier correctly refused to build. The test now
-  stands in its own area.
-- Marking onboarding stages 3–6 implemented changed the expected sequence in a Phase 1 test; the test was updated.
+- **Summons disappeared instantly** (Clone, Divine Dogs, Rika and others): the "no summons after a restart" guard ran when the
+  summon joined the world, before it was registered. Summons are now registered first, with a regression GameTest.
+- **Mimicry ignored the cast's mode** when paying for the copied ability. The mode is now threaded through.
+- **Training completion depended on the player's own tick.** It's now server-tick driven, which is more robust.
+- **1.21.11 API moves:** `SynchedEntityData` now lives in `network.syncher`.
+- **GameTest arena:** too small (barrier walls blocked raycasts), so it was enlarged (D-050).
 
 ## Next steps
-1. Playtest techniques, scroll training, the guide and onboarding stages 3–6 (desktop and VR).
-2. Answer the open questions in `docs/DECISIONS.md` (D-003, D-029, D-034 especially).
-3. Phase 4: innates' abilities, transformations, cursed weapons, Heavenly Restriction.
+1. Playtest abilities, forms, Heavenly Restriction, cursed tools and the Creative Awaken buttons (desktop and VR).
+2. Creator decisions: D-003, D-029, D-034, D-040, D-043, D-047/D-048.
+3. Phase 5: structures, loot (scrolls, fingers, tools), missions, Toji and Mahoraga challenges, cursed spirits.

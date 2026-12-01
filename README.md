@@ -4,10 +4,11 @@ A Jujutsu Kaisen-inspired Minecraft mod for **NeoForge 1.21.11**, built around h
 collectible innate techniques. It plays with keyboard/mouse, and with VR controllers through
 [Vivecraft](https://modrinth.com/mod/vivecraft).
 
-> **Status: early development (Phase 3 of 10).** Currently included: input framework, full onboarding (calibration,
-> movement, emergency controls, cursed energy, hand signs, combat drill), the innate spinner and collection, the
-> cursed-energy bar, six universal techniques learned through scroll training in a private safe training ground,
-> and the Hand Sign Guide. Innates have no abilities yet (Phase 4). See
+> **Status: early development (Phase 4 of 10).** Currently included: input framework and full onboarding, the innate
+> spinner and collection, the cursed-energy bar, six universal techniques with scroll training, abilities for every
+> innate (119), transformations (Sukuna, Heian, Fox, Mahoraga, Amber), Heavenly Restriction, four cursed tools, the
+> Hand Sign Guide, and Creative "Awaken" buttons for God of Jujutsu and Fox Spirit. Domains, structures and bosses
+> come in later phases. See
 > [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md).
 >
 > **Hand-sign recognition needs finger tracking, which Vivecraft doesn't currently provide**
@@ -26,7 +27,9 @@ collectible innate techniques. It plays with keyboard/mouse, and with VR control
 | Innate collection / equip | **B** | bind in Vivecraft |
 | Focused recharge (hold, standing still) | **Z** | bind in Vivecraft, or both palms up (hand tracking) |
 | Cast selected technique | **V** (pick it in Jujutsu Menu > Techniques) | bind in Vivecraft, or the technique's hand sign |
-| Techniques (cast, select, practice) | Jujutsu Menu > Techniques | same |
+| Abilities (cast, select for V, God channel, Copy slot, innate tutorial, Heavenly Restriction) | Jujutsu Menu > Abilities | same |
+| Techniques (cast, select, practice) | Jujutsu Menu > Abilities > Techniques | same |
+| Creative test: Awaken God of Jujutsu / Fox Spirit | Collection (B) > select it > Awaken | same |
 | Learn a technique | Use its training scroll (Creative tab "Jujutsu VR" for now) | same |
 | Innate Spinner | Jujutsu Menu, Collection, or the title-screen button | same |
 | Hand Sign Guide | Pause menu → *Hand Sign Guide* (top-left) | same |

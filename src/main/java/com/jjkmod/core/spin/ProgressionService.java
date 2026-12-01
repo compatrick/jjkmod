@@ -65,7 +65,10 @@ public final class ProgressionService {
         Optional<Innate> innate = roster.get(id);
         if (innate.isEmpty()) return EquipResult.UNKNOWN;
         if (creative) {
-            if (innate.get().grade() == Grade.DIVINE) return EquipResult.NOT_ALLOWED_YET;
+            // God of Jujutsu must be awakened first (spec 9: "spin once or use Divine Token").
+            if (innate.get().grade() == Grade.DIVINE && !d.creativeOwned.contains(id) && !d.owned.contains(id)) {
+                return EquipResult.NOT_ALLOWED_YET;
+            }
             d.creativeEquipped = id;
             return EquipResult.OK;
         }
@@ -93,10 +96,39 @@ public final class ProgressionService {
         return roster.get(d.equipped);
     }
 
-    /** Leaving Creative clears temporary test equips and restores the legitimate state. */
-    public void onLeaveCreative(ProgressionData d) {
+    /** Innates with a Creative "Awaken" button (requested by the creator; God per spec 9, Fox "Creative available"). */
+    public static final java.util.Set<String> CREATIVE_AWAKENABLE = java.util.Set.of("jjkmod:god_of_jujutsu", "jjkmod:fox_spirit");
+    public static final String GOD = "jjkmod:god_of_jujutsu";
+
+    /**
+     * Creative-only awakening of God of Jujutsu or Fox Spirit: a temporary test unlock and equip. Never touches
+     * legitimate progression. Returns false if not allowed.
+     */
+    public boolean creativeAwaken(ProgressionData d, String id, boolean creative) {
+        if (!creative || !CREATIVE_AWAKENABLE.contains(id) || roster.get(id).isEmpty()) return false;
+        if (!d.owned.contains(id)) d.creativeOwned.add(id);
+        d.creativeEquipped = id;
+        return true;
+    }
+
+    /** What leaving Creative revoked. */
+    public record LeaveResult(boolean divineRevoked) {}
+
+    /**
+     * Leaving Creative clears temporary test equips, divine access, test-only forms and channels, and restores the
+     * legitimate state. A temporary God awakening must be repeated on re-entering Creative (spec 9).
+     */
+    public LeaveResult onLeaveCreative(ProgressionData d) {
+        boolean divine = GOD.equals(d.creativeEquipped) && !d.owned.contains(GOD);
+        if (!d.owned.contains(GOD)) d.creativeOwned.remove(GOD);
         d.creativeEquipped = null;
+        if (!GOD.equals(d.equipped)) d.godChannel = null;
+        if (d.form != null) {
+            String formInnate = com.jjkmod.core.ability.Forms.defaults().get(d.form).map(f -> f.innate()).orElse(null);
+            if (formInnate == null || !(formInnate.equals(d.equipped) || GOD.equals(d.equipped))) d.form = null;
+        }
         d.energy = Math.min(d.energy, maxEnergy(d, false));
+        return new LeaveResult(divine);
     }
 
     public double maxEnergy(ProgressionData d, boolean creative) {

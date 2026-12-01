@@ -62,6 +62,20 @@ public final class JjkGameTests {
         TESTS.put("barrier_fills_air_and_expires", JjkGameTests::barrierFillsAirAndExpires);
         TESTS.put("scrolls_registered", JjkGameTests::scrollsRegistered);
         MAX_TICKS.put("barrier_fills_air_and_expires", 360);
+        TESTS.put("ability_projectile_hits", Phase4Tests::projectileHits);
+        TESTS.put("ability_target_cost_cooldown", Phase4Tests::targetCostCooldown);
+        TESTS.put("ability_area_spares_allies", Phase4Tests::areaSparesAllies);
+        TESTS.put("summons_expire", Phase4Tests::summonsExpire);
+        TESTS.put("fox_form_stats", Phase4Tests::foxFormStats);
+        TESTS.put("major_form_blocks_totem", Phase4Tests::majorFormBlocksTotem);
+        TESTS.put("restriction_switch", Phase4Tests::restrictionSwitch);
+        TESTS.put("creative_awaken_god_and_revoke", Phase4Tests::creativeAwakenGodAndRevoke);
+        TESTS.put("copy_mimicry_costs_more", Phase4Tests::copyMimicry);
+        TESTS.put("spear_cancels_infinity", Phase4Tests::spearCancelsInfinity);
+        TESTS.put("innate_tutorial_completes", Phase4Tests::innateTutorialCompletes);
+        MAX_TICKS.put("ability_projectile_hits", 60);
+        MAX_TICKS.put("summons_expire", 480);
+        MAX_TICKS.put("innate_tutorial_completes", 120);
         TESTS.forEach((name, fn) -> FUNCTIONS.register(name, () -> fn));
     }
 

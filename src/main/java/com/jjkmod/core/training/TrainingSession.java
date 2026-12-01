@@ -9,7 +9,9 @@ public final class TrainingSession {
         /** Scroll training or Hand Sign Guide practice for one universal technique. */
         TECHNIQUE,
         /** Onboarding stage 6: aiming/attacking/defending/timing against harmless dummies. */
-        COMBAT
+        COMBAT,
+        /** Tailored tutorial for a newly unlocked/equipped innate: try every one of its abilities (spec 2.1). */
+        INNATE
     }
 
     public enum Phase { PRACTICE, OBJECTIVE, COMPLETE }
@@ -43,6 +45,29 @@ public final class TrainingSession {
 
     public static TrainingSession combat() {
         return new TrainingSession(Kind.COMBAT, null, true, 0, "combat");
+    }
+
+    private final java.util.LinkedHashSet<String> abilitiesLeft = new java.util.LinkedHashSet<>();
+    private int abilitiesTotal;
+
+    /** Innate tutorial: complete once every listed ability has been performed (grants nothing). */
+    public static TrainingSession innate(String innateId, java.util.List<String> abilityIds) {
+        TrainingSession s = new TrainingSession(Kind.INNATE, innateId, true, 0, "innate");
+        s.abilitiesLeft.addAll(abilityIds);
+        s.abilitiesTotal = abilityIds.size();
+        if (abilityIds.isEmpty()) s.phase = Phase.COMPLETE;
+        return s;
+    }
+
+    public int abilitiesDone() { return abilitiesTotal - abilitiesLeft.size(); }
+    public int abilitiesTotal() { return abilitiesTotal; }
+    public java.util.Set<String> abilitiesLeft() { return java.util.Collections.unmodifiableSet(abilitiesLeft); }
+
+    /** An innate ability was performed during an innate tutorial. */
+    public void onAbility(String abilityId) {
+        if (kind != Kind.INNATE || phase == Phase.COMPLETE) return;
+        abilitiesLeft.remove(abilityId);
+        if (abilitiesLeft.isEmpty()) phase = Phase.COMPLETE;
     }
 
     public Kind kind() { return kind; }

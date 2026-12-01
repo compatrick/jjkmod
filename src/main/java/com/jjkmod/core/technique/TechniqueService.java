@@ -19,7 +19,7 @@ public final class TechniqueService {
 
     public TechniqueRoster roster() { return roster; }
 
-    public enum CastCheck { OK, UNKNOWN, UNAVAILABLE, NOT_LEARNED, COOLDOWN, NO_ENERGY }
+    public enum CastCheck { OK, UNKNOWN, UNAVAILABLE, NOT_LEARNED, COOLDOWN, NO_ENERGY, RESTRICTED, FORM_BLOCKS }
 
     /** Creative is a testing sandbox: every available technique is usable there. */
     public boolean canUse(ProgressionData d, String id, boolean creative) {
@@ -35,6 +35,10 @@ public final class TechniqueService {
         Technique t = roster.get(id).orElse(null);
         if (t == null) return CastCheck.UNKNOWN;
         if (!t.available()) return CastCheck.UNAVAILABLE;
+        // Heavenly Restriction (zero cursed energy) and Fox form block techniques (spec 8, 14).
+        var block = com.jjkmod.core.ability.AbilityService.globalBlockStatic(d, mode == CursedEnergy.Mode.CREATIVE);
+        if (block == com.jjkmod.core.ability.AbilityService.Check.RESTRICTED) return CastCheck.RESTRICTED;
+        if (block == com.jjkmod.core.ability.AbilityService.Check.FORM_BLOCKS) return CastCheck.FORM_BLOCKS;
         if (practice) return CastCheck.OK;
         if (!canUse(d, id, mode == CursedEnergy.Mode.CREATIVE)) return CastCheck.NOT_LEARNED;
         if (mode == CursedEnergy.Mode.CREATIVE) return CastCheck.OK;

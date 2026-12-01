@@ -36,6 +36,7 @@ public class JjkMod {
         ModContent.register(modEventBus);
         ServerProgression.register(modEventBus, NeoForge.EVENT_BUS);
         ServerTechniques.register(NeoForge.EVENT_BUS);
+        com.jjkmod.server.ServerAbilities.register(NeoForge.EVENT_BUS);
         TrainingManager.register(NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.addListener(JujutsuCommands::onRegister);
         JjkGameTests.register(modEventBus);

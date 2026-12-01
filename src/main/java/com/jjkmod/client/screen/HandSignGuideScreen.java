@@ -61,9 +61,9 @@ public final class HandSignGuideScreen extends Screen {
         for (Technique t : techs.all()) {
             if (!t.available()) out.add(new Entry(t.name(), "technique", null, t));
         }
-        List<String> order = List.of("technique", "movement", "energy", "system");
+        List<String> order = List.of("technique", "movement", "energy", "system", "trait");
         out.sort(Comparator.comparingInt((Entry e) -> order.indexOf(e.category()) < 0 ? 99 : order.indexOf(e.category()))
-                .thenComparing(Entry::name));
+                .thenComparing(Entry::category).thenComparing(Entry::name));
         return out;
     }
 
@@ -86,7 +86,9 @@ public final class HandSignGuideScreen extends Screen {
         String q = search == null ? "" : search.getValue().toLowerCase(Locale.ROOT).trim();
         String prevName = filtered.isEmpty() ? null : filtered.get(Math.min(selected, filtered.size() - 1)).name();
         filtered = allEntries().stream()
-                .filter(e -> q.isEmpty() || e.name().toLowerCase(Locale.ROOT).contains(q) || e.category().contains(q))
+                .filter(e -> q.isEmpty() || e.name().toLowerCase(Locale.ROOT).contains(q) || e.category().contains(q)
+                        || (e.category().startsWith("innate:") && com.jjkmod.core.innate.InnateRoster.defaults()
+                        .get(e.category().substring(7)).map(i -> i.name().toLowerCase(Locale.ROOT).contains(q)).orElse(false)))
                 .toList();
         selected = 0;
         for (int i = 0; i < filtered.size(); i++) if (filtered.get(i).name().equals(prevName)) selected = i;
@@ -196,6 +198,13 @@ public final class HandSignGuideScreen extends Screen {
     private Component statusLine(Entry e) {
         String hold = e.gesture() == null ? "-" : String.format(Locale.ROOT, "%.2f", e.gesture().holdSeconds());
         Technique t = e.technique();
+        if (t == null && e.category().startsWith("innate:")) {
+            String innate = e.category().substring("innate:".length());
+            String innateName = com.jjkmod.core.innate.InnateRoster.defaults().get(innate).map(i -> i.name()).orElse(innate);
+            boolean owned = ClientProgression.owns(innate) || ClientProgression.creative();
+            return Component.translatable("jjkmod.guide.ability_status", hold, innateName,
+                    Component.translatable(owned ? "jjkmod.guide.status_owned" : "jjkmod.guide.status_innate_locked"));
+        }
         if (t == null) return Component.translatable("jjkmod.guide.hold", hold, Component.translatable("jjkmod.guide.unlocked"));
         Component status;
         if (!t.available()) status = Component.translatable("jjkmod.guide.status_pending");

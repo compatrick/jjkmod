@@ -1,0 +1,50 @@
+package com.jjkmod.client;
+
+import com.jjkmod.core.ability.Forms;
+import com.jjkmod.core.spin.ProgressionData;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
+
+/**
+ * Top-centre indicator for the active transformation or Heavenly Restriction, with the remaining time for timed
+ * forms and a warning icon when Totems of Undying are disabled (spec 15).
+ */
+public final class FormHud {
+    private FormHud() {}
+
+    public static void render(GuiGraphics g, DeltaTracker delta) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.options.hideGui || !ClientProgression.synced()) return;
+        ProgressionData d = ClientProgression.data();
+        Component line = null;
+        int color = 0xFFFFFFFF;
+        boolean totemOff = false;
+        if (d.restricted) {
+            line = Component.translatable("jjkmod.hud.restriction");
+            color = 0xFFB0B0B0;
+        } else if (d.form != null) {
+            Forms.Form f = Forms.defaults().get(d.form).orElse(null);
+            if (f == null) return;
+            var mode = ClientProgression.creative() ? com.jjkmod.core.energy.CursedEnergy.Mode.CREATIVE
+                    : (mc.level != null && mc.level.getLevelData().isHardcore() ? com.jjkmod.core.energy.CursedEnergy.Mode.HARDCORE
+                    : com.jjkmod.core.energy.CursedEnergy.Mode.SURVIVAL);
+            int dur = f.duration(mode);
+            if (dur > 0 && mc.level != null) {
+                long left = Math.max(0, d.formSince + dur * 20L - mc.level.getGameTime()) / 20;
+                line = Component.translatable("jjkmod.hud.form_timed", f.name(), left / 60, String.format("%02d", left % 60));
+            } else {
+                line = Component.translatable("jjkmod.hud.form", f.name());
+            }
+            color = f.major() ? 0xFFFF6060 : 0xFFFFC870;
+            totemOff = f.major();
+        }
+        if (line == null) return;
+        int w = mc.font.width(line) + (totemOff ? 70 : 10);
+        int x = g.guiWidth() / 2 - w / 2, y = 4;
+        g.fill(x, y, x + w, y + 13, 0x90000000);
+        g.drawString(mc.font, line, x + 5, y + 3, color);
+        if (totemOff) g.drawString(mc.font, Component.translatable("jjkmod.hud.totem_off"), x + w - 65, y + 3, 0xFFFF5555);
+    }
+}

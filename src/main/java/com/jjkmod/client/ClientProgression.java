@@ -61,6 +61,8 @@ public final class ClientProgression {
         event.register(Payloads.SpinResult.TYPE, ClientProgression::onSpinResult);
         event.register(Payloads.EnergySync.TYPE, ClientProgression::onEnergy);
         event.register(Payloads.TrainingStatus.TYPE, ClientTraining::onStatus);
+        event.register(Payloads.DivineScene.TYPE, (msg, ctx) -> Minecraft.getInstance().setScreen(
+                new com.jjkmod.client.screen.DivineTokenScreen("awaken".equals(msg.kind()))));
     }
 
     private static void onSync(Payloads.ProgressionSync msg, IPayloadContext ctx) {

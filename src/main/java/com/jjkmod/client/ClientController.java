@@ -54,7 +54,7 @@ public final class ClientController {
     }
 
     private final ProfileStore store = new ProfileStore();
-    private final GestureRegistry registry = GestureRegistry.loadDefault();
+    private final GestureRegistry registry = GestureRegistry.full();
     private final Optional<InputProvider> vr = VivecraftCompat.create();
     private final InputModeSelector selector = new InputModeSelector();
     private CalibrationProfile profile = store.loadCalibration();
@@ -130,14 +130,16 @@ public final class ClientController {
         }
 
         if (mode.usesGestures() && frame != null && mc.screen == null) {
-            List<GestureEvent> events = recognizer.update(frame, null);
+            List<GestureEvent> events = recognizer.update(frame, enabledCategories());
             // Forming a technique sign suspends gesture locomotion (spec 2).
             locomotion.setSuspended(recognizer.anyInProgress("technique"));
             intent = locomotion.update(frame, events, recognizer.trackingLostThisTick());
             for (GestureEvent e : events) {
                 if (e.kind() != GestureEvent.Kind.TRIGGERED) continue;
                 if (e.is("jjkmod:emergency_menu")) openMenu(mc);
+                if (e.is("jjkmod:restriction_switch")) ClientPacketDistributor.sendToServer(new Payloads.AbilityRequest("restriction", ""));
                 TechniqueRoster.defaults().byGesture(e.gesture().id()).ifPresent(t -> castTechnique(t.id()));
+                if (com.jjkmod.core.ability.AbilityRoster.defaults().get(e.gesture().id()).isPresent()) castTechnique(e.gesture().id());
             }
             if (intent.turnDegrees() != 0) player.setYRot(player.getYRot() + (float) intent.turnDegrees());
         } else {
@@ -170,6 +172,8 @@ public final class ClientController {
                 && player.tickCount > 40) {
             offerShownThisSession = true;
             mc.setScreen(new OnboardingOfferScreen());
+        } else if (player.tickCount > 60 && onboarding != null && onboarding.offered) {
+            maybeOfferInnateTutorial(mc);
         }
     }
 
@@ -239,7 +243,40 @@ public final class ClientController {
 
     /** Same server pipeline for gesture, menu and V key (spec 2: identical validation for all routes). */
     public void castTechnique(String id) {
-        ClientPacketDistributor.sendToServer(new Payloads.CastRequest(id));
+        if (com.jjkmod.core.ability.AbilityRoster.defaults().get(id).isPresent()) {
+            ClientPacketDistributor.sendToServer(new Payloads.AbilityRequest("cast", id));
+        } else {
+            ClientPacketDistributor.sendToServer(new Payloads.CastRequest(id));
+        }
+    }
+
+    private final com.jjkmod.core.ability.AbilityService abilities = new com.jjkmod.core.ability.AbilityService(
+            com.jjkmod.core.ability.AbilityRoster.defaults(), com.jjkmod.core.ability.Forms.defaults(),
+            com.jjkmod.core.innate.InnateRoster.defaults());
+    private final java.util.Set<String> innateOffersThisSession = new java.util.HashSet<>();
+
+    /** Always-on gesture categories plus the active innate's signs (only one innate's signs are live at a time). */
+    private java.util.Set<String> enabledCategories() {
+        java.util.Set<String> s = new java.util.HashSet<>(java.util.List.of("movement", "system", "energy", "technique", "trait"));
+        String active = abilities.activeInnate(ClientProgression.data(), ClientProgression.creative());
+        if (active != null) s.add(com.jjkmod.core.ability.AbilityRoster.category(active));
+        return s;
+    }
+
+    public void markInnateTutorialOffered(String innate) {
+        if (onboarding == null || innate == null) return;
+        onboarding.innateTutorialsOffered.add(innate);
+        saveOnboarding();
+    }
+
+    /** Spec 2.1: offer a tailored tutorial the first time an innate is equipped. */
+    private void maybeOfferInnateTutorial(Minecraft mc) {
+        if (onboarding == null || mc.screen != null || activeStage != null || ClientTraining.active() || !ClientProgression.synced()) return;
+        String innate = abilities.activeInnate(ClientProgression.data(), ClientProgression.creative());
+        if (innate == null || onboarding.innateTutorialsOffered.contains(innate) || !innateOffersThisSession.add(innate)) return;
+        if (com.jjkmod.core.ability.AbilityRoster.defaults().forInnate(innate).isEmpty()) return;
+        String name = com.jjkmod.core.innate.InnateRoster.defaults().get(innate).map(i -> i.name()).orElse(innate);
+        mc.setScreen(new com.jjkmod.client.screen.InnateTutorialOfferScreen(innate, name));
     }
 
     public String selectedTechnique() { return selectedTechnique; }

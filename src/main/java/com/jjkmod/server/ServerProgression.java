@@ -66,11 +66,13 @@ public final class ServerProgression {
         r.playToServer(Payloads.CastRequest.TYPE, Payloads.CastRequest.CODEC, (p, ctx) -> handle(ctx, sp -> ServerTechniques.cast(sp, p.techniqueId())));
         r.playToServer(Payloads.TrainingRequest.TYPE, Payloads.TrainingRequest.CODEC, (p, ctx) -> handle(ctx, sp -> handleTraining(sp, p)));
         r.playToServer(Payloads.TutorialPulse.TYPE, Payloads.TutorialPulse.CODEC, (p, ctx) -> handle(ctx, ServerProgression::handlePulse));
+        r.playToServer(Payloads.AbilityRequest.TYPE, Payloads.AbilityRequest.CODEC, (p, ctx) -> handle(ctx, sp -> ServerAbilities.handleRequest(sp, p.action(), p.arg())));
         // Client handlers are registered separately on the client (JjkModClient) so servers never load client code.
         r.playToClient(Payloads.ProgressionSync.TYPE, Payloads.ProgressionSync.CODEC);
         r.playToClient(Payloads.SpinResult.TYPE, Payloads.SpinResult.CODEC);
         r.playToClient(Payloads.EnergySync.TYPE, Payloads.EnergySync.CODEC);
         r.playToClient(Payloads.TrainingStatus.TYPE, Payloads.TrainingStatus.CODEC);
+        r.playToClient(Payloads.DivineScene.TYPE, Payloads.DivineScene.CODEC);
     }
 
     private static void handleTraining(ServerPlayer sp, Payloads.TrainingRequest req) {
@@ -209,10 +211,15 @@ public final class ServerProgression {
         boolean wasCreative = e.getCurrentGameMode() == GameType.CREATIVE;
         boolean nowCreative = e.getNewGameMode() == GameType.CREATIVE;
         if (wasCreative && !nowCreative) {
-            SERVICE.onLeaveCreative(data(p));
+            ProgressionService.LeaveResult r = SERVICE.onLeaveCreative(data(p));
+            // Spec 9: the token appears with closed eyes: "So you do not choose me."
+            if (r.divineRevoked()) send(p, new Payloads.DivineScene("reject"));
         }
-        // Sync after the change has been applied.
-        p.level().getServer().execute(() -> sync(p));
+        // Sync after the change has been applied (stats depend on the new mode too).
+        p.level().getServer().execute(() -> {
+            sync(p);
+            ServerAbilities.applyStats(p, true);
+        });
     }
 
     private static void onDamage(LivingDamageEvent.Post e) {
@@ -231,7 +238,8 @@ public final class ServerProgression {
         long now = p.level().getGameTime();
         Long combat = lastCombatTick.get(p.getUUID());
         boolean inCombat = combat != null && now - combat < CursedEnergy.COMBAT_TICKS;
-        CursedEnergy.tick(d, max, mode, isFocusing(p), inCombat);
+        // Heavenly Restriction: zero cursed energy. Stored energy is kept (not drained, not regenerated) for switching back.
+        if (!d.restricted) CursedEnergy.tick(d, max, mode, isFocusing(p), inCombat);
         if (now % ENERGY_SYNC_TICKS == 0) syncEnergy(p, false);
     }
 
@@ -245,8 +253,9 @@ public final class ServerProgression {
     private static void syncEnergy(ServerPlayer p, boolean force) {
         ProgressionData d = data(p);
         boolean creative = p.isCreative();
-        Payloads.EnergySync msg = new Payloads.EnergySync((float) d.energy, (float) SERVICE.maxEnergy(d, creative),
-                creative, isFocusing(p));
+        // Heavenly Restriction hides the bar (max 0); the stored energy stays untouched.
+        Payloads.EnergySync msg = d.restricted ? new Payloads.EnergySync(0f, 0f, false, false)
+                : new Payloads.EnergySync((float) d.energy, (float) SERVICE.maxEnergy(d, creative), creative, isFocusing(p));
         Payloads.EnergySync prev = lastEnergySent.get(p.getUUID());
         if (!force && msg.equals(prev)) return;
         lastEnergySent.put(p.getUUID(), msg);

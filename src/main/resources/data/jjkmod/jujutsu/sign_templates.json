@@ -1,0 +1,95 @@
+{
+  "_comment": "Reusable hand-sign shapes for innate abilities. A sign only has to be unique within its own innate (only the equipped/channelled innate's signs are active) and must never collide with always-on gestures (movement, system, energy, universal techniques, traits). Canonical anime signs are approximated where finger-level detail can't be measured (DECISIONS D-040).",
+  "templates": {
+    "point": {
+      "hold": 6,
+      "text": "Point your main-hand index finger forward (other fingers and thumb curled).",
+      "hands": { "main": { "fingers": { "thumb": "curled", "index": "extended", "middle": "curled", "ring": "curled", "pinky": "curled" }, "zone": "front" } }
+    },
+    "palm_push": {
+      "hold": 1,
+      "text": "Push your open main hand forward, palm out, briskly.",
+      "hands": { "main": { "fingers": { "all": "extended" }, "pinch": "none", "palm": "forward", "zone": "front", "motion": { "kind": "forward", "minSpeed": 0.8 } } }
+    },
+    "horns": {
+      "hold": 8,
+      "text": "Raise index and pinky in front of you, middle and ring curled, thumb tucked.",
+      "hands": { "main": { "fingers": { "thumb": "curled", "index": "extended", "middle": "curled", "ring": "curled", "pinky": "extended" }, "zone": "front" } }
+    },
+    "three": {
+      "hold": 8,
+      "text": "Hold up index, middle and ring fingers in front of you; thumb and pinky curled.",
+      "hands": { "main": { "fingers": { "thumb": "curled", "index": "extended", "middle": "extended", "ring": "extended", "pinky": "curled" }, "zone": "front" } }
+    },
+    "cross_fingers": {
+      "hold": 8,
+      "text": "Index and middle fingers extended together in front of you, thumb, ring and pinky curled.",
+      "hands": { "main": { "fingers": { "thumb": "curled", "index": "extended", "middle": "extended", "ring": "curled", "pinky": "curled" }, "zone": "front" } }
+    },
+    "clap": {
+      "hold": 2,
+      "text": "Clap: bring both open palms together in front of you.",
+      "maxHandDistance": 0.08,
+      "hands": {
+        "main": { "fingers": { "all": "extended" }, "pinch": "none", "palm": "sideways", "zone": "front" },
+        "off": { "fingers": { "all": "extended" }, "pinch": "none", "palm": "sideways", "zone": "front" }
+      }
+    },
+    "pinch_front": {
+      "hold": 6,
+      "text": "In front of you, touch your main thumb to your ring fingertip with index and middle extended.",
+      "hands": { "main": { "fingers": { "index": "extended", "middle": "extended", "ring": "curled" }, "pinch": "ring", "zone": "front" } }
+    },
+    "palm_up_front": {
+      "hold": 10,
+      "text": "Hold your open main hand palm-up in front of you, still.",
+      "hands": { "main": { "fingers": { "all": "extended" }, "pinch": "none", "palm": "up", "zone": "front", "motion": { "kind": "still", "maxSpeed": 0.15 } } }
+    },
+    "point_chest": {
+      "hold": 8,
+      "text": "Point your main index finger at your chest (no contact), other fingers curled.",
+      "hands": { "main": { "fingers": { "thumb": "curled", "index": "extended", "middle": "curled", "ring": "curled", "pinky": "curled" }, "zone": "chest" } }
+    },
+    "dog": {
+      "hold": 10,
+      "text": "Shadow dog: both hands together in front, thumbs, index and middle up, ring and pinky curled.",
+      "maxHandDistance": 0.10,
+      "hands": {
+        "main": { "fingers": { "thumb": "extended", "index": "extended", "middle": "extended", "ring": "curled", "pinky": "curled" }, "zone": "front" },
+        "off": { "fingers": { "thumb": "extended", "index": "extended", "middle": "extended", "ring": "curled", "pinky": "curled" }, "zone": "front" }
+      }
+    },
+    "wings": {
+      "hold": 10,
+      "text": "Wings: both open hands palm-down in front of you, thumbs nearly touching.",
+      "maxHandDistance": 0.15,
+      "hands": {
+        "main": { "fingers": { "all": "extended" }, "pinch": "none", "palm": "down", "zone": "front" },
+        "off": { "fingers": { "all": "extended" }, "pinch": "none", "palm": "down", "zone": "front" }
+      }
+    },
+    "fist_up": {
+      "hold": 1,
+      "text": "Closed fist at your waist, thrust slightly upward.",
+      "hands": { "main": { "fingers": { "all": "curled" }, "pinch": "none", "zone": "waist", "motion": { "kind": "up", "minSpeed": 0.6 } } }
+    },
+    "fist_down": {
+      "hold": 1,
+      "text": "Closed fist at your waist, a quick controlled downward motion.",
+      "hands": { "main": { "fingers": { "all": "curled" }, "pinch": "none", "zone": "waist", "motion": { "kind": "down", "minSpeed": 0.6 } } }
+    },
+    "eyes_pinch": {
+      "hold": 10,
+      "text": "Pinch thumb and index with both hands just in front of your eyes (no contact), then spread.",
+      "hands": {
+        "main": { "pinch": "index", "zone": "eyes" },
+        "off": { "pinch": "index", "zone": "eyes" }
+      }
+    },
+    "fox": {
+      "hold": 10,
+      "text": "Fox: index and pinky up as ears, thumb touching middle and ring as the muzzle.",
+      "hands": { "main": { "fingers": { "index": "extended", "pinky": "extended" }, "pinch": "middle", "zone": "front" } }
+    }
+  }
+}

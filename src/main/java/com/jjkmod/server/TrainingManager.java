@@ -96,7 +96,7 @@ public final class TrainingManager {
     private static int nextSlot = 0;
 
     public static void register(IEventBus gameBus) {
-        gameBus.addListener(TrainingManager::onTick);
+        gameBus.addListener(TrainingManager::onServerTick);
         gameBus.addListener(TrainingManager::onIncomingDamage);
         gameBus.addListener(TrainingManager::onAttack);
         gameBus.addListener(TrainingManager::onBreak);
@@ -138,6 +138,24 @@ public final class TrainingManager {
         Technique t = ServerTechniques.SERVICE.roster().get(techniqueId).orElse(null);
         if (t == null || !t.available()) return reply(p, StartResult.UNAVAILABLE);
         return start(p, TrainingSession.technique(techniqueId, t.practice(), t.objective(), preview));
+    }
+
+    /** Tailored tutorial for the player's active innate (spec 2.1): try each ability on harmless dummies. */
+    public static StartResult startInnate(ServerPlayer p, String innateId) {
+        if (innateId == null) return reply(p, StartResult.UNAVAILABLE);
+        var abilities = ServerAbilities.SERVICE.roster().forInnate(innateId).stream()
+                .filter(a -> a.minFingers() <= ServerAbilities.SERVICE.fingers(ServerProgression.data(p), p.isCreative()))
+                .map(com.jjkmod.core.ability.Ability::id).toList();
+        if (abilities.isEmpty()) return reply(p, StartResult.UNAVAILABLE);
+        return start(p, TrainingSession.innate(innateId, abilities));
+    }
+
+    /** An innate ability was cast; counts toward an innate tutorial. */
+    public static void onAbilityCast(ServerPlayer p, String abilityId) {
+        Active a = sessions.get(p.getUUID());
+        if (a == null) return;
+        a.session.onAbility(abilityId);
+        sendStatus(p, a, null);
     }
 
     /** Onboarding stage 6 combat drill (never grants anything). */
@@ -187,6 +205,11 @@ public final class TrainingManager {
         if (s.kind() == TrainingSession.Kind.COMBAT) {
             spawnDummy(level, a, c.add(0, 0, 3), false);
             a.defendStrikeAt = now + 100;
+            return;
+        }
+        if (s.kind() == TrainingSession.Kind.INNATE) {
+            spawnDummy(level, a, c.add(0, 0, 4), false);
+            spawnDummy(level, a, c.add(3, 0, 6), false);
             return;
         }
         switch (s.objective()) {
@@ -251,10 +274,20 @@ public final class TrainingManager {
 
     // ------------------------------------------------------------------ ticking
 
-    private static void onTick(PlayerTickEvent.Post e) {
-        if (!(e.getEntity() instanceof ServerPlayer p)) return;
-        Active a = sessions.get(p.getUUID());
-        if (a == null) return;
+    /**
+     * Sessions are advanced by the server tick (not the player's own tick), so completion and the automatic return
+     * happen reliably for every kind of player connection.
+     */
+    private static void onServerTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) {
+        if (sessions.isEmpty()) return;
+        for (UUID id : new ArrayList<>(sessions.keySet())) {
+            ServerPlayer p = e.getServer().getPlayerList().getPlayer(id);
+            Active a = sessions.get(id);
+            if (p != null && a != null) tickSession(p, a);
+        }
+    }
+
+    private static void tickSession(ServerPlayer p, Active a) {
         if (!inTrainingDimension(p)) {
             // Moved out by other means (e.g. an operator): end cleanly without teleporting.
             finish(p, a, false);
@@ -342,6 +375,9 @@ public final class TrainingManager {
         Msg msg;
         if (s.kind() == TrainingSession.Kind.COMBAT) {
             msg = new Msg("jjkmod.training.combat_done");
+        } else if (s.kind() == TrainingSession.Kind.INNATE) {
+            msg = new Msg("jjkmod.training.innate_done", com.jjkmod.core.innate.InnateRoster.defaults().get(s.technique())
+                    .map(com.jjkmod.core.innate.Innate::name).orElse("?"));
         } else {
             ProgressionData d = ServerProgression.data(p);
             String id = s.technique();
@@ -368,6 +404,9 @@ public final class TrainingManager {
     private static void finish(ServerPlayer p, Active a, boolean teleportBack) {
         sessions.remove(p.getUUID());
         for (Entity e : a.entities) e.discard();
+        // Summons created while practising stay in the training ground: remove them.
+        String owner = AbilityEngine.ownerTag(p);
+        for (Entity e : p.level().getEntitiesOfClass(Entity.class, p.getBoundingBox().inflate(64), en -> en.getTags().contains(owner))) e.discard();
         freeSlots.add(a.slot);
         restore(p, teleportBack);
         PacketHelper.send(p, new Payloads.TrainingStatus("", false));
@@ -525,6 +564,8 @@ public final class TrainingManager {
         o.addProperty("hits", s.hits());
         o.addProperty("timedHits", s.timedHits());
         o.addProperty("defends", s.defends());
+        o.addProperty("abilitiesDone", s.abilitiesDone());
+        o.addProperty("abilitiesTotal", s.abilitiesTotal());
         if (message != null) {
             o.addProperty("messageKey", message.key());
             com.google.gson.JsonArray args = new com.google.gson.JsonArray();

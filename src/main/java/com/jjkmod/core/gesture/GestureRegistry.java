@@ -67,6 +67,13 @@ public final class GestureRegistry {
         return loadFromClasspath(DEFAULT_INDEX);
     }
 
+    /** Base gestures plus every innate ability's sign (generated from the ability sheets). */
+    public static GestureRegistry full() {
+        GestureRegistry reg = loadDefault();
+        com.jjkmod.core.ability.AbilityRoster.defaults().registerGestures(reg);
+        return reg;
+    }
+
     private static JsonElement readResource(String path) {
         InputStream in = GestureRegistry.class.getResourceAsStream(path);
         if (in == null) throw new GestureFormatException("Missing gesture resource " + path);
@@ -196,7 +203,16 @@ public final class GestureRegistry {
         return out;
     }
 
+    /**
+     * Gestures of two different innates are never live together (only the equipped or channelled innate's signs are
+     * enabled), so they may reuse shapes. Everything else is always live and must stay unique.
+     */
+    static boolean neverLiveTogether(GestureDefinition a, GestureDefinition b) {
+        return a.category().startsWith("innate:") && b.category().startsWith("innate:") && !a.category().equals(b.category());
+    }
+
     static boolean couldConflict(GestureDefinition a, GestureDefinition b) {
+        if (neverLiveTogether(a, b)) return false;
         for (Map<HandRole, HandConstraint> ra : assignments(a)) {
             for (Map<HandRole, HandConstraint> rb : assignments(b)) {
                 boolean shared = false;

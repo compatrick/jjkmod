@@ -51,8 +51,8 @@ public final class JujutsuMenuScreen extends Screen {
         addRenderableWidget(Button.builder(Component.translatable("jjkmod.menu.recalibrate"),
                 b -> c.replayStage(minecraft, TutorialStage.CALIBRATION)).bounds(cx + 102, y, 98, 20).build());
         y += step;
-        addRenderableWidget(Button.builder(Component.translatable("jjkmod.menu.techniques"),
-                b -> minecraft.setScreen(new TechniquesScreen(this))).bounds(cx, y, 98, 20).build());
+        addRenderableWidget(Button.builder(Component.translatable("jjkmod.menu.abilities"),
+                b -> minecraft.setScreen(new AbilitiesScreen(this))).bounds(cx, y, 98, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("jjkmod.menu.guide"),
                 b -> minecraft.setScreen(new HandSignGuideScreen(this))).bounds(cx + 102, y, 98, 20).build());
         y += step;

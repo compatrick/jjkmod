@@ -76,7 +76,28 @@ public final class Payloads {
         @Override public Type<TutorialPulse> type() { return TYPE; }
     }
 
+    /**
+     * Innate ability / trait requests: "cast" (ability id), "channel" (God: innate id), "set_copy" (ability id),
+     * "restriction" (toggle Heavenly Restriction), "awaken" (Creative: God/Fox), "innate_tutorial".
+     */
+    public record AbilityRequest(String action, String arg) implements CustomPacketPayload {
+        public static final Type<AbilityRequest> TYPE = typeOf("ability");
+        public static final StreamCodec<ByteBuf, AbilityRequest> CODEC = StreamCodec.composite(
+                ByteBufCodecs.stringUtf8(32), AbilityRequest::action,
+                ByteBufCodecs.stringUtf8(160), AbilityRequest::arg,
+                AbilityRequest::new);
+        @Override public Type<AbilityRequest> type() { return TYPE; }
+    }
+
     // ------------------------------------------------------------------ server -> client
+
+    /** Divine Token scene: "awaken" ("You have awakened me.") or "reject" ("So you do not choose me."). */
+    public record DivineScene(String kind) implements CustomPacketPayload {
+        public static final Type<DivineScene> TYPE = typeOf("divine_scene");
+        public static final StreamCodec<ByteBuf, DivineScene> CODEC =
+                ByteBufCodecs.stringUtf8(16).map(DivineScene::new, DivineScene::kind);
+        @Override public Type<DivineScene> type() { return TYPE; }
+    }
 
     /** Training session status (JSON) for the training HUD; active=false means the session ended. */
     public record TrainingStatus(String json, boolean active) implements CustomPacketPayload {

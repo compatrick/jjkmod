@@ -1,0 +1,37 @@
+{
+  "_comment": "Transformations (spec sections 5, 6, 8, 15) and the Heavenly Restriction trait (section 14). 'major' forms disable Totems of Undying without consuming them. Per-mode values: [survival, hardcore, creative]. speed = movement multiplier; jumpBlocks = jump height; fallReduction = 0..1; health = extra max health points (2 per heart); attack = extra attack damage, or attackMultiplier. Values not given by the spec are proposals (DECISIONS D-041).",
+  "forms": {
+    "sukuna": {
+      "name": "Sukuna", "major": false, "innate": "jjkmod:sukunas_vessel",
+      "speed": [1.2, 1.2, 1.2], "attack": [4, 4, 4], "regenAtFingers": 5,
+      "particle": "red"
+    },
+    "heian": {
+      "name": "Heian Era Sukuna", "major": true, "innate": "jjkmod:sukunas_vessel", "minFingers": 20,
+      "speed": [1.35, 1.35, 1.35], "attack": [8, 8, 8], "health": [40, 40, 40], "armor": [6, 6, 6], "regenAtFingers": 5,
+      "particle": "red"
+    },
+    "fox": {
+      "name": "Fox", "major": false, "innate": "jjkmod:fox_spirit", "blocksOtherTechniques": true,
+      "speed": [3.0, 1.75, 5.0], "jumpBlocks": [8, 4, 20], "fallReduction": [1.0, 0.5, 1.0],
+      "nightVision": true, "durationSeconds": [0, 180, 0], "scale": 0.5,
+      "particle": "orange"
+    },
+    "mahoraga": {
+      "name": "Mahoraga", "major": true, "innate": "jjkmod:divine_adaptation",
+      "attack": [6, 6, 6], "health": [30, 30, 30], "adaptationMultiplier": 2,
+      "particle": "gold"
+    },
+    "amber": {
+      "name": "Mythical Beast Amber", "major": false, "innate": "jjkmod:mythical_beast_amber",
+      "speed": [1.5, 1.5, 1.5], "attack": [3, 3, 3], "chainLightning": true,
+      "particle": "yellow"
+    }
+  },
+  "restriction": {
+    "name": "Heavenly Restriction",
+    "speed": [2.5, 1.75, 5.0], "attackMultiplier": [4.0, 2.5, 4.0], "jumpBlocks": [6, 4, 15],
+    "health": [40, 10, 40], "fallReduction": [0.9, 0.5, 1.0],
+    "switchCooldownSeconds": [30, 120, 0]
+  }
+}

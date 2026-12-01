@@ -57,6 +57,10 @@ public final class ProgressionJson {
             if (!o.has("trainingRewarded")) o.add("trainingRewarded", new com.google.gson.JsonArray());
             v = 2;
         }
+        if (v < 3) {
+            // v2 -> v3: abilities/forms/restriction. New fields default to "none"; nothing to transform.
+            v = 3;
+        }
         o.addProperty("schemaVersion", v);
     }
 
@@ -72,6 +76,7 @@ public final class ProgressionJson {
         d.creativeLearned.remove(null);
         d.trainingRewarded.remove(null);
         d.cooldowns.entrySet().removeIf(e -> e.getKey() == null || e.getValue() == null);
+        d.fingers = Math.max(0, Math.min(20, d.fingers));
         d.owned.remove(null);
         d.creativeOwned.remove(null);
         if (d.equipped != null && !d.owned.contains(d.equipped)) d.equipped = null;

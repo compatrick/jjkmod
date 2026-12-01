@@ -18,5 +18,9 @@ public final class JjkClientConfig {
             .comment("Scale of the cursed energy bar (raise for VR readability).")
             .defineInRange("energyHud.scale", 1.0, 0.5, 4.0);
 
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> GOD_FAVOURITES = B
+            .comment("God of Jujutsu: favourite innates, listed first in the channel wheel.")
+            .defineListAllowEmpty("god.favourites", java.util.List.of(), () -> "", o -> o instanceof String);
+
     public static final ModConfigSpec SPEC = B.build();
 }

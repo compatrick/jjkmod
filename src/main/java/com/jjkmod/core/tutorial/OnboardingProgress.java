@@ -19,6 +19,8 @@ public final class OnboardingProgress {
     /** Whether the first-world onboarding offer has been shown (accepted, skipped or postponed). */
     public boolean offered = false;
     public Map<TutorialStage, Status> stages = new EnumMap<>(TutorialStage.class);
+    /** Innates whose tailored tutorial has been offered (accepted or skipped). Replay any time from Abilities. */
+    public java.util.Set<String> innateTutorialsOffered = new java.util.LinkedHashSet<>();
 
     public OnboardingProgress() {
         sanitize();
@@ -80,6 +82,7 @@ public final class OnboardingProgress {
 
     public OnboardingProgress sanitize() {
         if (stages == null) stages = new EnumMap<>(TutorialStage.class);
+        if (innateTutorialsOffered == null) innateTutorialsOffered = new java.util.LinkedHashSet<>();
         stages.entrySet().removeIf(e -> e.getKey() == null || e.getValue() == null);
         for (TutorialStage s : TutorialStage.values()) stages.putIfAbsent(s, Status.NOT_STARTED);
         // An in-progress stage from a previous session resumes from its start.

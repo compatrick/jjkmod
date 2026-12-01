@@ -163,6 +163,13 @@ public final class ServerTechniques {
 
     // ------------------------------------------------------------------ simple domain
 
+    /** Ends active technique states (Technique Extinguishment, Judgment, Inverted Spear of Heaven). */
+    public static void cancelStates(ServerPlayer p) {
+        simpleDomainUntil.remove(p.getUUID());
+        detectionUntil.remove(p.getUUID());
+        blackFlash.remove(p.getUUID());
+    }
+
     public static boolean isSimpleDomainActive(ServerPlayer p) {
         Long until = simpleDomainUntil.get(p.getUUID());
         return until != null && now(p) < until;

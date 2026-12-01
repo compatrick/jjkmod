@@ -25,7 +25,11 @@ public final class TrainingHud {
         Font font = mc.font;
         List<Component> lines = new ArrayList<>();
         boolean combat = "COMBAT".equals(ClientTraining.str("kind"));
-        if (combat) {
+        if ("INNATE".equals(ClientTraining.str("kind"))) {
+            String name = com.jjkmod.core.innate.InnateRoster.defaults().get(ClientTraining.str("technique")).map(i -> i.name()).orElse("?");
+            lines.add(Component.translatable("jjkmod.traininghud.innate", name));
+            lines.add(Component.translatable("jjkmod.traininghud.innate_progress", ClientTraining.num("abilitiesDone"), ClientTraining.num("abilitiesTotal")));
+        } else if (combat) {
             lines.add(Component.translatable("jjkmod.traininghud.combat"));
             lines.add(Component.translatable("jjkmod.traininghud.hits", ClientTraining.num("hits"), TrainingSession.COMBAT_HITS));
             lines.add(Component.translatable("jjkmod.traininghud.timed", ClientTraining.num("timedHits"), TrainingSession.COMBAT_TIMED));

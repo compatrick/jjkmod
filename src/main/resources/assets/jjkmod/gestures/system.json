@@ -21,6 +21,24 @@
       }
     },
     {
+      "id": "jjkmod:restriction_switch",
+      "category": "trait",
+      "type": "hold",
+      "holdTicks": 60,
+      "rearmTicks": 20,
+      "maxHandDistance": 0.12,
+      "hands": {
+        "main": { "fingers": { "all": "curled" }, "zone": "chest" },
+        "off": { "fingers": { "all": "extended" }, "pinch": "none", "palm": "up", "zone": "chest" }
+      },
+      "guide": {
+        "name": "Heavenly Restriction Switch",
+        "instructions": "Place your main fist into your open off-hand palm in front of your chest, hold for 3 seconds, then pull apart. Switches between sorcerer and Heavenly Restriction (cooldown applies).",
+        "controller": "Jujutsu Menu (Grip) > Abilities > Heavenly Restriction.",
+        "desktop": "Jujutsu Menu (R) > Abilities > Heavenly Restriction."
+      }
+    },
+    {
       "id": "jjkmod:focused_recharge",
       "category": "energy",
       "type": "continuous",

@@ -86,9 +86,43 @@ class ProgressionTest {
     }
 
     @Test
-    void godOfJujutsuNotEquippableUntilPhase7() {
+    void godOfJujutsuNeedsCreativeAwakeningAndIsRevokedOnLeaving() {
         ProgressionData d = new ProgressionData();
+        d.owned.add("jjkmod:cloning");
+        d.equipped = "jjkmod:cloning";
         assertEquals(ProgressionService.EquipResult.NOT_ALLOWED_YET, svc.equip(d, "jjkmod:god_of_jujutsu", true));
+        assertFalse(svc.creativeAwaken(d, "jjkmod:god_of_jujutsu", false), "awakening is Creative-only");
+        assertTrue(svc.creativeAwaken(d, "jjkmod:god_of_jujutsu", true));
+        assertEquals("jjkmod:god_of_jujutsu", d.creativeEquipped);
+        assertFalse(d.owned.contains("jjkmod:god_of_jujutsu"), "never legitimate progress");
+        assertEquals(ProgressionService.EquipResult.OK, svc.equip(d, "jjkmod:god_of_jujutsu", true));
+        ProgressionService.LeaveResult r = svc.onLeaveCreative(d);
+        assertTrue(r.divineRevoked(), "\"So you do not choose me.\"");
+        assertNull(d.creativeEquipped);
+        assertFalse(d.creativeOwned.contains("jjkmod:god_of_jujutsu"), "must awaken again next time");
+        assertEquals("jjkmod:cloning", d.equipped);
+        assertEquals(ProgressionService.EquipResult.NOT_ALLOWED_YET, svc.equip(d, "jjkmod:god_of_jujutsu", true));
+    }
+
+    @Test
+    void foxCanBeAwakenedInCreativeAndOnlyThoseTwo() {
+        ProgressionData d = new ProgressionData();
+        assertTrue(svc.creativeAwaken(d, "jjkmod:fox_spirit", true));
+        assertEquals("jjkmod:fox_spirit", d.creativeEquipped);
+        assertFalse(svc.creativeAwaken(d, "jjkmod:limitless", true), "only God and Fox have an Awaken button");
+        assertFalse(svc.onLeaveCreative(d).divineRevoked());
+        assertTrue(d.owned.isEmpty());
+    }
+
+    @Test
+    void leavingCreativeDropsTestForms() {
+        ProgressionData d = new ProgressionData();
+        d.owned.add("jjkmod:cloning");
+        d.equipped = "jjkmod:cloning";
+        svc.creativeAwaken(d, "jjkmod:fox_spirit", true);
+        d.form = "fox";
+        svc.onLeaveCreative(d);
+        assertNull(d.form, "a Creative-test fox form doesn't survive into Survival");
     }
 
     @Test

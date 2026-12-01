@@ -78,6 +78,16 @@ public final class CollectionScreen extends Screen {
             if (selected != null) ClientProgression.requestEquip(selected.id());
         }).bounds(width / 2 - 154, by, 100, 20).build());
         equip.active = selected != null && canEquip(selected);
+        // Creative unlock buttons for God of Jujutsu and Fox Spirit (creator request; test-only, never progression).
+        if (ClientProgression.creative() && selected != null
+                && com.jjkmod.core.spin.ProgressionService.CREATIVE_AWAKENABLE.contains(selected.id())) {
+            Button awaken = addRenderableWidget(Button.builder(Component.translatable("jjkmod.collection.awaken", selected.name()),
+                    b -> {
+                        AbilitiesScreen.request("awaken", selected.id());
+                        if (!selected.id().equals(com.jjkmod.core.ability.AbilityService.GOD)) onClose();
+                    }).bounds(width / 2 - 154, by - 24, 308, 20).build());
+            awaken.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("jjkmod.collection.awaken_tip")));
+        }
         addRenderableWidget(Button.builder(Component.translatable("jjkmod.collection.spinner"),
                 b -> minecraft.setScreen(new SpinnerScreen(this))).bounds(width / 2 - 50, by, 100, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("gui.back"), b -> onClose())
@@ -85,7 +95,8 @@ public final class CollectionScreen extends Screen {
     }
 
     private boolean canEquip(Innate i) {
-        if (ClientProgression.creative()) return i.grade() != Grade.DIVINE; // God awakening rules: Phase 7
+        // God of Jujutsu must be awakened first (Awaken button); everything else is testable in Creative.
+        if (ClientProgression.creative()) return i.grade() != Grade.DIVINE || ClientProgression.owns(i.id());
         return ClientProgression.data().owned.contains(i.id());
     }
 

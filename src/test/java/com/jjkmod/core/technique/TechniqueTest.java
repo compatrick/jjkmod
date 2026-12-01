@@ -190,7 +190,7 @@ class TechniqueTest {
     void schemaV1SaveMigratesToV2() {
         ProgressionData d = ProgressionJson.fromJson(
                 "{\"schemaVersion\":1,\"owned\":[\"jjkmod:cloning\"],\"equipped\":\"jjkmod:cloning\",\"pity\":12}");
-        assertEquals(2, d.schemaVersion);
+        assertEquals(ProgressionData.SCHEMA_VERSION, d.schemaVersion);
         assertEquals(List.of("jjkmod:cloning"), List.copyOf(d.owned));
         assertEquals(12, d.pity);
         assertNotNull(d.learned);

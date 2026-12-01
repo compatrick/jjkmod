@@ -14,8 +14,8 @@ import java.util.Set;
  * fields ("no creative contamination", Phase 2 exit test).
  */
 public final class ProgressionData {
-    /** v1: Phase 2 collection/energy. v2: universal techniques (learned, cooldowns, training rewards). */
-    public static final int SCHEMA_VERSION = 2;
+    /** v1: Phase 2 collection/energy. v2: universal techniques. v3: abilities, forms, restriction, God channel. */
+    public static final int SCHEMA_VERSION = 3;
 
     public int schemaVersion = SCHEMA_VERSION;
 
@@ -53,6 +53,22 @@ public final class ProgressionData {
     /** Techniques whose one-time first-training capacity reward was already granted (anti-farming). */
     public Set<String> trainingRewarded = new LinkedHashSet<>();
 
+    // ---- innate abilities, forms and traits (v3). Ability cooldowns share the cooldowns map (ability ids).
+    /** Heavenly Restriction mode active (switchable trait, spec 14). */
+    public boolean restricted;
+    /** Game tick when Heavenly Restriction may be switched again. */
+    public long restrictionReadyAt;
+    /** Active transformation form id, or null. Persisted so relogging can't clear it. */
+    public String form;
+    /** Game tick the form started (for timed forms). */
+    public long formSince;
+    /** Innate a God of Jujutsu is channelling (nested wheel, spec 2). */
+    public String godChannel;
+    /** Sukuna's fingers consumed (Phase 5 adds the items; Creative tests behave as if all 20 were consumed). */
+    public int fingers;
+    /** Copy technique's stored ability id. */
+    public String copySlot;
+
     public ProgressionData copy() {
         ProgressionData c = new ProgressionData();
         c.schemaVersion = schemaVersion;
@@ -72,6 +88,13 @@ public final class ProgressionData {
         c.creativeLearned = new LinkedHashSet<>(creativeLearned);
         c.cooldowns = new LinkedHashMap<>(cooldowns);
         c.trainingRewarded = new LinkedHashSet<>(trainingRewarded);
+        c.restricted = restricted;
+        c.restrictionReadyAt = restrictionReadyAt;
+        c.form = form;
+        c.formSince = formSince;
+        c.godChannel = godChannel;
+        c.fingers = fingers;
+        c.copySlot = copySlot;
         return c;
     }
 }

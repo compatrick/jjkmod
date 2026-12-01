@@ -57,6 +57,8 @@ public class JjkModClient {
         modBus.addListener(JjkModClient::registerKeys);
         modBus.addListener(JjkModClient::registerHud);
         modBus.addListener(ClientProgression::registerHandlers);
+        modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
+                e.registerEntityRenderer(com.jjkmod.registry.ModContent.CURSED_PROJECTILE.get(), net.minecraft.client.renderer.entity.NoopRenderer::new));
         NeoForge.EVENT_BUS.addListener(JjkModClient::onClientTick);
         NeoForge.EVENT_BUS.addListener(JjkModClient::onMovementInput);
         NeoForge.EVENT_BUS.addListener(JjkModClient::onScreenInit);
@@ -77,6 +79,7 @@ public class JjkModClient {
                 EnergyHud::render);
         event.registerAboveAll(Identifier.fromNamespaceAndPath(JjkMod.MODID, "tutorial"), TutorialHud::render);
         event.registerAboveAll(Identifier.fromNamespaceAndPath(JjkMod.MODID, "training"), TrainingHud::render);
+        event.registerAboveAll(Identifier.fromNamespaceAndPath(JjkMod.MODID, "form"), com.jjkmod.client.FormHud::render);
     }
 
     private static void onClientTick(ClientTickEvent.Post event) {
