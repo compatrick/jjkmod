@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.jjkmod.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "com.jjkmod.mixin.JjkMixinPlugin",
+  "client": [
+    "VivecraftManifestMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

@@ -184,7 +184,9 @@ public final class ClientController {
 
     /** Applies gesture locomotion to the vanilla input. Only in hand-tracking mode, so desktop/VR controls are untouched. */
     public void applyMovement(ClientInput input) {
-        if (selector.current() != InputMode.HAND_TRACKING) return;
+        // Only take over while a movement gesture is active; otherwise leave thumbstick/keyboard movement alone
+        // (capacitive controllers can report finger data while the player is also using the stick).
+        if (selector.current() != InputMode.HAND_TRACKING || intent.isIdle()) return;
         MoveIntent m = intent;
         Input k = input.keyPresses;
         // moveVector: x = left strafe, y = forward (made public via accesstransformer.cfg).
