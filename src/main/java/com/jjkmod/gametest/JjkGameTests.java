@@ -70,6 +70,12 @@ public final class JjkGameTests {
         TESTS.put("major_form_blocks_totem", Phase4Tests::majorFormBlocksTotem);
         TESTS.put("restriction_switch", Phase4Tests::restrictionSwitch);
         TESTS.put("restriction_scroll_unlock", Phase4Tests::restrictionScrollUnlock);
+        TESTS.put("vessel_acceptance", Phase5Tests::acceptance);
+        TESTS.put("vessel_rejection_extraction", Phase5Tests::rejectionAndExtraction);
+        TESTS.put("vessel_missed_countdown_kills", Phase5Tests::missedCountdownKills);
+        TESTS.put("vessel_overload_forces_sukuna", Phase5Tests::overloadForcesSukuna);
+        TESTS.put("finger_bearer_drops_finger", Phase5Tests::fingerBearerDropsFinger);
+        TESTS.put("curse_kill_grants_capacity", Phase5Tests::curseKillGrantsCapacity);
         TESTS.put("creative_awaken_god_and_revoke", Phase4Tests::creativeAwakenGodAndRevoke);
         TESTS.put("copy_mimicry_costs_more", Phase4Tests::copyMimicry);
         TESTS.put("spear_cancels_infinity", Phase4Tests::spearCancelsInfinity);

@@ -61,6 +61,10 @@ public final class ClientProgression {
         event.register(Payloads.SpinResult.TYPE, ClientProgression::onSpinResult);
         event.register(Payloads.EnergySync.TYPE, ClientProgression::onEnergy);
         event.register(Payloads.TrainingStatus.TYPE, ClientTraining::onStatus);
+        event.register(Payloads.VesselEvent.TYPE, (msg, ctx) -> {
+            if ("briefing".equals(msg.kind())) Minecraft.getInstance().setScreen(new com.jjkmod.client.screen.VesselBriefingScreen(msg.seconds()));
+            else if ("rejection".equals(msg.kind()) && Minecraft.getInstance().screen != null) Minecraft.getInstance().setScreen(null);
+        });
         event.register(Payloads.DivineScene.TYPE, (msg, ctx) -> Minecraft.getInstance().setScreen(
                 new com.jjkmod.client.screen.DivineTokenScreen("awaken".equals(msg.kind()))));
     }

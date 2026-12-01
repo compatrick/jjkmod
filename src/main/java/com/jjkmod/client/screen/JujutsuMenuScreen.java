@@ -59,6 +59,13 @@ public final class JujutsuMenuScreen extends Screen {
         // Context actions (shown only when relevant), to the right of the main column.
         int ax = cx + 206;
         int ay = height / 2 - 70;
+        if (com.jjkmod.client.ClientProgression.data().rejectionUntil > 0) {
+            // Emergency extraction always comes first (spec 2: prioritise emergency extraction).
+            addRenderableWidget(Button.builder(Component.translatable("jjkmod.vessel.extract_button"), b -> {
+                AbilitiesScreen.request("extract", "");
+                onClose();
+            }).bounds(cx, height / 2 - 70 - 2 * step, 200, 20).build());
+        }
         if (com.jjkmod.client.ClientTraining.active()) {
             addRenderableWidget(Button.builder(Component.translatable("jjkmod.menu.leave_training"), b -> {
                 com.jjkmod.client.ClientTraining.requestLeave();

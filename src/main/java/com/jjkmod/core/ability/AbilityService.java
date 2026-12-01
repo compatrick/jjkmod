@@ -28,7 +28,7 @@ public final class AbilityService {
     public AbilityRoster roster() { return roster; }
     public Forms forms() { return forms; }
 
-    public enum Check { OK, UNKNOWN, NOT_ACTIVE, RESTRICTED, FORM_REQUIRED, FINGERS_REQUIRED, FORM_BLOCKS, COOLDOWN, NO_ENERGY }
+    public enum Check { OK, UNKNOWN, NOT_ACTIVE, RESTRICTED, FORM_REQUIRED, FINGERS_REQUIRED, FORM_BLOCKS, COOLDOWN, NO_ENERGY, OVERLOADED }
 
     /** The equipped innate for the player's mode (Creative test equip wins in Creative). */
     public String equipped(ProgressionData d, boolean creative) {
@@ -96,6 +96,8 @@ public final class AbilityService {
                 && !a.innate().equals(FOX) && !godEquipped(d, creative)) {
             return Check.FORM_BLOCKS;
         }
+        // Overload (spec 5): forced normal Sukuna, no manual transform or untransform until it expires.
+        if (a.isTransform() && d.overloadUntil > now) return Check.OVERLOADED;
         if (!a.requiresForms().isEmpty() && (d.form == null || !a.requiresForms().contains(d.form))) return Check.FORM_REQUIRED;
         int fingers = fingers(d, creative);
         if (a.minFingers() > fingers) return Check.FINGERS_REQUIRED;

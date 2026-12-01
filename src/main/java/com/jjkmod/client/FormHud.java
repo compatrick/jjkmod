@@ -18,6 +18,25 @@ public final class FormHud {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui || !ClientProgression.synced()) return;
         ProgressionData d = ClientProgression.data();
+        if (d.rejectionUntil > 0 && mc.level != null) {
+            // Red/black rejection warning with the already-taught extraction route (spec 5).
+            long left = Math.max(0, d.rejectionUntil - mc.level.getGameTime());
+            boolean flash = (mc.level.getGameTime() / 5) % 2 == 0;
+            g.fill(0, 0, g.guiWidth(), g.guiHeight(), flash ? 0x50300000 : 0x40000000);
+            String route = switch (ClientController.get().mode()) {
+                case HAND_TRACKING -> "jjkmod.vessel.hud_hands";
+                case VR_CONTROLLERS -> "jjkmod.vessel.hud_controller";
+                case DESKTOP -> "jjkmod.vessel.hud_desktop";
+            };
+            int cy = g.guiHeight() / 2 - 30;
+            g.pose().pushMatrix();
+            g.pose().translate(g.guiWidth() / 2f, cy);
+            g.pose().scale(2f, 2f);
+            g.drawCenteredString(mc.font, Component.translatable("jjkmod.vessel.hud_title", String.format("%.1f", left / 20.0)), 0, 0, 0xFFFF3030);
+            g.pose().popMatrix();
+            g.drawCenteredString(mc.font, Component.translatable(route), g.guiWidth() / 2, cy + 24, 0xFFFFFFFF);
+            return;
+        }
         Component line = null;
         int color = 0xFFFFFFFF;
         boolean totemOff = false;

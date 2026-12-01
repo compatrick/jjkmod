@@ -91,6 +91,16 @@ public final class Payloads {
 
     // ------------------------------------------------------------------ server -> client
 
+    /** Vessel UI events: "briefing" (before a first eat), "rejection" (countdown seconds), "extracted", "failed". */
+    public record VesselEvent(String kind, int seconds) implements CustomPacketPayload {
+        public static final Type<VesselEvent> TYPE = typeOf("vessel_event");
+        public static final StreamCodec<ByteBuf, VesselEvent> CODEC = StreamCodec.composite(
+                ByteBufCodecs.stringUtf8(16), VesselEvent::kind,
+                ByteBufCodecs.VAR_INT, VesselEvent::seconds,
+                VesselEvent::new);
+        @Override public Type<VesselEvent> type() { return TYPE; }
+    }
+
     /** Divine Token scene: "awaken" ("You have awakened me.") or "reject" ("So you do not choose me."). */
     public record DivineScene(String kind) implements CustomPacketPayload {
         public static final Type<DivineScene> TYPE = typeOf("divine_scene");

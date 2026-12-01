@@ -138,6 +138,7 @@ public final class ClientController {
                 if (e.kind() != GestureEvent.Kind.TRIGGERED) continue;
                 if (e.is("jjkmod:emergency_menu")) openMenu(mc);
                 if (e.is("jjkmod:restriction_switch")) ClientPacketDistributor.sendToServer(new Payloads.AbilityRequest("restriction", ""));
+                if (e.is("jjkmod:finger_extraction")) ClientPacketDistributor.sendToServer(new Payloads.AbilityRequest("extract", ""));
                 TechniqueRoster.defaults().byGesture(e.gesture().id()).ifPresent(t -> castTechnique(t.id()));
                 if (com.jjkmod.core.ability.AbilityRoster.defaults().get(e.gesture().id()).isPresent()) castTechnique(e.gesture().id());
             }

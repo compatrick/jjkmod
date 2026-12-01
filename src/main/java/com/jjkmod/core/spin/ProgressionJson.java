@@ -67,6 +67,9 @@ public final class ProgressionJson {
             if (!o.has("restrictionUnlocked")) o.addProperty("restrictionUnlocked", wasRestricted);
             v = 4;
         }
+        if (v < 5) {
+            v = 5; // v4 -> v5: vessel timers default to 0 (none pending)
+        }
         o.addProperty("schemaVersion", v);
     }
 

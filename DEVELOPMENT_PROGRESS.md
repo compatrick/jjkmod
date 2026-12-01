@@ -14,7 +14,10 @@ been verified on a headset, and no Phase 2–4 screen has been opened in a live 
 | 2 | Save model, spinner, collection, pity, CE HUD | **Done. Automated tests pass; in-game UI needs a playtest.** |
 | 3 | Universal techniques, onboarding, Hand Sign Guide | **Done except Domain Amplification (D-029) and the Flight stage.** |
 | 4 | Innates, transformations, cursed weapons, Restriction | **Done (Phase 4 scope; domains are Phase 6). Automated tests pass; in-game playtest needed.** Creative Awaken buttons for God and Fox added on request. |
-| 5–10 | Structures/bosses … release | Not started |
+| 5a | Sukuna's fingers and Vessel, cursed spirits, Finger Bearers, curse rewards | **Done. Automated tests pass; in-game playtest needed.** |
+| 5b | Structures, school loot, missions | Next |
+| 5c | Toji and Mahoraga challenges | Planned |
+| 6–10 | Domains … release | Not started |
 
 ## Phase 4 checklist
 
@@ -34,10 +37,28 @@ been verified on a headset, and no Phase 2–4 screen has been opened in a live 
 - [ ] Form visuals (models, markings, fox model) and voice lines. **Phase 9.**
 - [ ] In-game playtest of the abilities, forms and screens (desktop and VR). **Needs a person.**
 
+## Hand gesture fix (D-051)
+
+- [x] Root cause found: Vivecraft's SteamVR manifest has no hand-skeleton actions, so no finger data ever arrived
+- [x] Optional client mixin adds skeleton actions and bindings before Vivecraft loads its manifest (unit-tested patcher)
+- [x] Provider reads finger curls, pinch (joint distances), palm direction and velocity; only Partial/Full tracking counts
+- [x] Gesture movement no longer overrides the thumbstick unless a movement gesture is active
+- [ ] **Headset check (needs you):** after launching in VR, the log should say "hand skeleton actions found", and the Jujutsu Menu should show "Finger tracking: available"
+
+## Phase 5a checklist
+
+- [x] Sukuna's Finger item; first-eat briefing (odds, countdown, extraction route) before any risk
+- [x] Acceptance 100/50/50% (server override command), Calamity unlock at 1/20 that keeps other innates, finger-poisoning immunity, +500 capacity per finger
+- [x] Rejection: red/black HUD countdown with heartbeat, 5 s / 3 s / 10 s (harmless in Creative); extraction by sign, menu or key drops the finger, with weakness and a 60 s retry cooldown; failure is fatal outside Creative
+- [x] 20-finger cap; overload forces normal Sukuna +60 s per finger, locks transformations, and survives death and relogging
+- [x] Cursed spirits (Grade 4–1) and Finger Bearers (always drop a finger: renewable); permanent capacity for kills with farming protection
+- [x] `/jujutsu vessel chance|get|reset`; save schema v5
+
 ## Test results, 2026-11-30
 
 | Command | Result |
 |---|---|
+| Phase 5a (latest) | **177 unit tests, 30 GameTests passing**; mutation checks caught: uncapped fingers, second-finger re-roll, Creative consuming fingers, extraction not dropping the finger |
 | `gradlew.bat test` | **163 tests, 0 failures**: Phases 1–3's 141 plus Ability 19, Progression +3 (Creative awakening, Restriction scroll, v3→v4 migration); one obsolete Phase 2 test replaced |
 | Mutation check (Copy bypassing ownership; Restriction allowing abilities; summons tracked after joining; allies hit by own techniques; totems always allowed) | Each was caught by a failing test (2 unit tests, 3 GameTests); source restored |
 | `gradlew.bat runGameTestServer` | **All 24 required tests passed** (incl. `restriction_scroll_unlock`): Phase 3's 12 plus 11 Phase 4 tests: projectile hits, target/cost/cooldown/no-target-no-cost, area spares allies, summons expire, fox stats and toggle, major form blocks totem, restriction switch keeps energy, Creative awaken and revoke, Copy costs 1.5×, spear cancels Infinity, innate tutorial completes and returns |

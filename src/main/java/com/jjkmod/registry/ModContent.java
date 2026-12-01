@@ -29,6 +29,7 @@ public final class ModContent {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(JjkMod.MODID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(JjkMod.MODID);
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, JjkMod.MODID);
+    private static final DeferredRegister.Entities ENTITIES = DeferredRegister.createEntities(JjkMod.MODID);
 
     /** Temporary wall from Basic Barrier Technique. Unbreakable, no drops, removes itself on a scheduled tick. */
     public static final DeferredBlock<BarrierVeilBlock> BARRIER_VEIL = BLOCKS.registerBlock("barrier_veil", BarrierVeilBlock::new,
@@ -49,7 +50,6 @@ public final class ModContent {
             p -> p.mapColor(MapColor.WOOD).strength(-1.0f, 3600000.0f).noLootTable().sound(SoundType.WOOD)
                     .pushReaction(PushReaction.BLOCK).isValidSpawn((s, l, pos, type) -> false));
 
-    private static final DeferredRegister.Entities ENTITIES = DeferredRegister.createEntities(JjkMod.MODID);
 
     /** Technique projectile (never saved). */
     public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>,
@@ -57,6 +57,20 @@ public final class ModContent {
             ENTITIES.registerEntityType("cursed_projectile", com.jjkmod.content.CursedProjectile::new,
                     net.minecraft.world.entity.MobCategory.MISC,
                     b -> b.sized(0.4f, 0.4f).noSave().clientTrackingRange(6).updateInterval(1));
+
+    /** Cursed spirits (spec 17): Grade 4-1 curses and Finger Bearers. Zombie body placeholder until Phase 9. */
+    public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>,
+            net.minecraft.world.entity.EntityType<com.jjkmod.content.CursedSpirit>> CURSED_SPIRIT =
+            ENTITIES.registerEntityType("cursed_spirit", com.jjkmod.content.CursedSpirit::new,
+                    net.minecraft.world.entity.MobCategory.MONSTER, b -> b.sized(0.6f, 1.95f).clientTrackingRange(8));
+    public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>,
+            net.minecraft.world.entity.EntityType<com.jjkmod.content.CursedSpirit>> FINGER_BEARER =
+            ENTITIES.registerEntityType("finger_bearer", com.jjkmod.content.CursedSpirit::fingerBearer,
+                    net.minecraft.world.entity.MobCategory.MONSTER, b -> b.sized(0.6f, 1.95f).clientTrackingRange(8));
+
+    /** One of Sukuna's fingers (spec 5). */
+    public static final DeferredItem<com.jjkmod.content.SukunaFingerItem> SUKUNA_FINGER = ITEMS.registerItem("sukuna_finger",
+            com.jjkmod.content.SukunaFingerItem::new, p -> p.stacksTo(20).rarity(Rarity.EPIC));
 
     // ---- cursed tools (spec 14)
     /** Cancels techniques on contact and pierces Infinity. */
@@ -105,6 +119,7 @@ public final class ModContent {
             .displayItems((params, out) -> {
                 SCROLLS.values().forEach(s -> out.accept(s.get()));
                 out.accept(RESTRICTION_SCROLL.get());
+                out.accept(SUKUNA_FINGER.get());
                 out.accept(INVERTED_SPEAR.get());
                 out.accept(SPLIT_SOUL_KATANA.get());
                 out.accept(PLAYFUL_CLOUD.get());
@@ -113,6 +128,22 @@ public final class ModContent {
             .build());
 
     public static void register(IEventBus modBus) {
+        modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) -> {
+            e.put(CURSED_SPIRIT.get(), net.minecraft.world.entity.monster.zombie.Zombie.createAttributes()
+                    .add(net.minecraft.world.entity.ai.attributes.Attributes.SPAWN_REINFORCEMENTS_CHANCE, 0).build());
+            e.put(FINGER_BEARER.get(), net.minecraft.world.entity.monster.zombie.Zombie.createAttributes()
+                    .add(net.minecraft.world.entity.ai.attributes.Attributes.SPAWN_REINFORCEMENTS_CHANCE, 0).build());
+        });
+        modBus.addListener((net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent e) -> {
+            e.register(CURSED_SPIRIT.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                    net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    net.minecraft.world.entity.monster.Monster::checkMonsterSpawnRules,
+                    net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE);
+            e.register(FINGER_BEARER.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                    net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    net.minecraft.world.entity.monster.Monster::checkMonsterSpawnRules,
+                    net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        });
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         TABS.register(modBus);

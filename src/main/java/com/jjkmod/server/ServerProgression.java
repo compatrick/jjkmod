@@ -73,6 +73,7 @@ public final class ServerProgression {
         r.playToClient(Payloads.EnergySync.TYPE, Payloads.EnergySync.CODEC);
         r.playToClient(Payloads.TrainingStatus.TYPE, Payloads.TrainingStatus.CODEC);
         r.playToClient(Payloads.DivineScene.TYPE, Payloads.DivineScene.CODEC);
+        r.playToClient(Payloads.VesselEvent.TYPE, Payloads.VesselEvent.CODEC);
     }
 
     private static void handleTraining(ServerPlayer sp, Payloads.TrainingRequest req) {

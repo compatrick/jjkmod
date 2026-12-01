@@ -15,8 +15,8 @@ import java.util.Set;
  */
 public final class ProgressionData {
     /** v1: Phase 2 collection/energy. v2: universal techniques. v3: abilities, forms, restriction, God channel.
-     *  v4: Heavenly Restriction unlocked by its scroll. */
-    public static final int SCHEMA_VERSION = 4;
+     *  v4: Heavenly Restriction unlocked by its scroll. v5: Sukuna's Vessel timers. */
+    public static final int SCHEMA_VERSION = 5;
 
     public int schemaVersion = SCHEMA_VERSION;
 
@@ -72,6 +72,14 @@ public final class ProgressionData {
     /** Copy technique's stored ability id. */
     public String copySlot;
 
+    // ---- Sukuna's Vessel (v5). Persisted so relogging can't escape a countdown or an overload (spec 5).
+    /** Game tick when a pending finger rejection kills, or 0. */
+    public long rejectionUntil;
+    /** Game tick before which a first consumption can't be retried (after an extraction). */
+    public long vesselRetryAt;
+    /** Game tick until which overload forces normal Sukuna. */
+    public long overloadUntil;
+
     public ProgressionData copy() {
         ProgressionData c = new ProgressionData();
         c.schemaVersion = schemaVersion;
@@ -99,6 +107,9 @@ public final class ProgressionData {
         c.godChannel = godChannel;
         c.fingers = fingers;
         c.copySlot = copySlot;
+        c.rejectionUntil = rejectionUntil;
+        c.vesselRetryAt = vesselRetryAt;
+        c.overloadUntil = overloadUntil;
         return c;
     }
 }

@@ -204,6 +204,8 @@ public final class ServerAbilities {
             }
             case "restriction" -> toggleRestriction(p);
             case "awaken" -> awaken(p, arg);
+            case "eat_finger" -> ServerVessel.eat(p, ServerProgression.energyMode(p), com.jjkmod.core.spin.Rng.secure());
+            case "extract" -> ServerVessel.extract(p);
             case "innate_tutorial" -> TrainingManager.startInnate(p, SERVICE.activeInnate(d, creative));
             default -> { }
         }

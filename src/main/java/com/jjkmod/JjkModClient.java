@@ -58,7 +58,11 @@ public class JjkModClient {
         modBus.addListener(JjkModClient::registerHud);
         modBus.addListener(ClientProgression::registerHandlers);
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
-                e.registerEntityRenderer(com.jjkmod.registry.ModContent.CURSED_PROJECTILE.get(), net.minecraft.client.renderer.entity.NoopRenderer::new));
+        {
+            e.registerEntityRenderer(com.jjkmod.registry.ModContent.CURSED_PROJECTILE.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
+            e.registerEntityRenderer(com.jjkmod.registry.ModContent.CURSED_SPIRIT.get(), net.minecraft.client.renderer.entity.ZombieRenderer::new);
+            e.registerEntityRenderer(com.jjkmod.registry.ModContent.FINGER_BEARER.get(), net.minecraft.client.renderer.entity.ZombieRenderer::new);
+        });
         NeoForge.EVENT_BUS.addListener(JjkModClient::onClientTick);
         NeoForge.EVENT_BUS.addListener(JjkModClient::onMovementInput);
         NeoForge.EVENT_BUS.addListener(JjkModClient::onScreenInit);

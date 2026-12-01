@@ -21,6 +21,22 @@
       }
     },
     {
+      "id": "jjkmod:finger_extraction",
+      "category": "system",
+      "type": "hold",
+      "holdTicks": 1,
+      "rearmTicks": 10,
+      "hands": {
+        "main": { "pinch": "index", "zone": "mouth", "motion": { "kind": "forward", "minSpeed": 0.4 } }
+      },
+      "guide": {
+        "name": "Finger Extraction",
+        "instructions": "If your body rejects Sukuna's finger: pinch thumb and index just in front of your mouth (no contact) and pull your hand away from your face. You have 5 seconds in Survival, 3 in Hardcore.",
+        "controller": "Open the Jujutsu Menu (Grip) and press Extract finger.",
+        "desktop": "Press R and click Extract finger."
+      }
+    },
+    {
       "id": "jjkmod:restriction_switch",
       "category": "trait",
       "type": "hold",

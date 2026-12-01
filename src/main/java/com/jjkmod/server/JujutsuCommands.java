@@ -33,6 +33,18 @@ public final class JujutsuCommands {
                         .then(Commands.literal("reset")
                                 .then(Commands.argument("targets", EntityArgument.players())
                                         .executes(c -> reset(c.getSource(), EntityArgument.getPlayers(c, "targets"))))))
+                .then(Commands.literal("vessel")
+                        // Spec 5: /jujutsu vessel chance <0-100> | get | reset (world/server override, audit-logged).
+                        .then(Commands.literal("chance")
+                                .then(Commands.argument("percent", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 100))
+                                        .executes(c -> setChance(c.getSource(), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "percent"))))
+                                .then(Commands.literal("default").executes(c -> setChance(c.getSource(), null))))
+                        .then(Commands.literal("get")
+                                .then(Commands.argument("targets", EntityArgument.players())
+                                        .executes(c -> vesselGet(c.getSource(), EntityArgument.getPlayers(c, "targets")))))
+                        .then(Commands.literal("reset")
+                                .then(Commands.argument("targets", EntityArgument.players())
+                                        .executes(c -> vesselReset(c.getSource(), EntityArgument.getPlayers(c, "targets"))))))
                 .then(Commands.literal("energy")
                         .then(Commands.literal("fill")
                                 .then(Commands.argument("targets", EntityArgument.players())
@@ -57,6 +69,39 @@ public final class JujutsuCommands {
             p.setData(com.jjkmod.registry.ModAttachments.PROGRESSION, new ProgressionData());
             ServerProgression.sync(p);
             src.sendSuccess(() -> Component.translatable("jjkmod.command.reset", p.getDisplayName()), true);
+        }
+        return players.size();
+    }
+
+    private static int setChance(CommandSourceStack src, Integer percent) {
+        ServerVessel.setChanceOverride(src.getServer(), percent);
+        JjkMod.LOGGER.warn("[AUDIT] {} set the Vessel acceptance chance to {}", src.getTextName(), percent == null ? "default" : percent + "%");
+        src.sendSuccess(() -> Component.translatable("jjkmod.command.vessel_chance", percent == null ? "default (50%)" : percent + "%"), true);
+        return 1;
+    }
+
+    private static int vesselGet(CommandSourceStack src, Collection<ServerPlayer> players) {
+        for (ServerPlayer p : players) {
+            ProgressionData d = ServerProgression.data(p);
+            src.sendSuccess(() -> Component.translatable("jjkmod.command.vessel_get", p.getDisplayName(),
+                    d.owned.contains(com.jjkmod.core.vessel.VesselRules.VESSEL), d.fingers), false);
+        }
+        return players.size();
+    }
+
+    private static int vesselReset(CommandSourceStack src, Collection<ServerPlayer> players) {
+        for (ServerPlayer p : players) {
+            ProgressionData d = ServerProgression.data(p);
+            JjkMod.LOGGER.warn("[AUDIT] {} reset Sukuna's Vessel of {} (had {} fingers)", src.getTextName(), p.getGameProfile().name(), d.fingers);
+            d.owned.remove(com.jjkmod.core.vessel.VesselRules.VESSEL);
+            if (com.jjkmod.core.vessel.VesselRules.VESSEL.equals(d.equipped)) d.equipped = d.owned.stream().findFirst().orElse(null);
+            d.fingers = 0;
+            d.rejectionUntil = 0;
+            d.overloadUntil = 0;
+            if ("sukuna".equals(d.form) || "heian".equals(d.form)) d.form = null;
+            ServerAbilities.applyStats(p, true);
+            ServerProgression.sync(p);
+            src.sendSuccess(() -> Component.translatable("jjkmod.command.vessel_reset", p.getDisplayName()), true);
         }
         return players.size();
     }
