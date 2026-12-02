@@ -29,7 +29,7 @@ class CalibrationTest {
     @Test
     void desktopFlowSkipsHardwareSteps() {
         CalibrationSession s = new CalibrationSession(InputCapabilities.DESKTOP, new CalibrationProfile());
-        assertEquals(List.of(HANDEDNESS, POSTURE, DONE), s.steps());
+        assertEquals(List.of(DONE), s.steps(), "no click-to-choose steps (handedness is a setting, posture is detected)");
         s.chooseHandedness(HandSide.LEFT);
         s.choosePosture(true);
         assertTrue(s.isDone());
@@ -42,7 +42,7 @@ class CalibrationTest {
     @Test
     void controllerFlowMeasuresBodyButNotFingers() {
         CalibrationSession s = new CalibrationSession(CONTROLLERS, new CalibrationProfile());
-        assertEquals(List.of(HANDEDNESS, POSTURE, BODY_HEIGHT, REACH, DONE), s.steps());
+        assertEquals(List.of(BODY_HEIGHT, REACH, DONE), s.steps());
     }
 
     @Test
@@ -65,11 +65,11 @@ class CalibrationTest {
         }
         assertEquals(OPEN_HANDS, s.step());
 
-        for (int i = 0; i < CalibrationSession.HAND_TICKS; i++) {
+        for (int i = 0; i < CalibrationSession.SETTLE_TICKS + CalibrationSession.HAND_TICKS; i++) {
             s.feed(frame(head, hand(Vec3d.ZERO, 0.2), hand(Vec3d.ZERO, 0.3)));
         }
         assertEquals(FISTS, s.step());
-        for (int i = 0; i < CalibrationSession.HAND_TICKS; i++) {
+        for (int i = 0; i < CalibrationSession.SETTLE_TICKS + CalibrationSession.HAND_TICKS; i++) {
             s.feed(frame(head, hand(Vec3d.ZERO, 0.9), hand(Vec3d.ZERO, 0.8)));
         }
         assertTrue(s.isDone());
@@ -104,10 +104,11 @@ class CalibrationTest {
         for (int i = 0; i < CalibrationSession.REACH_TICKS; i++) {
             s.feed(frame(head, HandFrame.UNTRACKED, hand(new Vec3d(0, 1.5, 0.6), 0.5)));
         }
-        for (int i = 0; i < CalibrationSession.HAND_TICKS; i++) s.feed(frame(head, hand(Vec3d.ZERO, 0.4), hand(Vec3d.ZERO, 0.4)));
-        for (int i = 0; i < CalibrationSession.HAND_TICKS; i++) s.feed(frame(head, hand(Vec3d.ZERO, 0.5), hand(Vec3d.ZERO, 0.5)));
-        assertEquals(OPEN_HANDS, s.step());
-        assertTrue(s.error().orElse("").contains("open from closed"));
+        for (int i = 0; i < CalibrationSession.SETTLE_TICKS + CalibrationSession.HAND_TICKS; i++) s.feed(frame(head, hand(Vec3d.ZERO, 0.4), hand(Vec3d.ZERO, 0.4)));
+        for (int i = 0; i < CalibrationSession.SETTLE_TICKS + CalibrationSession.HAND_TICKS; i++) s.feed(frame(head, hand(Vec3d.ZERO, 0.5), hand(Vec3d.ZERO, 0.5)));
+        // A half-closed hand isn't taken as a fist (that's how a bad calibration got recorded): it asks for a full fist.
+        assertEquals(FISTS, s.step());
+        assertTrue(s.error().orElse("").contains("full fists"));
     }
 
     @Test
@@ -124,8 +125,7 @@ class CalibrationTest {
     @Test
     void wrongStepChoiceIsRejected() {
         CalibrationSession s = new CalibrationSession(FULL, new CalibrationProfile());
-        assertThrows(IllegalStateException.class, () -> s.choosePosture(false));
-        assertThrows(IllegalStateException.class, s::result);
+        assertThrows(IllegalStateException.class, s::result, "no result before the steps are done");
     }
 
     @Test
@@ -189,7 +189,7 @@ class CalibrationTest {
     }
 
     private static void hold(CalibrationSession s, HandFrame l, HandFrame r) {
-        for (int i = 0; i < CalibrationSession.HAND_TICKS; i++) s.feed(frame(new Vec3d(0, 1.6, 0), l, r));
+        for (int i = 0; i < CalibrationSession.SETTLE_TICKS + CalibrationSession.HAND_TICKS; i++) s.feed(frame(new Vec3d(0, 1.6, 0), l, r));
     }
 
     private static HandFrame fist(double thumb) {
@@ -209,13 +209,60 @@ class CalibrationTest {
     }
 
     @Test
-    void repeatedUnreadableFistsStopRetryingAfterTwo() {
+    void aHalfFistIsNeverRecordedAndTheStepCanBeSkipped() {
         CalibrationSession s = atHands();
-        for (int round = 0; round < 3 && !s.isDone(); round++) {
-            hold(s, hand(Vec3d.ZERO, 0.4), hand(Vec3d.ZERO, 0.4));
-            hold(s, hand(Vec3d.ZERO, 0.45), hand(Vec3d.ZERO, 0.45));
+        hold(s, hand(Vec3d.ZERO, 0.1), hand(Vec3d.ZERO, 0.1));
+        assertEquals(FISTS, s.step());
+        hold(s, hand(Vec3d.ZERO, 0.3), hand(Vec3d.ZERO, 0.3)); // still opening/closing: not a fist
+        assertEquals(FISTS, s.step(), "a half-closed hand must not be recorded as a fist");
+        s.skipStep();
+        assertTrue(s.isDone(), "the player can always skip");
+    }
+
+    @Test
+    void handsMustSettleBeforeSampling() {
+        CalibrationSession s = atHands();
+        // Fingers still moving (alternating) never count, however long it lasts.
+        for (int i = 0; i < 200; i++) {
+            double v = i % 2 == 0 ? 0.1 : 0.3;
+            s.feed(frame(new Vec3d(0, 1.6, 0), hand(Vec3d.ZERO, v), hand(Vec3d.ZERO, v)));
         }
-        assertTrue(s.isDone(), "never an endless loop: after 2 retries it keeps defaults and finishes");
+        assertEquals(OPEN_HANDS, s.step());
+    }
+
+    @Test
+    void postureIsDetectedFromEyeHeight() {
+        CalibrationSession seated = new CalibrationSession(FULL, new CalibrationProfile());
+        for (int i = 0; i < CalibrationSession.HEIGHT_TICKS; i++) seated.feed(frame(new Vec3d(0, 1.15, 0), HandFrame.UNTRACKED, HandFrame.UNTRACKED));
+        seated.skipStep();
+        seated.skipStep();
+        assertTrue(seated.result().seated);
+        CalibrationSession standing = new CalibrationSession(FULL, new CalibrationProfile());
+        for (int i = 0; i < CalibrationSession.HEIGHT_TICKS; i++) standing.feed(frame(new Vec3d(0, 1.62, 0), HandFrame.UNTRACKED, HandFrame.UNTRACKED));
+        standing.skipStep();
+        standing.skipStep();
+        assertFalse(standing.result().seated);
+    }
+
+    @Test
+    void reachWorksWithEitherHand() {
+        CalibrationSession s = new CalibrationSession(FULL, new CalibrationProfile());
+        s.chooseHandedness(HandSide.LEFT); // mis-set handedness must not block the step
+        for (int i = 0; i < CalibrationSession.HEIGHT_TICKS; i++) s.feed(frame(new Vec3d(0, 1.6, 0), HandFrame.UNTRACKED, HandFrame.UNTRACKED));
+        for (int i = 0; i < CalibrationSession.REACH_TICKS; i++) {
+            s.feed(frame(new Vec3d(0, 1.6, 0), HandFrame.UNTRACKED, hand(new Vec3d(-0.1, 1.5, 0.6), 0.5)));
+        }
+        assertEquals(OPEN_HANDS, s.step(), "the right hand reached forward: that counts");
+    }
+
+    @Test
+    void oldVersion1CalibrationsAreReset() {
+        CalibrationProfile p = new Gson().fromJson("{\"schemaVersion\":1,\"calibrated\":true,\"dominantHand\":\"LEFT\","
+                + "\"fistCurl\":[[0.6,1,1,1,1],[0.24,0.47,0.47,0.44,0.44]]}", CalibrationProfile.class).sanitize();
+        assertFalse(p.calibrated);
+        assertEquals(HandSide.RIGHT, p.dominantHand);
+        assertEquals(CalibrationProfile.DEFAULT_THUMB_FIST, p.fistCurl[1][0], 1e-9);
+        assertEquals(1.0, p.fistCurl[1][1], 1e-9);
     }
 
     @Test

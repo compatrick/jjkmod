@@ -10,7 +10,7 @@ import com.jjkmod.core.input.InputModeSelector;
  * All thresholds are tuning defaults and configurable. Plain fields so Gson can persist it.
  */
 public final class CalibrationProfile {
-    public static final int SCHEMA_VERSION = 1;
+    public static final int SCHEMA_VERSION = 2;
     /** Reference eye height (metres) that the zone geometry is authored against. */
     public static final double REFERENCE_EYE_HEIGHT = 1.6;
 
@@ -93,6 +93,14 @@ public final class CalibrationProfile {
         if (turnMode == null) turnMode = TurnMode.SNAP;
         if (inputPreference == null) inputPreference = InputModeSelector.Preference.AUTO;
         if (openCurl == null || openCurl.length != 2) openCurl = new double[][]{{0, 0, 0, 0, 0}, {0, 0, 0, 0, 0}};
+        if (schemaVersion < 2) {
+            // v1 calibrations could record a half-closed fist (sampling started mid-motion) and a mis-clicked
+            // handedness: start clean, keep the turn/comfort settings (D-072).
+            calibrated = false;
+            dominantHand = HandSide.RIGHT;
+            openCurl = new double[][]{{0, 0, 0, 0, 0}, {0, 0, 0, 0, 0}};
+            fistCurl = defaultFist();
+        }
         if (fistCurl == null || fistCurl.length != 2) fistCurl = defaultFist();
         if (!calibrated) {
             // Older uncalibrated saves stored the old thumb default (1.0): move them to the realistic default.

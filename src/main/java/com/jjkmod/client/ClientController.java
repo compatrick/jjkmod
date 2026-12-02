@@ -485,6 +485,14 @@ public final class ClientController {
         store.saveCalibration(profile);
     }
 
+    /** Dominant hand is a setting (calibration no longer asks): it decides which hand walks and which turns. */
+    public void toggleDominantHand() {
+        profile.dominantHand = profile.dominantHand.opposite();
+        store.saveCalibration(profile);
+        recognizer.reset(lastFrame);
+        locomotion.stopAll();
+    }
+
     public void toggleTurnMode() {
         profile.turnMode = profile.turnMode == CalibrationProfile.TurnMode.SNAP
                 ? CalibrationProfile.TurnMode.SMOOTH : CalibrationProfile.TurnMode.SNAP;

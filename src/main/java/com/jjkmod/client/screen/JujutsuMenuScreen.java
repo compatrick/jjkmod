@@ -128,6 +128,10 @@ public final class JujutsuMenuScreen extends Screen {
             b.setMessage(crouchLabel(c));
         }).bounds(cx + 102, y, 98, 20).build());
         y += step;
+        addRenderableWidget(Button.builder(handLabel(c), b -> {
+            c.toggleDominantHand();
+            b.setMessage(handLabel(c));
+        }).bounds(cx + 206, height / 2 + 60, 110, 20).build());
         addRenderableWidget(Button.builder(prefLabel(c), b -> {
             c.cyclePreference();
             b.setMessage(prefLabel(c));
@@ -135,6 +139,11 @@ public final class JujutsuMenuScreen extends Screen {
         y += step;
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
                 .bounds(cx, y, 200, 20).build());
+    }
+
+    private static Component handLabel(ClientController c) {
+        return Component.translatable(c.profile().dominantHand == com.jjkmod.core.input.HandSide.RIGHT
+                ? "jjkmod.menu.hand_right" : "jjkmod.menu.hand_left");
     }
 
     private static Component turnLabel(ClientController c) {

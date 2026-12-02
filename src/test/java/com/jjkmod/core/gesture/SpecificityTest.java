@@ -32,8 +32,12 @@ class SpecificityTest {
             + "\"hands\":{\"main\":{\"fingers\":{\"thumb\":\"curled\",\"index\":\"extended\",\"middle\":\"curled\",\"ring\":\"curled\",\"pinky\":\"curled\"},\"zone\":\"front\"}}}";
 
     private static List<String> run(GestureRegistry reg, HandFrame right, int ticks) {
+        return run(reg, right, ticks, HandSide.RIGHT);
+    }
+
+    private static List<String> run(GestureRegistry reg, HandFrame right, int ticks, HandSide dominant) {
         CalibrationProfile p = new CalibrationProfile();
-        p.dominantHand = HandSide.RIGHT;
+        p.dominantHand = dominant;
         GestureRecognizer r = new GestureRecognizer(reg, p);
         List<String> fired = new ArrayList<>();
         for (int t = 0; t < ticks; t++) {
@@ -74,5 +78,13 @@ class SpecificityTest {
         reg.register(g(PRECISE));
         reg.register(g(PRECISE.replace("t:precise", "t:twin")));
         assertTrue(run(reg, point(0.95), 8).isEmpty(), "a truly ambiguous pose must activate nothing");
+    }
+
+    @Test
+    void signsWorkWithTheNonDominantHand() {
+        // Regression (user report): calibration stored "left-handed", so right-hand signs were silently ignored.
+        GestureRegistry reg = new GestureRegistry();
+        reg.register(g(PRECISE));
+        assertEquals(List.of("t:precise"), run(reg, point(0.95), 6, HandSide.LEFT));
     }
 }

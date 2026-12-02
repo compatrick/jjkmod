@@ -521,5 +521,7 @@
   "jjkmod.debug.on": "Hand debug ON: live finger data on screen, recording to %s",
   "jjkmod.debug.off": "Hand debug OFF",
   "jjkmod.menu.calibration_skip": "Skip this calibration step",
-  "jjkmod.calibration.stuck_hint": "Stuck? Open the Jujutsu Menu (R / Grip) and press Skip this calibration step."
+  "jjkmod.calibration.stuck_hint": "Stuck? Open the Jujutsu Menu (R / Grip) and press Skip this calibration step.",
+  "jjkmod.menu.hand_right": "Dominant hand: Right",
+  "jjkmod.menu.hand_left": "Dominant hand: Left"
 }

@@ -29,8 +29,6 @@ public final class CalibrationSession {
     public static final double MIN_FINGER_RANGE = 0.2;
     /** Drift (m) from where the measurement started that means the player really moved: it restarts. */
     public static final double MOVED_HEAD = 0.03;
-    /** The thumb moves much less than the fingers under optical tracking, so it needs less range. */
-    public static final double MIN_THUMB_RANGE = 0.1;
     /** More than this many unreadable fingers (of 10) means the fist wasn't made: measure again (max 2 retries). */
     public static final int MAX_UNREADABLE_FINGERS = 3;
     public static final int MAX_HAND_RETRIES = 2;
@@ -54,8 +52,8 @@ public final class CalibrationSession {
 
     public CalibrationSession(InputCapabilities caps, CalibrationProfile base) {
         this.profile = copy(base);
-        steps.add(Step.HANDEDNESS);
-        steps.add(Step.POSTURE);
+        // No click-to-choose steps (clicking in VR with hand tracking is unreliable): signs work with either hand,
+        // handedness is a menu setting, and standing/seated is detected from the measured eye height (D-072).
         if (caps.handPoses()) {
             steps.add(Step.BODY_HEIGHT);
             steps.add(Step.REACH);
@@ -116,27 +114,37 @@ public final class CalibrationSession {
         return switch (step()) {
             case HANDEDNESS -> "Choose your dominant hand.";
             case POSTURE -> "Are you playing standing or seated?";
-            case BODY_HEIGHT -> profile.seated
-                    ? "Sit comfortably and look straight ahead. Hold still."
-                    : "Stand up straight and look straight ahead. Hold still.";
-            case REACH -> "Reach your dominant hand comfortably forward and hold it there. Don't lock your elbow.";
-            case OPEN_HANDS -> "Open both hands fully, fingers spread, and hold.";
-            case FISTS -> "Close both hands into relaxed fists and hold.";
+            case BODY_HEIGHT -> "Look straight ahead and hold still.";
+            case REACH -> "Reach one hand comfortably forward and hold it there. Don't lock your elbow.";
+            case OPEN_HANDS -> "Controllers down. Open both hands fully, fingers spread, and hold still.";
+            case FISTS -> "Now close both hands into full fists and hold still.";
             case DONE -> "Calibration complete.";
         };
     }
 
+    /** Sets handedness (a setting; no longer a calibration step). */
     public void chooseHandedness(HandSide dominant) {
-        requireStep(Step.HANDEDNESS);
         profile.dominantHand = dominant;
-        advance();
     }
 
+    /** Overrides the detected posture. */
     public void choosePosture(boolean seated) {
-        requireStep(Step.POSTURE);
         profile.seated = seated;
-        advance();
+        postureChosen = true;
     }
+
+    private boolean postureChosen;
+    /** Eye height (m) below which the player is taken to be seated (proposed, D-072). */
+    public static final double SEATED_EYE_HEIGHT = 1.3;
+    /** Hand steps: settle time before sampling (lets the player change pose), and pose stability required. */
+    public static final int SETTLE_TICKS = 20;
+    public static final double STEADY_CURL = 0.04;
+    /** Open hands: average finger curl (raw, thumb excluded) must be at most this; fists must exceed open by this. */
+    public static final double OPEN_MAX = 0.4, FIST_GAIN = 0.25;
+    /** A calibrated thumb range smaller than this is noise: the thumb keeps its default range. */
+    public static final double TRUSTED_THUMB_RANGE = 0.25;
+    private final double[][] lastCurl = new double[2][5];
+    private final double[] openMean = new double[2];
 
     /** Feed one tick of input during sampling steps. Ignored on choice steps. */
     public void feed(InputFrame f) {
@@ -178,12 +186,16 @@ public final class CalibrationSession {
         }
         if (samples >= HEIGHT_TICKS) {
             profile.eyeHeight = accum / samples;
+            if (!postureChosen) profile.seated = profile.eyeHeight < SEATED_EYE_HEIGHT;
             advance();
         }
     }
 
     private void sampleReach(InputFrame f) {
-        HandFrame hand = f.hand(profile.dominantHand);
+        HandFrame a = f.left(), b = f.right();
+        double fa = a.tracked() ? a.position().sub(f.headPosition()).dot(f.headForward()) : -9;
+        double fb = b.tracked() ? b.position().sub(f.headPosition()).dot(f.headForward()) : -9;
+        HandFrame hand = fa >= fb ? a : b; // either hand: whichever reaches further forward
         if (!hand.tracked()) {
             samples = 0;
             error = "Your hand isn't being tracked. Keep it in view.";
@@ -216,11 +228,39 @@ public final class CalibrationSession {
             error = "Put the controllers down so your fingers are tracked.";
             return;
         }
+        // Wait for the pose: a settle period, then the hands must be steady and clearly open (or clearly closed).
+        boolean steady = true;
+        for (HandSide side : HandSide.values()) {
+            HandFrame h = side == HandSide.LEFT ? l : r;
+            for (Finger fi : Finger.values()) {
+                double v = h.curl(fi);
+                if (Math.abs(v - lastCurl[side.ordinal()][fi.ordinal()]) > STEADY_CURL) steady = false;
+                lastCurl[side.ordinal()][fi.ordinal()] = v;
+            }
+        }
+        if (ticksInStep <= SETTLE_TICKS) return;
+        boolean opening = step() == Step.OPEN_HANDS;
+        boolean posed = true;
+        for (HandSide side : HandSide.values()) {
+            double mean = fingerMean(side == HandSide.LEFT ? l : r);
+            posed &= opening ? mean <= OPEN_MAX : mean >= openMean[side.ordinal()] + FIST_GAIN;
+        }
+        if (!steady || !posed) {
+            samples = 0;
+            clearCurls();
+            error = opening ? "Open both hands fully and hold them still." : "Close both hands into full fists and hold them still.";
+            return;
+        }
+        error = null;
         for (Finger fi : Finger.values()) {
             curlSum[HandSide.LEFT.ordinal()][fi.ordinal()] += l.curl(fi);
             curlSum[HandSide.RIGHT.ordinal()][fi.ordinal()] += r.curl(fi);
         }
         if (++samples < HAND_TICKS) return;
+        if (opening) {
+            openMean[0] = meanOf(curlSum[0], samples);
+            openMean[1] = meanOf(curlSum[1], samples);
+        }
 
         double[][] target = step() == Step.OPEN_HANDS ? profile.openCurl : profile.fistCurl;
         for (int s = 0; s < 2; s++) {
@@ -231,12 +271,13 @@ public final class CalibrationSession {
             for (HandSide side : HandSide.values()) {
                 for (Finger fi : Finger.values()) {
                     double range = profile.fistCurl[side.ordinal()][fi.ordinal()] - profile.openCurl[side.ordinal()][fi.ordinal()];
-                    if (range < (fi == Finger.THUMB ? MIN_THUMB_RANGE : MIN_FINGER_RANGE)) {
+                    if (range < (fi == Finger.THUMB ? TRUSTED_THUMB_RANGE : MIN_FINGER_RANGE)) {
                         unreadable.add(side.name().toLowerCase() + " " + fi.name().toLowerCase());
                     }
                 }
             }
-            if (unreadable.size() > MAX_UNREADABLE_FINGERS && handRetries < MAX_HAND_RETRIES) {
+            long notThumbs = unreadable.stream().filter(n -> !n.endsWith("thumb")).count();
+            if (notThumbs > MAX_UNREADABLE_FINGERS && handRetries < MAX_HAND_RETRIES) {
                 // Most fingers didn't change: the fist probably wasn't made. Measure both ends again (limited retries).
                 handRetries++;
                 index = steps.indexOf(Step.OPEN_HANDS);
@@ -259,6 +300,15 @@ public final class CalibrationSession {
             if (!unreadable.isEmpty()) warnings.add("Kept default range for: " + String.join(", ", unreadable));
         }
         advance();
+    }
+
+    /** Average curl of index..pinky (the thumb moves little under optical tracking). */
+    private static double fingerMean(HandFrame h) {
+        return (h.curl(Finger.INDEX) + h.curl(Finger.MIDDLE) + h.curl(Finger.RING) + h.curl(Finger.PINKY)) / 4.0;
+    }
+
+    private static double meanOf(double[] sums, int n) {
+        return (sums[1] + sums[2] + sums[3] + sums[4]) / (4.0 * n);
     }
 
     // ---------------------------------------------------------------- helpers

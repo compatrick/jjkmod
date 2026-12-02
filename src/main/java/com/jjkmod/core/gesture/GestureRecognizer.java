@@ -242,26 +242,37 @@ public final class GestureRecognizer {
             if (g.either().matches(f.hand(other), f.headPosition(), f.headYaw(), profile)) return other;
             return null;
         }
-        if (g.main() != null && !g.main().matches(f.hand(HandRole.MAIN, dom), f.headPosition(), f.headYaw(), profile)) {
+        // Single-hand signs work with either hand (dominant first): handedness can never silently disable signs.
+        // (Movement gestures stay bound to their hand role: walking and turning are split between the hands by design.)
+        HandConstraint single = g.main() != null && g.off() == null ? g.main() : g.off() != null && g.main() == null ? g.off() : null;
+        if (single != null && "movement".equals(g.category())) {
+            HandSide side = g.main() != null ? dom : dom.opposite();
+            return single.matches(f.hand(side), f.headPosition(), f.headYaw(), profile) ? side : null;
+        }
+        if (single != null) {
+            HandSide first = g.main() != null ? dom : dom.opposite();
+            if (single.matches(f.hand(first), f.headPosition(), f.headYaw(), profile)) return first;
+            if (single.matches(f.hand(first.opposite()), f.headPosition(), f.headYaw(), profile)) return first.opposite();
             return null;
         }
-        if (g.off() != null && !g.off().matches(f.hand(HandRole.OFF, dom), f.headPosition(), f.headYaw(), profile)) {
-            return null;
-        }
-        if (g.twoHanded()) {
-            double d = f.left().position().distanceTo(f.right().position());
-            if (!Double.isNaN(g.maxHandDistance()) && d > g.maxHandDistance() * profile.bodyScale()) return null;
-            if (!Double.isNaN(g.minHandDistance()) && d < g.minHandDistance() * profile.bodyScale()) return null;
-        }
-        return g.main() != null ? dom : dom.opposite();
+        // Two-handed signs: normal roles, or mirrored (main constraint on the other hand).
+        if (!twoHandDistanceOk(g, f)) return null;
+        if (g.main().matches(f.hand(dom), f.headPosition(), f.headYaw(), profile)
+                && g.off().matches(f.hand(dom.opposite()), f.headPosition(), f.headYaw(), profile)) return dom;
+        if (g.main().matches(f.hand(dom.opposite()), f.headPosition(), f.headYaw(), profile)
+                && g.off().matches(f.hand(dom), f.headPosition(), f.headYaw(), profile)) return dom.opposite();
+        return null;
+    }
+
+    private boolean twoHandDistanceOk(GestureDefinition g, InputFrame f) {
+        double d = f.left().position().distanceTo(f.right().position());
+        if (!Double.isNaN(g.maxHandDistance()) && d > g.maxHandDistance() * profile.bodyScale()) return false;
+        return Double.isNaN(g.minHandDistance()) || d >= g.minHandDistance() * profile.bodyScale();
     }
 
     private static EnumSet<HandSide> handsUsed(GestureDefinition g, HandSide primary, HandSide dom) {
-        if (g.either() != null) return EnumSet.of(primary);
-        EnumSet<HandSide> s = EnumSet.noneOf(HandSide.class);
-        if (g.main() != null) s.add(dom);
-        if (g.off() != null) s.add(dom.opposite());
-        return s;
+        if (g.twoHanded()) return EnumSet.allOf(HandSide.class);
+        return EnumSet.of(primary); // single-hand signs use whichever hand matched
     }
 
     private static boolean usesLostHand(GestureDefinition g, State s, Set<HandSide> lost, HandSide dom) {
