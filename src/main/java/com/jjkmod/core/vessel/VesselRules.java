@@ -75,6 +75,7 @@ public final class VesselRules {
             if (rng.nextDouble() * 100 < Math.max(0, Math.min(100, chancePercent))) {
                 if (creative) {
                     d.creativeOwned.add(VESSEL); // Creative test: never legitimate progress
+                    d.creativeFingers = Math.max(1, d.creativeFingers);
                 } else {
                     d.owned.add(VESSEL);
                     d.fingers = 1;
@@ -87,7 +88,13 @@ public final class VesselRules {
             return Outcome.REJECTED;
         }
         if (creative) {
-            // Creative behaves as if all 20 were consumed; extra fingers still demonstrate overload when using the Vessel.
+            // Creative counts its own test fingers (never legitimate progress): overload only past 20, as in Survival.
+            // (Abilities still treat Creative as having all 20, for testing; see AbilityService.fingers.)
+            int have = Math.max(d.fingers, d.creativeFingers);
+            if (have < MAX_FINGERS) {
+                d.creativeFingers = have + 1;
+                return Outcome.FINGER_ADDED;
+            }
             if (usingVessel) {
                 overload(d, now);
                 return Outcome.OVERLOAD;
@@ -110,6 +117,11 @@ public final class VesselRules {
         d.overloadUntil = Math.max(now, d.overloadUntil) + OVERLOAD_TICKS_PER_FINGER;
         d.form = "sukuna"; // forced NORMAL Sukuna, never Heian
         d.formSince = now;
+    }
+
+    /** Fingers eaten so far in this mode (Creative keeps a separate test count, starting from the legitimate one). */
+    public static int fingersEaten(ProgressionData d, boolean creative) {
+        return creative ? Math.max(d.fingers, d.creativeFingers) : d.fingers;
     }
 
     public static boolean overloaded(ProgressionData d, long now) {

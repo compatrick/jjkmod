@@ -77,6 +77,11 @@ public final class ProgressionJson {
         if (v < 7) {
             v = 7; // v6 -> v7: no guaranteed spin pending
         }
+        if (v < 8) {
+            // v7 -> v8: Creative vessels used to count as 20 fingers (so the next finger overloaded); they now count
+            // from 1. Existing Creative vessels restart the test count at 1.
+            v = 8;
+        }
         o.addProperty("schemaVersion", v);
     }
 
@@ -100,6 +105,7 @@ public final class ProgressionJson {
         d.trainingRewarded.remove(null);
         d.cooldowns.entrySet().removeIf(e -> e.getKey() == null || e.getValue() == null);
         d.fingers = Math.max(0, Math.min(20, d.fingers));
+        d.creativeFingers = Math.max(0, Math.min(20, d.creativeFingers));
         d.owned.remove(null);
         d.creativeOwned.remove(null);
         if (d.equipped != null && !d.owned.contains(d.equipped)) d.equipped = null;

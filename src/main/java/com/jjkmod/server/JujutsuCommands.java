@@ -258,6 +258,8 @@ public final class JujutsuCommands {
             d.owned.remove(com.jjkmod.core.vessel.VesselRules.VESSEL);
             if (com.jjkmod.core.vessel.VesselRules.VESSEL.equals(d.equipped)) d.equipped = d.owned.stream().findFirst().orElse(null);
             d.fingers = 0;
+            d.creativeFingers = 0;
+            d.creativeOwned.remove(com.jjkmod.core.vessel.VesselRules.VESSEL);
             d.rejectionUntil = 0;
             d.overloadUntil = 0;
             if ("sukuna".equals(d.form) || "heian".equals(d.form)) d.form = null;

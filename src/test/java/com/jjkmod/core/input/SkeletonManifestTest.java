@@ -82,4 +82,17 @@ class SkeletonManifestTest {
         assertEquals(0.0, FingerMath.confidence(0), "estimated poses are not real finger data");
         assertTrue(FingerMath.confidence(1) >= 0.6 && FingerMath.confidence(2) == 1.0);
     }
+
+    @org.junit.jupiter.api.Test
+    void estimatedFingersCountOnlyOnceTheyMove() {
+        FingerMath.LiveCheck live = new FingerMath.LiveCheck();
+        double[] still = {0.2, 0.2, 0.2, 0.2, 0.2};
+        for (int i = 0; i < 100; i++) org.junit.jupiter.api.Assertions.assertFalse(live.update(still), "a frozen skeleton is not real fingers");
+        org.junit.jupiter.api.Assertions.assertFalse(live.update(new double[]{0.2, 0.45, 0.2, 0.2, 0.2}), "small jitter isn't enough");
+        org.junit.jupiter.api.Assertions.assertTrue(live.update(new double[]{0.2, 0.9, 0.2, 0.2, 0.2}), "a real curl change is");
+        org.junit.jupiter.api.Assertions.assertTrue(live.update(still), "stays live");
+        org.junit.jupiter.api.Assertions.assertTrue(FingerMath.ESTIMATED_LIVE_CONFIDENCE >= new com.jjkmod.core.calibration.CalibrationProfile().minConfidence,
+                "live controller fingers must pass the default confidence threshold");
+        org.junit.jupiter.api.Assertions.assertTrue(FingerMath.ESTIMATED_LIVE_CONFIDENCE < FingerMath.confidence(1), "ranks below Partial");
+    }
 }

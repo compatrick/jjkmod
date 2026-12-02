@@ -88,7 +88,25 @@ class VesselTest {
         assertTrue(d.creativeOwned.contains(VesselRules.VESSEL));
         assertEquals(0, d.fingers);
         assertEquals(0, d.earnedCapacity);
-        assertEquals(Outcome.OVERLOAD, VesselRules.consume(d, Mode.CREATIVE, 10, 100, true, UNLUCKY), "overload works in Creative too");
+        // Regression (user report): the second Creative finger used to overload at once. It counts up to 20 first.
+        for (int n = 2; n <= 20; n++) {
+            assertEquals(Outcome.FINGER_ADDED, VesselRules.consume(d, Mode.CREATIVE, 10, 100, true, UNLUCKY), "finger " + n);
+            assertEquals(n, VesselRules.fingersEaten(d, true));
+        }
+        assertEquals(0, d.overloadUntil, "no overload before the 21st finger");
+        assertEquals(0, d.fingers, "Creative fingers are never legitimate progress");
+        assertEquals(Outcome.OVERLOAD, VesselRules.consume(d, Mode.CREATIVE, 10, 100, true, UNLUCKY), "the 21st overloads, in Creative too");
+    }
+
+    @Test
+    void creativeCountStartsFromLegitimateFingers() {
+        ProgressionData d = new ProgressionData();
+        d.owned.add(VesselRules.VESSEL);
+        d.fingers = 19;
+        assertEquals(Outcome.FINGER_ADDED, VesselRules.consume(d, Mode.CREATIVE, 0, 100, true, UNLUCKY));
+        assertEquals(20, VesselRules.fingersEaten(d, true));
+        assertEquals(19, d.fingers, "legitimate count untouched");
+        assertEquals(Outcome.OVERLOAD, VesselRules.consume(d, Mode.CREATIVE, 0, 100, true, UNLUCKY));
     }
 
     @Test

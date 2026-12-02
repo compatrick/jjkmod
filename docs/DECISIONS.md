@@ -79,6 +79,9 @@ or a creator decision), *Approved* (my proposal, approved by the creator on 2026
 
 | D-065 | 2026-12-01 | Proposed | **`/jujutsu spinner guarantee <players> <innate>`** (creator request) makes the player's next spin land on that innate. It works once, then normal odds resume. Pity updates as if it had been rolled normally: a Special resets it, anything else adds 1. It applies to whichever mode the player spins in next, and a Creative spin still goes only to Creative test state. Only spinner innates are allowed; Calamity, Divine and challenge innates keep their own unlocks. Gamemaster permission, audit-logged, kept across relogs (save schema v7). `clear` and `get` subcommands. |
 
+| D-066 | 2026-12-01 | Proposed | **Finger tracking from controller sensors.** SteamVR reports Touch-style controllers' fingers as "Estimated". Those values come from the controllers' touch sensors, so they're now used (confidence 0.65) once any finger's curl has been seen to move by 0.3; a frozen or canned skeleton is still ignored. The menu shows the real per-hand SteamVR state (missing action, inactive binding, error, waiting, sensors, partial, full), and every change is logged. Replaces the generic "Vivecraft does not expose finger data" text (D-003/D-051 follow-up, user report). |
+| D-067 | 2026-12-01 | Fixed | **Overload too soon in Creative (user report).** Creative vessels counted as already having 20 fingers, so the next finger overloaded. Creative now keeps its own test finger count (save schema v8), starting from the legitimate count, and overload starts at the 21st finger as in Survival. Finger-gated abilities stay unlocked in Creative for testing. |
+
 ## Open questions for the creator
 
 All proposals up to D-050 were approved on 2026-11-30. Still open:

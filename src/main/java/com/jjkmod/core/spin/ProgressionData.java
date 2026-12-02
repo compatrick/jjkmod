@@ -16,8 +16,9 @@ import java.util.Set;
 public final class ProgressionData {
     /** v1: Phase 2 collection/energy. v2: universal techniques. v3: abilities, forms, restriction, God channel.
      *  v4: Heavenly Restriction unlocked by its scroll. v5: Sukuna's Vessel timers.
-     *  v6: Mahoraga ritual and missions. v7: admin-guaranteed next spin. */
-    public static final int SCHEMA_VERSION = 7;
+     *  v6: Mahoraga ritual and missions. v7: admin-guaranteed next spin.
+     *  v8: Creative test finger count. */
+    public static final int SCHEMA_VERSION = 8;
 
     public int schemaVersion = SCHEMA_VERSION;
 
@@ -100,6 +101,10 @@ public final class ProgressionData {
     /** Admin-set innate the next spin will land on (one use; audited by /jujutsu spinner guarantee). Null = random. */
     public String guaranteedSpin;
 
+    // ---- v8
+    /** Sukuna's fingers eaten in Creative (test state only; overload starts past 20, like Survival). */
+    public int creativeFingers;
+
     public ProgressionData copy() {
         ProgressionData c = new ProgressionData();
         c.schemaVersion = schemaVersion;
@@ -138,6 +143,7 @@ public final class ProgressionData {
         c.missionReadyAt = new LinkedHashMap<>(missionReadyAt);
         c.missionsCompleted = missionsCompleted;
         c.guaranteedSpin = guaranteedSpin;
+        c.creativeFingers = creativeFingers;
         return c;
     }
 }

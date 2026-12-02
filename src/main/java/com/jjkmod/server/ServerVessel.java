@@ -78,7 +78,8 @@ public final class ServerVessel {
                 p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 1.5f, 1f);
                 PacketHelper.send(p, new Payloads.VesselEvent("rejection", VesselRules.countdownTicks(mode) / 20));
             }
-            case FINGER_ADDED -> p.displayClientMessage(Component.translatable("jjkmod.vessel.finger_added", d.fingers, VesselRules.MAX_FINGERS), true);
+            case FINGER_ADDED -> p.displayClientMessage(Component.translatable("jjkmod.vessel.finger_added",
+                    VesselRules.fingersEaten(d, mode == CursedEnergy.Mode.CREATIVE), VesselRules.MAX_FINGERS), true);
             case OVERLOAD -> {
                 p.displayClientMessage(Component.translatable("jjkmod.vessel.overload", (d.overloadUntil - now) / 20), false);
                 ServerAbilities.applyStats(p, true);

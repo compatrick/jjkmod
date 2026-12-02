@@ -150,9 +150,17 @@ public final class JujutsuMenuScreen extends Screen {
         g.drawCenteredString(font, Component.translatable("jjkmod.menu.mode",
                 Component.translatable("jjkmod.input.mode." + c.mode().name().toLowerCase())), width / 2, height / 2 - 114, 0xFF9FD3FF);
         InputCapabilities caps = c.capabilities();
-        String fingers = caps.fingerTracking() ? "jjkmod.menu.fingers_ok"
-                : c.vivecraftInstalled() ? "jjkmod.menu.fingers_vivecraft" : "jjkmod.menu.fingers_none";
-        g.drawCenteredString(font, Component.translatable(fingers), width / 2, height / 2 - 102, 0xFFAAAAAA);
+        // The real SteamVR state per hand (D-066), instead of a generic "unavailable".
+        Component fingers;
+        if (!c.vivecraftInstalled()) {
+            fingers = Component.translatable("jjkmod.menu.fingers_none");
+        } else {
+            var best = com.jjkmod.client.vr.FingerStatus.best();
+            fingers = Component.translatable("jjkmod.menu.fingers." + best.name().toLowerCase(),
+                    Component.translatable("jjkmod.menu.fingers.hand." + com.jjkmod.client.vr.FingerStatus.left().name().toLowerCase()),
+                    Component.translatable("jjkmod.menu.fingers.hand." + com.jjkmod.client.vr.FingerStatus.right().name().toLowerCase()));
+        }
+        g.drawCenteredString(font, fingers, width / 2, height / 2 - 102, caps.fingerTracking() ? 0xFF9FFF9F : 0xFFFFC080);
     }
 
     @Override

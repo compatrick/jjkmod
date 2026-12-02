@@ -44,6 +44,34 @@ public final class FingerMath {
      * Tracking confidence from the SteamVR skeletal tracking level: 0 Estimated (no real finger data: unusable),
      * 1 Partial (e.g. capacitive controllers), 2 Full (optical hand tracking or finger-tracking controllers).
      */
+    /**
+     * Confidence for an "Estimated" skeleton whose finger values come from real controller sensors (confirmed by
+     * {@link LiveCheck}): just above the default 0.6 threshold, so it is used but ranks below Partial/Full (D-066).
+     */
+    public static final double ESTIMATED_LIVE_CONFIDENCE = 0.65;
+
+    /**
+     * Tells real sensor-driven finger values apart from a frozen or canned skeleton: a hand counts as live once any
+     * finger's curl has been seen to move by at least {@link #LIVE_RANGE}.
+     */
+    public static final class LiveCheck {
+        public static final double LIVE_RANGE = 0.3;
+        private final double[] min = {1, 1, 1, 1, 1};
+        private final double[] max = {0, 0, 0, 0, 0};
+        private boolean live;
+
+        public boolean update(double[] curls) {
+            for (int f = 0; f < Math.min(5, curls.length); f++) {
+                min[f] = Math.min(min[f], curls[f]);
+                max[f] = Math.max(max[f], curls[f]);
+                if (max[f] - min[f] >= LIVE_RANGE) live = true;
+            }
+            return live;
+        }
+
+        public boolean live() { return live; }
+    }
+
     public static double confidence(int trackingLevel) {
         return switch (trackingLevel) {
             case 2 -> 1.0;

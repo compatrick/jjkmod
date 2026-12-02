@@ -29,9 +29,9 @@ import java.nio.LongBuffer;
  * Hand and head poses from Vivecraft's public API, plus real finger data read from SteamVR's hand-skeleton actions
  * (added to Vivecraft's manifest by {@code VivecraftManifestMixin}, D-051).
  *
- * <p>Finger tracking is reported only while SteamVR says a hand's skeleton is tracked at least at "Partial" level
- * (capacitive controllers) or "Full" (optical hand tracking / finger-tracking controllers). "Estimated" poses are not
- * real finger data and are ignored. If the skeleton actions are missing (e.g. a custom SteamVR binding without them),
+ * <p>Finger tracking is used when SteamVR reports a hand's skeleton as "Partial" or "Full", or as "Estimated" from
+ * controller sensors once its finger values are seen to move (D-066); the per-hand state is published in
+ * {@link FingerStatus} for the menu and logged on every change. If the skeleton actions are missing (e.g. a custom SteamVR binding without them),
  * the provider reports no finger tracking and the mod stays in controller mode.
  *
  * <p>Only instantiated through {@link VivecraftCompat} on the client when Vivecraft is installed.
@@ -49,6 +49,8 @@ public final class VivecraftInputProvider implements InputProvider {
     private final Vec3d[] lastPos = new Vec3d[2];
     private final VRSkeletalSummaryData summary = VRSkeletalSummaryData.calloc();
     private final VRBoneTransform.Buffer bones = VRBoneTransform.calloc(FingerMath.BONE_COUNT);
+    private final org.lwjgl.openvr.InputSkeletalActionData actionData = org.lwjgl.openvr.InputSkeletalActionData.calloc();
+    private final FingerMath.LiveCheck[] liveCheck = {new FingerMath.LiveCheck(), new FingerMath.LiveCheck()};
 
     @Override
     public String id() {
@@ -65,6 +67,7 @@ public final class VivecraftInputProvider implements InputProvider {
     public InputFrame poll(long tick) {
         if (!api.isVRActive()) {
             fingerData = false;
+            FingerStatus.reset();
             return new InputFrame(tick, Vec3d.ZERO, 0, HandFrame.UNTRACKED, HandFrame.UNTRACKED);
         }
         VRPose pose = api.getLatestRoomPose();
@@ -112,34 +115,62 @@ public final class VivecraftInputProvider implements InputProvider {
         HandFrame.Builder b = HandFrame.builder().position(pos).velocity(vel).palmNormal(new Vec3d(n.x, n.y, n.z));
 
         double confidence = 0;
+        boolean isLeft = side == HandSide.LEFT;
+        FingerStatus.State state = FingerStatus.State.NO_ACTION;
+        int error = 0;
         if (action > 0) {
             try (MemoryStack stack = MemoryStack.stackPush()) {
-                IntBuffer level = stack.mallocInt(1);
-                if (VRInput.VRInput_GetSkeletalTrackingLevel(action, level) == VR.EVRInputError_VRInputError_None) {
-                    confidence = FingerMath.confidence(level.get(0));
-                }
-                if (confidence > 0 && VRInput.VRInput_GetSkeletalSummaryData(action, VR.EVRSummaryType_VRSummaryType_FromDevice, summary)
-                        == VR.EVRInputError_VRInputError_None) {
-                    float[] raw = new float[5];
-                    for (int f = 0; f < 5; f++) raw[f] = summary.flFingerCurl(f);
-                    double[] curls = FingerMath.curls(raw);
-                    for (int f = 0; f < 5; f++) b.curl(com.jjkmod.core.input.Finger.values()[f], curls[f]);
-                    if (VRInput.VRInput_GetSkeletalBoneData(action, VR.EVRSkeletalTransformSpace_VRSkeletalTransformSpace_Model,
-                            VR.EVRSkeletalMotionRange_VRSkeletalMotionRange_WithoutController, bones) == VR.EVRInputError_VRInputError_None) {
-                        Vec3d[] p = new Vec3d[FingerMath.BONE_COUNT];
-                        for (int k = 0; k < FingerMath.BONE_COUNT; k++) {
-                            var v = bones.get(k).position$();
-                            p[k] = new Vec3d(v.v(0), v.v(1), v.v(2));
-                        }
-                        double[] pinch = FingerMath.pinches(p);
-                        for (int f = 0; f < 4; f++) b.pinch(com.jjkmod.core.input.Finger.PINCHABLE[f], pinch[f]);
-                    }
+                error = VRInput.VRInput_GetSkeletalActionData(action, actionData);
+                if (error != VR.EVRInputError_VRInputError_None) {
+                    state = FingerStatus.State.ERROR;
+                } else if (!actionData.bActive()) {
+                    state = FingerStatus.State.INACTIVE;
                 } else {
-                    confidence = 0;
+                    IntBuffer level = stack.mallocInt(1);
+                    error = VRInput.VRInput_GetSkeletalTrackingLevel(action, level);
+                    int lvl = error == VR.EVRInputError_VRInputError_None ? level.get(0) : -1;
+                    error = VRInput.VRInput_GetSkeletalSummaryData(action, VR.EVRSummaryType_VRSummaryType_FromDevice, summary);
+                    if (lvl < 0 || error != VR.EVRInputError_VRInputError_None) {
+                        state = FingerStatus.State.ERROR;
+                    } else {
+                        float[] raw = new float[5];
+                        for (int f = 0; f < 5; f++) raw[f] = summary.flFingerCurl(f);
+                        double[] curls = FingerMath.curls(raw);
+                        boolean live = liveCheck[i].update(curls);
+                        // Estimated = finger values from controller sensors (Touch, Vive wands...): used once they are
+                        // seen to move, so a frozen or canned skeleton is never mistaken for real fingers (D-066).
+                        if (lvl >= 1) {
+                            confidence = FingerMath.confidence(lvl);
+                            state = lvl >= 2 ? FingerStatus.State.FULL : FingerStatus.State.PARTIAL;
+                        } else if (live) {
+                            confidence = FingerMath.ESTIMATED_LIVE_CONFIDENCE;
+                            state = FingerStatus.State.ESTIMATED_LIVE;
+                        } else {
+                            state = FingerStatus.State.ESTIMATED_WAITING;
+                        }
+                        if (confidence > 0) {
+                            for (int f = 0; f < 5; f++) b.curl(com.jjkmod.core.input.Finger.values()[f], curls[f]);
+                            if (VRInput.VRInput_GetSkeletalBoneData(action, VR.EVRSkeletalTransformSpace_VRSkeletalTransformSpace_Model,
+                                    VR.EVRSkeletalMotionRange_VRSkeletalMotionRange_WithoutController, bones) == VR.EVRInputError_VRInputError_None) {
+                                Vec3d[] p = new Vec3d[FingerMath.BONE_COUNT];
+                                for (int k = 0; k < FingerMath.BONE_COUNT; k++) {
+                                    var v = bones.get(k).position$();
+                                    p[k] = new Vec3d(v.v(0), v.v(1), v.v(2));
+                                }
+                                double[] pinch = FingerMath.pinches(p);
+                                for (int f = 0; f < 4; f++) b.pinch(com.jjkmod.core.input.Finger.PINCHABLE[f], pinch[f]);
+                            }
+                        }
+                    }
                 }
             } catch (Throwable t) {
                 confidence = 0;
+                state = FingerStatus.State.ERROR;
             }
+        }
+        if (FingerStatus.set(isLeft, state, error)) {
+            JjkMod.LOGGER.info("Jujutsu VR: {} hand finger data: {}{}", isLeft ? "left" : "right", state,
+                    state == FingerStatus.State.ERROR ? " (SteamVR error " + error + ")" : "");
         }
         return b.confidence(confidence).build();
     }
