@@ -91,8 +91,7 @@ class SkeletonManifestTest {
         org.junit.jupiter.api.Assertions.assertFalse(live.update(new double[]{0.2, 0.45, 0.2, 0.2, 0.2}), "small jitter isn't enough");
         org.junit.jupiter.api.Assertions.assertTrue(live.update(new double[]{0.2, 0.9, 0.2, 0.2, 0.2}), "a real curl change is");
         org.junit.jupiter.api.Assertions.assertTrue(live.update(still), "stays live");
-        org.junit.jupiter.api.Assertions.assertTrue(FingerMath.ESTIMATED_LIVE_CONFIDENCE >= new com.jjkmod.core.calibration.CalibrationProfile().minConfidence,
-                "live controller fingers must pass the default confidence threshold");
-        org.junit.jupiter.api.Assertions.assertTrue(FingerMath.ESTIMATED_LIVE_CONFIDENCE < FingerMath.confidence(1), "ranks below Partial");
+        // Controller-sensor ("Estimated") fingers are never used for signs (D-070): their confidence stays 0.
+        org.junit.jupiter.api.Assertions.assertEquals(0.0, FingerMath.confidence(0));
     }
 }

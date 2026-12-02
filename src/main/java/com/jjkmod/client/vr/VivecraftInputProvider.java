@@ -143,7 +143,8 @@ public final class VivecraftInputProvider implements InputProvider {
                             confidence = FingerMath.confidence(lvl);
                             state = lvl >= 2 ? FingerStatus.State.FULL : FingerStatus.State.PARTIAL;
                         } else if (live) {
-                            confidence = FingerMath.ESTIMATED_LIVE_CONFIDENCE;
+                            // Controller sensors only know trigger/grip/thumb-rest: too coarse for signs, and simply
+                            // holding a controller reads as a fist. Shown in the menu, never used for signs (D-070).
                             state = FingerStatus.State.ESTIMATED_LIVE;
                         } else {
                             state = FingerStatus.State.ESTIMATED_WAITING;

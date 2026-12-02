@@ -459,8 +459,8 @@
   "jjkmod.menu.fingers.no_action": "Finger tracking: SteamVR hand-skeleton actions missing (restart the game once)",
   "jjkmod.menu.fingers.inactive": "Finger tracking: SteamVR isn't sending hand skeletons (L: %s, R: %s). Use the default Vivecraft binding in SteamVR",
   "jjkmod.menu.fingers.error": "Finger tracking: SteamVR error reading hand skeletons (L: %s, R: %s)",
-  "jjkmod.menu.fingers.estimated_waiting": "Finger tracking: move your fingers on the controllers to activate (L: %s, R: %s)",
-  "jjkmod.menu.fingers.estimated_live": "Finger tracking: on, from controller sensors (L: %s, R: %s)",
+  "jjkmod.menu.fingers.estimated_waiting": "Holding controllers: put them down to use hand signs (L: %s, R: %s)",
+  "jjkmod.menu.fingers.estimated_live": "Holding controllers: put them down to use hand signs (L: %s, R: %s)",
   "jjkmod.menu.fingers.partial": "Finger tracking: on, partial (L: %s, R: %s)",
   "jjkmod.menu.fingers.full": "Finger tracking: on, full (L: %s, R: %s)",
   "jjkmod.menu.fingers.hand.no_vr": "-",
@@ -515,5 +515,9 @@
   "jjkmod.domain.name.coffin_of_the_iron_mountain": "Coffin of the Iron Mountain",
   "jjkmod.domain.name.idle_death_gamble": "Idle Death Gamble",
   "jjkmod.domain.name.chimera_shadow_garden": "Chimera Shadow Garden",
-  "jjkmod.domain.name.horizon_of_the_captivating_skandha": "Horizon of the Captivating Skandha"
+  "jjkmod.domain.name.horizon_of_the_captivating_skandha": "Horizon of the Captivating Skandha",
+  "jjkmod.input.calibrate_hint": "Hand tracking detected! Calibrate your hands once (Jujutsu Menu > Calibrate) so signs read your fingers correctly.",
+  "jjkmod.menu.hand_debug": "Hand debug",
+  "jjkmod.debug.on": "Hand debug ON: live finger data on screen, recording to %s",
+  "jjkmod.debug.off": "Hand debug OFF"
 }

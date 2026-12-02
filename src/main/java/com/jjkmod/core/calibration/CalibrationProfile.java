@@ -45,7 +45,16 @@ public final class CalibrationProfile {
 
     /** Raw curl recorded with the hand fully open / fully closed, per [side][finger]. */
     public double[][] openCurl = {{0, 0, 0, 0, 0}, {0, 0, 0, 0, 0}};
-    public double[][] fistCurl = {{1, 1, 1, 1, 1}, {1, 1, 1, 1, 1}};
+    /**
+     * Uncalibrated default: optical hand tracking rarely reports a tucked thumb above ~0.6 curl, so the thumb's
+     * default "fist" end is 0.6 (otherwise "thumb curled" could never match). Calibration replaces these (D-070).
+     */
+    public static final double DEFAULT_THUMB_FIST = 0.6;
+    public double[][] fistCurl = defaultFist();
+
+    public static double[][] defaultFist() {
+        return new double[][]{{DEFAULT_THUMB_FIST, 1, 1, 1, 1}, {DEFAULT_THUMB_FIST, 1, 1, 1, 1}};
+    }
 
     /** Reference forward reach (metres) matching {@link #REFERENCE_EYE_HEIGHT}. */
     public static final double REFERENCE_REACH = 0.65;
@@ -84,10 +93,14 @@ public final class CalibrationProfile {
         if (turnMode == null) turnMode = TurnMode.SNAP;
         if (inputPreference == null) inputPreference = InputModeSelector.Preference.AUTO;
         if (openCurl == null || openCurl.length != 2) openCurl = new double[][]{{0, 0, 0, 0, 0}, {0, 0, 0, 0, 0}};
-        if (fistCurl == null || fistCurl.length != 2) fistCurl = new double[][]{{1, 1, 1, 1, 1}, {1, 1, 1, 1, 1}};
+        if (fistCurl == null || fistCurl.length != 2) fistCurl = defaultFist();
+        if (!calibrated) {
+            // Older uncalibrated saves stored the old thumb default (1.0): move them to the realistic default.
+            for (double[] side : fistCurl) if (side != null && side.length == 5 && side[0] == 1.0) side[0] = DEFAULT_THUMB_FIST;
+        }
         for (int s = 0; s < 2; s++) {
             if (openCurl[s] == null || openCurl[s].length != 5) openCurl[s] = new double[]{0, 0, 0, 0, 0};
-            if (fistCurl[s] == null || fistCurl[s].length != 5) fistCurl[s] = new double[]{1, 1, 1, 1, 1};
+            if (fistCurl[s] == null || fistCurl[s].length != 5) fistCurl[s] = defaultFist()[s];
         }
         eyeHeight = clamp(eyeHeight, 0.6, 2.5);
         reach = clamp(reach, 0.25, 1.2);

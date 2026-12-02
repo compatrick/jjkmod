@@ -45,12 +45,6 @@ public final class FingerMath {
      * 1 Partial (e.g. capacitive controllers), 2 Full (optical hand tracking or finger-tracking controllers).
      */
     /**
-     * Confidence for an "Estimated" skeleton whose finger values come from real controller sensors (confirmed by
-     * {@link LiveCheck}): just above the default 0.6 threshold, so it is used but ranks below Partial/Full (D-066).
-     */
-    public static final double ESTIMATED_LIVE_CONFIDENCE = 0.65;
-
-    /**
      * Tells real sensor-driven finger values apart from a frozen or canned skeleton: a hand counts as live once any
      * finger's curl has been seen to move by at least {@link #LIVE_RANGE}.
      */

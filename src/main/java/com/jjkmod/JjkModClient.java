@@ -90,6 +90,7 @@ public class JjkModClient {
         event.registerAboveAll(Identifier.fromNamespaceAndPath(JjkMod.MODID, "training"), TrainingHud::render);
         event.registerAboveAll(Identifier.fromNamespaceAndPath(JjkMod.MODID, "form"), com.jjkmod.client.FormHud::render);
         event.registerAboveAll(Identifier.fromNamespaceAndPath(JjkMod.MODID, "challenge"), com.jjkmod.client.ChallengeHud::render);
+        event.registerAboveAll(Identifier.fromNamespaceAndPath(JjkMod.MODID, "hand_debug"), com.jjkmod.client.GestureDebug::render);
     }
 
     private static void onClientTick(ClientTickEvent.Post event) {

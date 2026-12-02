@@ -105,6 +105,11 @@ public final class ClientController {
     public CalibrationSession calibration() { return calibration; }
     public MovementTutorial movement() { return movement; }
     public boolean vivecraftInstalled() { return vr.isPresent(); }
+    public String lastTriggered() { return tick - lastTriggeredTick < 60 ? lastTriggered : null; }
+
+    private String lastTriggered;
+    private long lastTriggeredTick = -1000;
+    private boolean calibrationHintShown;
 
     // ------------------------------------------------------------------ tick
 
@@ -162,6 +167,13 @@ public final class ClientController {
         if (focusing != focusSent) {
             focusSent = focusing;
             ClientProgression.sendFocus(focusing);
+        }
+
+        GestureDebug.tick(this, frame);
+        // First time real hand tracking appears and the hands were never calibrated: offer calibration once.
+        if (caps.fingerTracking() && !calibrationHintShown && !profile.calibrated) {
+            calibrationHintShown = true;
+            player.displayClientMessage(Component.translatable("jjkmod.input.calibrate_hint"), false);
         }
 
         tickTutorial(mc, player, frame);
@@ -303,6 +315,7 @@ public final class ClientController {
     }
 
     public InputFrame lastFrame() { return lastFrame; }
+    public long tick() { return tick; }
     public GestureRecognizer recognizer() { return recognizer; }
 
     public void onGuideOpened() {

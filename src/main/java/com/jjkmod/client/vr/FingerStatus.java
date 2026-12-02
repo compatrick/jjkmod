@@ -18,7 +18,7 @@ public final class FingerStatus {
         ERROR,
         /** "Estimated" skeleton whose finger values haven't moved yet (not trusted until they do). */
         ESTIMATED_WAITING,
-        /** "Estimated" from controller sensors, confirmed live (finger values move): used. */
+        /** "Estimated" from controller sensors (live): too coarse for signs, so not used (D-070). */
         ESTIMATED_LIVE,
         /** "Partial" (e.g. capacitive controllers): used. */
         PARTIAL,
@@ -26,7 +26,7 @@ public final class FingerStatus {
         FULL;
 
         public boolean usable() {
-            return this == ESTIMATED_LIVE || this == PARTIAL || this == FULL;
+            return this == PARTIAL || this == FULL;
         }
     }
 

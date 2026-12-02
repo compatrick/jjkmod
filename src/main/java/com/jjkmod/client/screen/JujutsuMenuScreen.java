@@ -73,6 +73,11 @@ public final class JujutsuMenuScreen extends Screen {
             }).bounds(ax, ay, 110, 20).build());
             ay += step;
         }
+        addRenderableWidget(Button.builder(Component.translatable("jjkmod.menu.hand_debug"), b -> {
+            com.jjkmod.client.GestureDebug.toggle();
+            onClose();
+        }).bounds(ax, ay, 110, 20).build());
+        ay += step;
         // Challenge actions (Toji: RCT and the 200% Purple; any Honored One: release a ready Purple).
         String cs = com.jjkmod.client.ClientChallenge.stage();
         if (com.jjkmod.client.ClientChallenge.is("toji") && ("TUTORIAL".equals(cs) || "NEAR_DEATH".equals(cs))) {

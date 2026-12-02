@@ -18,7 +18,8 @@ import java.util.Set;
  * <ul>
  *   <li>requires deliberate activation: a pose must be held for {@code holdTicks};</li>
  *   <li>requires release and re-arm before a HOLD gesture can fire again;</li>
- *   <li>ambiguous poses activate nothing: if two gestures match on a shared hand in the same tick, neither progresses;</li>
+ *   <li>overlapping matches on a shared hand: the more specific sign wins; only equally specific ones block each
+ *       other (a truly ambiguous pose activates nothing);</li>
  *   <li>tracking loss immediately cancels active gestures (no grace period) and resets all progress;</li>
  *   <li>low-confidence hands are treated as untracked.</li>
  * </ul>
@@ -46,6 +47,15 @@ public final class GestureRecognizer {
     }
 
     public void setProfile(CalibrationProfile p) { profile = p; }
+
+    private Set<String> lastMatched = Set.of();
+    private Set<String> lastBlocked = Set.of();
+
+    /** Gestures whose pose matched on the last update (before overlap arbitration), for the debug overlay. */
+    public Set<String> lastMatched() { return lastMatched; }
+
+    /** Matches that lost the overlap arbitration on the last update. */
+    public Set<String> lastBlocked() { return lastBlocked; }
     public GestureRegistry registry() { return registry; }
 
     /** True if a previously usable hand became unusable on the last update. */
@@ -136,19 +146,26 @@ public final class GestureRecognizer {
             }
         }
 
-        // 2. Ambiguity: any two matches sharing a hand block each other.
+        // 2. Overlaps on a shared hand: a match is blocked by any other match on that hand that is at least as
+        //    specific. So the most specific sign wins, and only equally specific (truly ambiguous) signs block both.
         Set<String> blocked = new java.util.HashSet<>();
         List<String> ids = new ArrayList<>(matchedHands.keySet());
         for (int i = 0; i < ids.size(); i++) {
-            for (int j = i + 1; j < ids.size(); j++) {
+            int si = registry.get(ids.get(i)).map(GestureDefinition::specificity).orElse(0);
+            for (int j = 0; j < ids.size(); j++) {
+                if (i == j) continue;
                 EnumSet<HandSide> a = EnumSet.copyOf(matchedHands.get(ids.get(i)));
                 a.retainAll(matchedHands.get(ids.get(j)));
-                if (!a.isEmpty()) {
+                if (a.isEmpty()) continue;
+                int sj = registry.get(ids.get(j)).map(GestureDefinition::specificity).orElse(0);
+                if (sj >= si) {
                     blocked.add(ids.get(i));
-                    blocked.add(ids.get(j));
+                    break;
                 }
             }
         }
+        lastMatched = new java.util.LinkedHashSet<>(matchedPrimary.keySet());
+        lastBlocked = blocked;
 
         // 3. Advance state machines.
         for (GestureDefinition g : registry.all()) {

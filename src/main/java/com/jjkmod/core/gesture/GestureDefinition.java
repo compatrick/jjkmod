@@ -34,6 +34,28 @@ public record GestureDefinition(
         return role == HandRole.MAIN ? main : off;
     }
 
+    /**
+     * How specific the sign is: the number of individual requirements (finger states, pinch, zone, palm, motion,
+     * hand distance) across its hands. When two signs match the same hand at once, the more specific one wins
+     * (a precise innate sign is never swallowed by a looser always-on gesture).
+     */
+    public int specificity() {
+        int n = 0;
+        for (HandConstraint h : new HandConstraint[]{main, off, either}) {
+            if (h == null) continue;
+            for (com.jjkmod.core.input.Finger f : com.jjkmod.core.input.Finger.values()) {
+                if (h.finger(f) != FingerState.ANY) n++;
+            }
+            if (h.pinch() != null) n++;
+            if (h.zone() != Zone.ANY) n++;
+            if (h.palm() != PalmDirection.ANY) n++;
+            if (h.motion() != MotionKind.ANY) n++;
+        }
+        if (!Double.isNaN(maxHandDistance)) n++;
+        if (!Double.isNaN(minHandDistance)) n++;
+        return n;
+    }
+
     /** Hold time in seconds at 20 ticks/second (for the guide). */
     public double holdSeconds() {
         return holdTicks / 20.0;
