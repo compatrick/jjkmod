@@ -17,7 +17,8 @@ been verified on a headset, and no Phase 2–4 screen has been opened in a live 
 | 5a | Sukuna's fingers and Vessel, cursed spirits, Finger Bearers, curse rewards | **Done. Automated tests pass; in-game playtest needed.** |
 | 5b | Structures, school loot, missions, Disaster Curses | **Done. Automated tests pass; in-game playtest needed.** |
 | 5c | Toji challenge, 200% Hollow Purple, Mahoraga ritual | **Done. Automated tests pass; in-game playtest needed.** |
-| 6–10 | Domains … release | Not started |
+| 6 | Domains, clashes, Simple Domain protection, Throne of Eternity and the Divine Sword | **Done. Automated tests pass; in-game playtest needed.** |
+| 7–10 | God, Fox, Ascension … release | Not started |
 
 ## Phase 4 checklist
 
@@ -72,11 +73,29 @@ been verified on a headset, and no Phase 2–4 screen has been opened in a live 
 - [x] Mahoraga Choosing Ritual: odds table, Ten Shadows bonus, patience meter with warnings, boss fight at the threshold, never hostile in Creative
 - [ ] Headset/in-game playtest of all of the above (needs you)
 
+## Fixes, 2026-12-01 (user reports)
+
+- [x] Overload too soon: Creative counted as 20 fingers, so the second finger overloaded. Creative now counts its own fingers (D-067)
+- [x] Hand tracking: SteamVR's "Estimated" controller-sensor fingers are now used once seen to move, and the menu shows the real per-hand SteamVR state instead of "Vivecraft does not expose finger data" (D-066)
+- [ ] Headset check of the hand-tracking change (needs you)
+
+## Phase 6 checklist (exit test: independent cooldowns, grade/refinement/tie clashes, proper cleanup, Simple Domain protection)
+
+- [x] 12 data-driven domains, cast by sign (cross-fingers seal; the Throne by the two-handed circle)
+- [x] Independent per-domain cooldowns (2/5 min), starting when the domain ends; switching innate never resets them; one domain at a time outside Creative
+- [x] Clashes: 3 s split realm with sure-hits paused, then grade, refinement, then a stability fight; the loser shatters; Divine Authority
+- [x] Cleanup on timeout, dismissal, a lost clash, death, logout, dimension change and leaving the domain (forfeits any clash)
+- [x] Simple Domain blocks sure-hits (even Divine) but is worn down faster by stronger domains
+- [x] Throne of Eternity: Divine Sword with five channelled techniques; can't be dropped or stored; gone when the Throne ends
+- [ ] Domain Amplification (rules still open, D-029)
+- [ ] Domain visuals beyond particle barriers (Phase 9)
+
 ## Test results, 2026-11-30
 
 | Command | Result |
 |---|---|
-| Phase 5b/5c (latest) | **211 unit tests, 40 GameTests passing.** Mutation checks caught: defeat granting Divine Adaptation, the Creative ritual branch removed, missions spawning anywhere, Toji killable before the finisher, and cancel leaving mobs behind |
+| Phase 6 (latest, 2026-12-01) | **225 unit tests, 48 GameTests passing.** Mutation checks caught: refinement ignored, no Divine Authority, the sword outliving the Throne, Simple Domain ignored, and sure-hits during a clash (the last two after adding coverage). `mission_cancel_cleans_up` failed once during a mutation run and passed in 5 runs since; the cause wasn't captured |
+| Phase 5b/5c | **211 unit tests, 40 GameTests passing.** Mutation checks caught: defeat granting Divine Adaptation, the Creative ritual branch removed, missions spawning anywhere, Toji killable before the finisher, and cancel leaving mobs behind |
 | Phase 5a | **177 unit tests, 30 GameTests passing**; mutation checks caught: uncapped fingers, second-finger re-roll, Creative consuming fingers, extraction not dropping the finger |
 | `gradlew.bat test` | **163 tests, 0 failures**: Phases 1–3's 141 plus Ability 19, Progression +3 (Creative awakening, Restriction scroll, v3→v4 migration); one obsolete Phase 2 test replaced |
 | Mutation check (Copy bypassing ownership; Restriction allowing abilities; summons tracked after joining; allies hit by own techniques; totems always allowed) | Each was caught by a failing test (2 unit tests, 3 GameTests); source restored |

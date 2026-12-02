@@ -91,6 +91,17 @@ public final class JjkGameTests {
         TESTS.put("mahoraga_creative_never_hostile", Phase5bcTests::mahoragaCreativeNeverHostile);
         TESTS.put("purple200_cost_and_cooldown", Phase5bcTests::purple200CostAndCrater);
         TESTS.put("spinner_guarantee_command", Phase5bcTests::spinnerGuaranteeCommand);
+        TESTS.put("domain_cost_cooldown_one_at_a_time", Phase6Tests::costCooldownAndOneAtATime);
+        TESTS.put("domain_sure_hit_and_simple_domain", Phase6Tests::sureHitAndSimpleDomain);
+        TESTS.put("domain_clash_higher_grade_wins", Phase6Tests::clashHigherGradeWins);
+        TESTS.put("domain_tie_stability_fight", Phase6Tests::tieBecomesStabilityFight);
+        TESTS.put("domain_divine_authority", Phase6Tests::divineAuthority);
+        TESTS.put("domain_death_forfeits_clash", Phase6Tests::deathEndsDomainAndForfeitsClash);
+        TESTS.put("domain_throne_divine_sword", Phase6Tests::throneSword);
+        MAX_TICKS.put("domain_sure_hit_and_simple_domain", 80);
+        MAX_TICKS.put("domain_clash_higher_grade_wins", 100);
+        MAX_TICKS.put("domain_tie_stability_fight", 100);
+        MAX_TICKS.put("domain_divine_authority", 100);
         MAX_TICKS.put("toji_challenge_full_flow", 420);
         MAX_TICKS.put("purple200_cost_and_cooldown", 980);
         MAX_TICKS.put("school_places_board_and_chests", 200);

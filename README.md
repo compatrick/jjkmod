@@ -36,6 +36,7 @@ collectible innate techniques. It plays with keyboard/mouse, and with VR control
 | Use RCT / fire the 200% Purple in the challenge | R, then the top button | Grip, then the top button (or the hand signs shown on screen) |
 | Choosing Ritual (Mahoraga) | Use a Ritual Wheel (4 gold ingots around an eye of ender) | Same |
 | Missions | Use a mission board in a Jujutsu High | Same |
+| Domain Expansion | Abilities screen, or select it and press V | Index and middle fingers extended together in front of you (others curled), hold. God's Throne: both hands making thumb-index circles together |
 | Unlock Heavenly Restriction | Use the Heavenly Restriction scroll, then switch in Abilities (or its sign) | same |
 | Innate Spinner | Jujutsu Menu, Collection, or the title-screen button | same |
 | Hand Sign Guide | Pause menu → *Hand Sign Guide* (top-left) | same |

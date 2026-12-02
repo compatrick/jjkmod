@@ -156,6 +156,11 @@ public final class ServerAbilities {
         return check;
     }
 
+    /** The mode of the cast in progress (explicit in GameTests), else the player's own mode. */
+    static CursedEnergy.Mode currentMode(ServerPlayer p) {
+        return castingMode != null ? castingMode : ServerProgression.energyMode(p);
+    }
+
     /** Mode of the cast currently running (so Mimicry uses the same rules as the cast that triggered it). */
     private static CursedEnergy.Mode castingMode;
 

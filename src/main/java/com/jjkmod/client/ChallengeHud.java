@@ -45,6 +45,19 @@ public final class ChallengeHud {
             bar(g, w / 2 - 80, y, 160, ClientChallenge.a() / 100f, 0xFF9B30FF,
                     Component.translatable(ready ? "jjkmod.purple.hud_ready" : "jjkmod.purple.hud_charging", ClientChallenge.a()), mc);
             y += 16;
+        } else if (ClientChallenge.is("domain")) {
+            // stage = "active|clash|stability:<domain id>"; a = seconds left (-1 unlimited); b = own stability %.
+            String[] st = ClientChallenge.stage().split(":", 2);
+            String id = st.length > 1 ? st[1] : "";
+            Component name = Component.translatable("jjkmod.domain.name." + id.substring(id.indexOf(':') + 1));
+            Component line = switch (st[0]) {
+                case "clash" -> Component.translatable("jjkmod.domain.hud_clash", name);
+                case "stability" -> Component.translatable("jjkmod.domain.hud_stability", name, ClientChallenge.b());
+                default -> ClientChallenge.a() < 0 ? Component.translatable("jjkmod.domain.hud_unlimited", name)
+                        : Component.translatable("jjkmod.domain.hud_active", name, ClientChallenge.a());
+            };
+            center(g, mc, line, y, "active".equals(st[0]) ? 0xFFE0D0FF : 0xFFFF8080);
+            y += 12;
         } else if (ClientChallenge.is("mahoraga")) {
             if ("fight".equals(ClientChallenge.stage())) {
                 bar(g, w / 2 - 80, y, 160, ClientChallenge.b() / 100f, 0xFFC8A030, Component.translatable("entity.jjkmod.mahoraga"), mc);

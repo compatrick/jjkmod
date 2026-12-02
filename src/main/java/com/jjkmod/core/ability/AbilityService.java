@@ -89,7 +89,9 @@ public final class AbilityService {
         if (a == null) return Check.UNKNOWN;
         boolean creative = mode == CursedEnergy.Mode.CREATIVE;
         if (d.restricted) return Check.RESTRICTED;
-        boolean live = viaCopy ? canStoreInCopy(d, a.id(), creative) : a.innate().equals(activeInnate(d, creative));
+        // God's own abilities (Throne of Eternity) are live alongside whatever innate is being channelled.
+        boolean live = viaCopy ? canStoreInCopy(d, a.id(), creative)
+                : a.innate().equals(activeInnate(d, creative)) || (GOD.equals(a.innate()) && godEquipped(d, creative));
         if (!live) return Check.NOT_ACTIVE;
         // Fox form blocks every other technique unless God of Jujutsu is equipped (spec 8).
         if (d.form != null && forms.get(d.form).map(Forms.Form::blocksOtherTechniques).orElse(false)
@@ -133,6 +135,7 @@ public final class AbilityService {
     public boolean canStoreInCopy(ProgressionData d, String abilityId, boolean creative) {
         Ability a = roster.get(abilityId).orElse(null);
         if (a == null || a.innate().equals("jjkmod:copy") || a.isTransform()) return false;
+        if (a.effects().stream().anyMatch(ef -> ef.type().equals("domain"))) return false; // domains can't be copied (proposed)
         return ownsInnate(d, a.innate(), creative) && innates.get(a.innate()).isPresent();
     }
 }

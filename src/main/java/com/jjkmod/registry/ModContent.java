@@ -99,6 +99,11 @@ public final class ModContent {
     public static final DeferredItem<com.jjkmod.content.RitualWheelItem> RITUAL_WHEEL = ITEMS.registerItem("ritual_wheel",
             com.jjkmod.content.RitualWheelItem::new, p -> p.stacksTo(1).rarity(Rarity.EPIC));
 
+    /** Throne of Eternity's Divine Sword (spec 11): only exists while the Throne is up; not in the creative tab. */
+    public static final DeferredItem<com.jjkmod.content.DivineSwordItem> DIVINE_SWORD = ITEMS.registerItem("divine_sword",
+            com.jjkmod.content.DivineSwordItem::new, p -> p.sword(net.minecraft.world.item.ToolMaterial.NETHERITE, 10f, -2.4f)
+                    .rarity(Rarity.EPIC).stacksTo(1).fireResistant());
+
     /** One of Sukuna's fingers (spec 5). */
     public static final DeferredItem<com.jjkmod.content.SukunaFingerItem> SUKUNA_FINGER = ITEMS.registerItem("sukuna_finger",
             com.jjkmod.content.SukunaFingerItem::new, p -> p.stacksTo(20).rarity(Rarity.EPIC));

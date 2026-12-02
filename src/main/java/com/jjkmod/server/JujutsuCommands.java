@@ -109,6 +109,7 @@ public final class JujutsuCommands {
                                             ServerToji.abort(p, "admin");
                                             ServerMahoraga.end(p, false);
                                             ServerPurple.cancel(p);
+                                            ServerDomains.endAll(p, "admin");
                                         })))))
                 .then(Commands.literal("structure")
                         // Places a blueprint at your feet (testing and building; worldgen places them naturally).

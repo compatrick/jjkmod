@@ -86,6 +86,15 @@
         "off": { "pinch": "index", "zone": "eyes" }
       }
     },
+    "circle_spread": {
+      "hold": 12,
+      "text": "Throne of Eternity: with both hands close together in front of you, touch each thumb to its index fingertip to make two rings (middle, ring and pinky extended), then hold.",
+      "maxHandDistance": 0.12,
+      "hands": {
+        "main": { "fingers": { "middle": "extended", "ring": "extended", "pinky": "extended" }, "pinch": "index", "zone": "front" },
+        "off": { "fingers": { "middle": "extended", "ring": "extended", "pinky": "extended" }, "pinch": "index", "zone": "front" }
+      }
+    },
     "fox": {
       "hold": 10,
       "text": "Fox: index and pinky up as ears, thumb touching middle and ring as the muzzle.",

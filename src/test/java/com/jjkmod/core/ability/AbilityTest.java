@@ -26,7 +26,8 @@ class AbilityTest {
         for (Innate i : INNATES.all()) {
             List<Ability> list = ROSTER.forInnate(i.id());
             if (i.id().equals(AbilityService.GOD)) {
-                assertTrue(list.isEmpty(), "God channels other innates (nested wheel)");
+                // God channels other innates (nested wheel); its own sheet is only Throne of Eternity (Phase 6).
+                assertEquals(List.of("jjkmod:god_of_jujutsu/domain_throne_of_eternity"), list.stream().map(Ability::id).toList());
                 continue;
             }
             assertTrue(list.size() >= 3, i.id() + " needs at least 3 abilities, has " + list.size());
@@ -53,12 +54,19 @@ class AbilityTest {
     }
 
     @Test
-    void domainsAreNotInPhase4() {
-        for (Ability a : ROSTER.all()) {
-            String n = a.name().toLowerCase();
-            assertFalse(n.contains("domain") || n.contains("unlimited void") || n.contains("malevolent shrine"),
-                    a.id() + " is a domain (Phase 6)");
+    void everyDomainHasACastAbilityOnItsInnate() {
+        var domains = com.jjkmod.core.domain.DomainRoster.defaults();
+        assertEquals(12, domains.all().size());
+        for (var dom : domains.all()) {
+            assertTrue(INNATES.contains(dom.innate()), dom.id() + ": unknown innate");
+            Ability a = ROSTER.get(dom.abilityId()).orElseThrow(() -> new AssertionError("no cast ability for " + dom.id()));
+            assertEquals(dom.innate(), a.innate());
+            assertTrue(a.name().startsWith("Domain Expansion: "));
+            assertEquals("domain", a.effects().get(0).type());
         }
+        // Domains are the only Domain Expansion abilities (no stray hand-written ones in abilities.json).
+        long named = ROSTER.all().stream().filter(a -> a.name().startsWith("Domain Expansion")).count();
+        assertEquals(domains.all().size(), named);
     }
 
     // ------------------------------------------------------------------ gestures (exit test: unique gesture tests)

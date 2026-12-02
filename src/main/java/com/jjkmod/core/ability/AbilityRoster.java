@@ -33,10 +33,36 @@ public final class AbilityRoster {
     private final Map<String, JsonObject> templates = new LinkedHashMap<>();
 
     public AbilityRoster(JsonObject abilitiesRoot, JsonObject templatesRoot) {
+        this(abilitiesRoot, templatesRoot, null);
+    }
+
+    /** @param domains Domain Expansions to add as cast abilities on their innates (one source of truth: domains.json) */
+    public AbilityRoster(JsonObject abilitiesRoot, JsonObject templatesRoot, com.jjkmod.core.domain.DomainRoster domains) {
         JsonObject tpl = templatesRoot.getAsJsonObject("templates");
         for (String k : tpl.keySet()) templates.put(k, tpl.getAsJsonObject(k));
 
-        JsonObject innates = abilitiesRoot.getAsJsonObject("innates");
+        JsonObject innates = abilitiesRoot.getAsJsonObject("innates").deepCopy();
+        if (domains != null) {
+            for (var dom : domains.all()) {
+                JsonObject a = new JsonObject();
+                a.addProperty("id", dom.abilityId().substring(dom.innate().length() + 1));
+                a.addProperty("name", "Domain Expansion: " + dom.name());
+                a.addProperty("sign", dom.sign());
+                a.addProperty("cost", 0); // domain cost, duration and cooldown follow DomainRules (spec 10)
+                a.addProperty("cooldown", 0);
+                if (!dom.requiresForms().isEmpty()) a.addProperty("requiresForm", String.join("|", dom.requiresForms()));
+                a.addProperty("desc", dom.grade().name().replace('_', ' ') + " domain, refinement " + dom.refinement()
+                        + ", radius " + dom.radius() + ". Recast in Creative to dismiss.");
+                com.google.gson.JsonArray effects = new com.google.gson.JsonArray();
+                JsonObject e = new JsonObject();
+                e.addProperty("type", "domain");
+                e.addProperty("domain", dom.id());
+                effects.add(e);
+                a.add("effects", effects);
+                if (!innates.has(dom.innate())) innates.add(dom.innate(), new com.google.gson.JsonArray());
+                innates.getAsJsonArray(dom.innate()).add(a);
+            }
+        }
         for (String innate : innates.keySet()) {
             List<Ability> list = new ArrayList<>();
             for (JsonElement e : innates.getAsJsonArray(innate)) {
@@ -68,7 +94,7 @@ public final class AbilityRoster {
     }
 
     public static synchronized AbilityRoster defaults() {
-        if (defaults == null) defaults = new AbilityRoster(read(ABILITIES), read(TEMPLATES));
+        if (defaults == null) defaults = new AbilityRoster(read(ABILITIES), read(TEMPLATES), com.jjkmod.core.domain.DomainRoster.defaults());
         return defaults;
     }
 

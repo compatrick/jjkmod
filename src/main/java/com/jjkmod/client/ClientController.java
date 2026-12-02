@@ -263,6 +263,10 @@ public final class ClientController {
         java.util.Set<String> s = new java.util.HashSet<>(java.util.List.of("movement", "system", "energy", "technique", "trait"));
         String active = abilities.activeInnate(ClientProgression.data(), ClientProgression.creative());
         if (active != null) s.add(com.jjkmod.core.ability.AbilityRoster.category(active));
+        if (abilities.godEquipped(ClientProgression.data(), ClientProgression.creative())) {
+            // God's own signs (Throne of Eternity) stay live alongside the channelled innate.
+            s.add(com.jjkmod.core.ability.AbilityRoster.category(com.jjkmod.core.ability.AbilityService.GOD));
+        }
         return s;
     }
 

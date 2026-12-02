@@ -177,6 +177,24 @@ public final class ServerTechniques {
         return until != null && now(p) < until;
     }
 
+    /**
+     * A domain's sure-hit was blocked: strong domains wear Simple Domain down (spec 12: "strong domains can overwhelm
+     * it; not invulnerability"). Creative's unlimited Simple Domain isn't drained. Returns true if it just broke.
+     */
+    public static boolean drainSimpleDomain(ServerPlayer p, long ticks) {
+        Long until = simpleDomainUntil.get(p.getUUID());
+        if (until == null || until == Long.MAX_VALUE) return false;
+        long left = until - ticks;
+        simpleDomainUntil.put(p.getUUID(), left);
+        if (now(p) >= left) {
+            simpleDomainUntil.remove(p.getUUID());
+            p.displayClientMessage(net.minecraft.network.chat.Component.translatable("jjkmod.domain.simple_broken"), true);
+            sound(p, SoundEvents.GLASS_BREAK, 1f, 0.8f);
+            return true;
+        }
+        return false;
+    }
+
     // ------------------------------------------------------------------ detection
 
     /** Marks curses (hostile mobs, training targets) with particles only this player can see. */

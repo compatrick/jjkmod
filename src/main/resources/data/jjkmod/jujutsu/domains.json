@@ -1,0 +1,17 @@
+{
+  "_comment": "Domain Expansions (spec 10/11). Grade and refinement per the spec table; Idle Death Gamble and Deadly Sentencing values are proposed (D-068). 'effect' is the sure-hit kind (never an unrestricted instant kill). Cost/duration/cooldown rules live in DomainRules. Radius in blocks.",
+  "domains": [
+    { "id": "jjkmod:throne_of_eternity", "name": "Throne of Eternity", "innate": "jjkmod:god_of_jujutsu", "grade": "divine", "refinement": 100, "radius": 18, "effect": "throne", "color": "FFD040", "sign": "circle_spread" },
+    { "id": "jjkmod:enhanced_unlimited_void", "name": "Enhanced Unlimited Void", "innate": "jjkmod:the_honored_one", "grade": "calamity", "refinement": 98, "radius": 16, "effect": "void_enhanced", "color": "E0F4FF" },
+    { "id": "jjkmod:unlimited_void", "name": "Unlimited Void", "innate": "jjkmod:limitless", "grade": "special", "refinement": 95, "radius": 14, "effect": "void", "color": "9FD8FF" },
+    { "id": "jjkmod:malevolent_shrine", "name": "Malevolent Shrine", "innate": "jjkmod:shrine", "grade": "special", "refinement": 93, "radius": 16, "effect": "slash", "color": "C01020" },
+    { "id": "jjkmod:malevolent_shrine_vessel", "name": "Malevolent Shrine", "innate": "jjkmod:sukunas_vessel", "grade": "special", "refinement": 93, "radius": 16, "effect": "slash", "color": "C01020", "requiresForm": "sukuna|heian" },
+    { "id": "jjkmod:authentic_mutual_love", "name": "Authentic Mutual Love", "innate": "jjkmod:copy", "grade": "special", "refinement": 88, "radius": 14, "effect": "love", "color": "F0F0F0" },
+    { "id": "jjkmod:self_embodiment_of_perfection", "name": "Self-Embodiment of Perfection", "innate": "jjkmod:idle_transfiguration", "grade": "special", "refinement": 85, "radius": 12, "effect": "soul", "color": "6A8F8A" },
+    { "id": "jjkmod:deadly_sentencing", "name": "Deadly Sentencing", "innate": "jjkmod:judgment", "grade": "special", "refinement": 82, "radius": 12, "effect": "sentencing", "color": "D8C070", "sign": "palm_up_front" },
+    { "id": "jjkmod:coffin_of_the_iron_mountain", "name": "Coffin of the Iron Mountain", "innate": "jjkmod:disaster_flames", "grade": "special", "refinement": 80, "radius": 14, "effect": "heat", "color": "FF5A10" },
+    { "id": "jjkmod:idle_death_gamble", "name": "Idle Death Gamble", "innate": "jjkmod:private_pure_love_train", "grade": "special", "refinement": 78, "radius": 12, "effect": "gamble", "color": "40E070" },
+    { "id": "jjkmod:chimera_shadow_garden", "name": "Chimera Shadow Garden", "innate": "jjkmod:ten_shadows", "grade": "special", "refinement": 75, "radius": 14, "effect": "shadow", "color": "1A1A2A" },
+    { "id": "jjkmod:horizon_of_the_captivating_skandha", "name": "Horizon of the Captivating Skandha", "innate": "jjkmod:disaster_tides", "grade": "grade_1", "refinement": 70, "radius": 14, "effect": "swarm", "color": "30A0E0" }
+  ]
+}

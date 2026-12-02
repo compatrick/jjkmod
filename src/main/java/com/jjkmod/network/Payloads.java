@@ -96,7 +96,7 @@ public final class Payloads {
         public static final Type<ChallengeStatus> TYPE = typeOf("challenge_status");
         public static final StreamCodec<ByteBuf, ChallengeStatus> CODEC = StreamCodec.composite(
                 ByteBufCodecs.stringUtf8(16), ChallengeStatus::kind,
-                ByteBufCodecs.stringUtf8(32), ChallengeStatus::stage,
+                ByteBufCodecs.stringUtf8(96), ChallengeStatus::stage,
                 ByteBufCodecs.VAR_INT, ChallengeStatus::a,
                 ByteBufCodecs.VAR_INT, ChallengeStatus::b,
                 ChallengeStatus::new);
