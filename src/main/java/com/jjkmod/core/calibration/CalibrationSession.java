@@ -27,8 +27,15 @@ public final class CalibrationSession {
     public static final int HAND_TICKS = 20;
     /** Minimum raw difference between open and fist required per finger. */
     public static final double MIN_FINGER_RANGE = 0.2;
-    /** Head speed (m/tick) above which height samples are rejected. */
-    public static final double STILL_HEAD = 0.01;
+    /** Drift (m) from where the measurement started that means the player really moved: it restarts. */
+    public static final double MOVED_HEAD = 0.03;
+    /** The thumb moves much less than the fingers under optical tracking, so it needs less range. */
+    public static final double MIN_THUMB_RANGE = 0.1;
+    /** More than this many unreadable fingers (of 10) means the fist wasn't made: measure again (max 2 retries). */
+    public static final int MAX_UNREADABLE_FINGERS = 3;
+    public static final int MAX_HAND_RETRIES = 2;
+    /** After this long without finishing a sampling step, the HUD suggests skipping it (30 s). */
+    public static final int STUCK_TICKS = 600;
     /** Forward distance (m) the hand must be from the head before reach sampling starts. */
     public static final double REACH_START = 0.35;
 
@@ -41,6 +48,9 @@ public final class CalibrationSession {
     private Vec3d lastHead;
     private final double[][] curlSum = new double[2][5];
     private String error;
+    private int handRetries;
+    private int ticksInStep;
+    private final List<String> warnings = new ArrayList<>();
 
     public CalibrationSession(InputCapabilities caps, CalibrationProfile base) {
         this.profile = copy(base);
@@ -61,6 +71,35 @@ public final class CalibrationSession {
     public List<Step> steps() { return List.copyOf(steps); }
     public boolean isDone() { return step() == Step.DONE; }
     public Optional<String> error() { return Optional.ofNullable(error); }
+    /** Notes for the player after calibration (e.g. fingers that kept their default range). */
+    public List<String> warnings() { return List.copyOf(warnings); }
+
+    /** True once a sampling step has run long enough that the player may be stuck. */
+    public boolean seemsStuck() {
+        return ticksInStep >= STUCK_TICKS && (step() == Step.BODY_HEIGHT || step() == Step.REACH
+                || step() == Step.OPEN_HANDS || step() == Step.FISTS);
+    }
+
+    /**
+     * Skips the current sampling step, keeping sensible defaults (never a dead end). Skipping either hand step skips
+     * both and keeps the default finger ranges.
+     */
+    public void skipStep() {
+        switch (step()) {
+            case BODY_HEIGHT, REACH -> advance();
+            case OPEN_HANDS, FISTS -> {
+                CalibrationProfile d = new CalibrationProfile();
+                for (int s = 0; s < 2; s++) {
+                    profile.openCurl[s] = d.openCurl[s].clone();
+                    profile.fistCurl[s] = d.fistCurl[s].clone();
+                }
+                warnings.add("Finger ranges skipped: using defaults. You can calibrate again from the Jujutsu Menu.");
+                index = steps.indexOf(Step.FISTS);
+                advance();
+            }
+            default -> { }
+        }
+    }
 
     /** Progress 0..1 within the current sampling step. */
     public double stepProgress() {
@@ -101,6 +140,7 @@ public final class CalibrationSession {
 
     /** Feed one tick of input during sampling steps. Ignored on choice steps. */
     public void feed(InputFrame f) {
+        ticksInStep++;
         switch (step()) {
             case BODY_HEIGHT -> sampleHeight(f);
             case REACH -> sampleReach(f);
@@ -125,16 +165,17 @@ public final class CalibrationSession {
 
     private void sampleHeight(InputFrame f) {
         Vec3d head = f.headPosition();
-        if (lastHead != null && head.distanceTo(lastHead) > STILL_HEAD) {
-            // Moved: start over so the measurement reflects a steady posture.
+        // lastHead anchors where this measurement started: jitter around it is fine, a real move restarts.
+        if (lastHead != null && head.distanceTo(lastHead) > MOVED_HEAD) {
             samples = 0;
             accum = 0;
             error = "Hold still while your height is measured.";
+            lastHead = head;
         } else {
+            if (lastHead == null) lastHead = head;
             accum += head.y();
             samples++;
         }
-        lastHead = head;
         if (samples >= HEIGHT_TICKS) {
             profile.eyeHeight = accum / samples;
             advance();
@@ -168,6 +209,13 @@ public final class CalibrationSession {
             error = "Both hands must be visible to the headset.";
             return;
         }
+        if (l.confidence() < profile.minConfidence || r.confidence() < profile.minConfidence) {
+            // Controllers in hand only report coarse sensor guesses, not real finger positions.
+            samples = 0;
+            clearCurls();
+            error = "Put the controllers down so your fingers are tracked.";
+            return;
+        }
         for (Finger fi : Finger.values()) {
             curlSum[HandSide.LEFT.ordinal()][fi.ordinal()] += l.curl(fi);
             curlSum[HandSide.RIGHT.ordinal()][fi.ordinal()] += r.curl(fi);
@@ -179,20 +227,36 @@ public final class CalibrationSession {
             for (int i = 0; i < 5; i++) target[s][i] = curlSum[s][i] / samples;
         }
         if (step() == Step.FISTS) {
+            List<String> unreadable = new ArrayList<>();
             for (HandSide side : HandSide.values()) {
                 for (Finger fi : Finger.values()) {
                     double range = profile.fistCurl[side.ordinal()][fi.ordinal()] - profile.openCurl[side.ordinal()][fi.ordinal()];
-                    if (range < MIN_FINGER_RANGE) {
-                        String msg = "Couldn't tell open from closed for your " + side.name().toLowerCase() + " "
-                                + fi.name().toLowerCase() + ". Let's measure open hands again.";
-                        // Go back to OPEN_HANDS so both ends are re-measured together.
-                        index = steps.indexOf(Step.OPEN_HANDS);
-                        resetSampling();
-                        error = msg;
-                        return;
+                    if (range < (fi == Finger.THUMB ? MIN_THUMB_RANGE : MIN_FINGER_RANGE)) {
+                        unreadable.add(side.name().toLowerCase() + " " + fi.name().toLowerCase());
                     }
                 }
             }
+            if (unreadable.size() > MAX_UNREADABLE_FINGERS && handRetries < MAX_HAND_RETRIES) {
+                // Most fingers didn't change: the fist probably wasn't made. Measure both ends again (limited retries).
+                handRetries++;
+                index = steps.indexOf(Step.OPEN_HANDS);
+                resetSampling();
+                error = "Couldn't tell open from closed for your " + unreadable.get(0)
+                        + ". Let's measure open hands again (make a full fist next).";
+                return;
+            }
+            // A few fingers the tracker can't resolve keep their default range instead of trapping the player.
+            CalibrationProfile d = new CalibrationProfile();
+            for (HandSide side : HandSide.values()) {
+                for (Finger fi : Finger.values()) {
+                    String name = side.name().toLowerCase() + " " + fi.name().toLowerCase();
+                    if (unreadable.contains(name)) {
+                        profile.openCurl[side.ordinal()][fi.ordinal()] = d.openCurl[side.ordinal()][fi.ordinal()];
+                        profile.fistCurl[side.ordinal()][fi.ordinal()] = d.fistCurl[side.ordinal()][fi.ordinal()];
+                    }
+                }
+            }
+            if (!unreadable.isEmpty()) warnings.add("Kept default range for: " + String.join(", ", unreadable));
         }
         advance();
     }
@@ -205,6 +269,7 @@ public final class CalibrationSession {
     }
 
     private void resetSampling() {
+        ticksInStep = 0;
         samples = 0;
         accum = 0;
         best = 0;

@@ -173,4 +173,88 @@ class CalibrationTest {
         p.fistCurl[0][1] = 0.52;
         assertEquals(0.7, p.normalizeCurl(HandSide.LEFT, Finger.INDEX, 0.7), 1e-9);
     }
+
+    // ---------------------------------------------------------------- regression: "stuck in training 1/7" (user report)
+
+    /** Runs a full-capability session up to OPEN_HANDS. */
+    private static CalibrationSession atHands() {
+        CalibrationSession s = new CalibrationSession(FULL, new CalibrationProfile());
+        s.chooseHandedness(HandSide.RIGHT);
+        s.choosePosture(false);
+        Vec3d head = new Vec3d(0, 1.6, 0);
+        for (int i = 0; i < CalibrationSession.HEIGHT_TICKS; i++) s.feed(frame(head, HandFrame.UNTRACKED, HandFrame.UNTRACKED));
+        for (int i = 0; i < CalibrationSession.REACH_TICKS; i++) s.feed(frame(head, HandFrame.UNTRACKED, hand(new Vec3d(0, 1.5, 0.6), 0.5)));
+        assertEquals(OPEN_HANDS, s.step());
+        return s;
+    }
+
+    private static void hold(CalibrationSession s, HandFrame l, HandFrame r) {
+        for (int i = 0; i < CalibrationSession.HAND_TICKS; i++) s.feed(frame(new Vec3d(0, 1.6, 0), l, r));
+    }
+
+    private static HandFrame fist(double thumb) {
+        return HandFrame.builder().position(Vec3d.ZERO).allCurls(0.95).curl(com.jjkmod.core.input.Finger.THUMB, thumb).build();
+    }
+
+    @Test
+    void aThumbOpticalTrackingBarelyMovesDoesNotTrapCalibration() {
+        CalibrationSession s = atHands();
+        hold(s, hand(Vec3d.ZERO, 0.05), hand(Vec3d.ZERO, 0.05));
+        hold(s, fist(0.08), fist(0.08)); // thumbs barely changed; every other finger clearly did
+        assertTrue(s.isDone(), "should finish, keeping the default thumb range; step " + s.step());
+        assertTrue(s.warnings().stream().anyMatch(w -> w.contains("thumb")));
+        CalibrationProfile p = s.result();
+        assertEquals(CalibrationProfile.DEFAULT_THUMB_FIST, p.fistCurl[1][0], 1e-9, "thumb keeps its default");
+        assertEquals(0.95, p.fistCurl[1][1], 1e-9, "index range was measured");
+    }
+
+    @Test
+    void repeatedUnreadableFistsStopRetryingAfterTwo() {
+        CalibrationSession s = atHands();
+        for (int round = 0; round < 3 && !s.isDone(); round++) {
+            hold(s, hand(Vec3d.ZERO, 0.4), hand(Vec3d.ZERO, 0.4));
+            hold(s, hand(Vec3d.ZERO, 0.45), hand(Vec3d.ZERO, 0.45));
+        }
+        assertTrue(s.isDone(), "never an endless loop: after 2 retries it keeps defaults and finishes");
+    }
+
+    @Test
+    void controllerSensorGuessesDoNotCountAsFingerSamples() {
+        CalibrationSession s = atHands();
+        HandFrame guess = HandFrame.builder().position(Vec3d.ZERO).allCurls(0.9).confidence(0).build();
+        hold(s, guess, guess);
+        assertEquals(OPEN_HANDS, s.step());
+        assertTrue(s.error().orElse("").contains("controllers down"));
+    }
+
+    @Test
+    void headsetJitterDoesNotRestartTheHeightMeasurement() {
+        CalibrationSession s = new CalibrationSession(FULL, new CalibrationProfile());
+        s.chooseHandedness(HandSide.RIGHT);
+        s.choosePosture(false);
+        for (int i = 0; i < CalibrationSession.HEIGHT_TICKS * 2 && s.step() == BODY_HEIGHT; i++) {
+            double jitter = (i % 2 == 0) ? 0 : 0.015; // 1.5 cm jitter every other tick
+            s.feed(frame(new Vec3d(0, 1.7 + jitter, 0), HandFrame.UNTRACKED, HandFrame.UNTRACKED));
+        }
+        assertEquals(REACH, s.step(), "jitter must not keep restarting the measurement");
+    }
+
+    @Test
+    void everySamplingStepCanBeSkipped() {
+        CalibrationSession s = new CalibrationSession(FULL, new CalibrationProfile());
+        s.chooseHandedness(HandSide.RIGHT);
+        s.choosePosture(false);
+        assertEquals(BODY_HEIGHT, s.step());
+        s.skipStep();
+        assertEquals(REACH, s.step());
+        s.skipStep();
+        assertEquals(OPEN_HANDS, s.step());
+        s.skipStep();
+        assertTrue(s.isDone(), "skipping the hand steps skips both");
+        for (int i = 0; i < CalibrationSession.STUCK_TICKS; i++) s.feed(frame(new Vec3d(0, 1.6, 0), HandFrame.UNTRACKED, HandFrame.UNTRACKED));
+        assertFalse(s.seemsStuck(), "a finished session is never stuck");
+        CalibrationSession t = atHands();
+        for (int i = 0; i < CalibrationSession.STUCK_TICKS; i++) t.feed(frame(new Vec3d(0, 1.6, 0), HandFrame.UNTRACKED, HandFrame.UNTRACKED));
+        assertTrue(t.seemsStuck(), "after 30 s the HUD suggests skipping");
+    }
 }

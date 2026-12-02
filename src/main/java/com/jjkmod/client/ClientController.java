@@ -441,7 +441,15 @@ public final class ClientController {
         if (activeStage == TutorialStage.COMBAT && !ClientTraining.active()) ClientTraining.requestCombat();
     }
 
+    /** Jujutsu Menu > Skip this step: calibration can never trap the player. */
+    public void skipCalibrationStep() {
+        if (activeStage == TutorialStage.CALIBRATION && calibration != null) calibration.skipStep();
+    }
+
     private void finishCalibration(Minecraft mc) {
+        for (String w : calibration.warnings()) {
+            if (mc.player != null) mc.player.displayClientMessage(Component.literal(w), false);
+        }
         profile = calibration.result();
         profile.inputPreference = selector.preference();
         store.saveCalibration(profile);

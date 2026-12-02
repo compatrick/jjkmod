@@ -38,6 +38,9 @@ public final class TutorialHud {
             lines.add(new Line(s.instruction(), 0xFFFFFFFF));
             if (s.stepProgress() > 0) lines.add(new Line(bar(s.stepProgress()), 0xFF9FD3FF));
             s.error().ifPresent(e -> lines.add(new Line(e, 0xFFFF7777)));
+            if (s.seemsStuck()) {
+                lines.add(new Line(net.minecraft.network.chat.Component.translatable("jjkmod.calibration.stuck_hint").getString(), 0xFFFFD080));
+            }
         } else if (c.stageTasks() != null) {
             lines.add(new Line(Component.translatable("jjkmod.tutorial.intro." + stage.name().toLowerCase()).getString(), 0xFFDDDDDD));
             String mode = c.mode().name().toLowerCase();

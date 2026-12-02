@@ -73,6 +73,12 @@ public final class JujutsuMenuScreen extends Screen {
             }).bounds(ax, ay, 110, 20).build());
             ay += step;
         }
+        if (c.activeStage() == com.jjkmod.core.tutorial.TutorialStage.CALIBRATION && c.calibration() != null) {
+            addRenderableWidget(Button.builder(Component.translatable("jjkmod.menu.calibration_skip"), b -> {
+                c.skipCalibrationStep();
+                onClose();
+            }).bounds(cx, height / 2 - 70 - 2 * step, 200, 20).build());
+        }
         addRenderableWidget(Button.builder(Component.translatable("jjkmod.menu.hand_debug"), b -> {
             com.jjkmod.client.GestureDebug.toggle();
             onClose();
