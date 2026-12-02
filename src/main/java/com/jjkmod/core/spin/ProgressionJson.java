@@ -82,6 +82,9 @@ public final class ProgressionJson {
             // from 1. Existing Creative vessels restart the test count at 1.
             v = 8;
         }
+        if (v < 9) {
+            v = 9; // v8 -> v9: nobody has ascended yet
+        }
         o.addProperty("schemaVersion", v);
     }
 
@@ -106,6 +109,7 @@ public final class ProgressionJson {
         d.cooldowns.entrySet().removeIf(e -> e.getKey() == null || e.getValue() == null);
         d.fingers = Math.max(0, Math.min(20, d.fingers));
         d.creativeFingers = Math.max(0, Math.min(20, d.creativeFingers));
+        if (d.ascension != null && !d.ascension.equals("divine") && !d.ascension.equals("mortal")) d.ascension = null;
         d.owned.remove(null);
         d.creativeOwned.remove(null);
         if (d.equipped != null && !d.owned.contains(d.equipped)) d.equipped = null;

@@ -17,8 +17,8 @@ public final class ProgressionData {
     /** v1: Phase 2 collection/energy. v2: universal techniques. v3: abilities, forms, restriction, God channel.
      *  v4: Heavenly Restriction unlocked by its scroll. v5: Sukuna's Vessel timers.
      *  v6: Mahoraga ritual and missions. v7: admin-guaranteed next spin.
-     *  v8: Creative test finger count. */
-    public static final int SCHEMA_VERSION = 8;
+     *  v8: Creative test finger count. v9: God Ascension. */
+    public static final int SCHEMA_VERSION = 9;
 
     public int schemaVersion = SCHEMA_VERSION;
 
@@ -105,6 +105,10 @@ public final class ProgressionData {
     /** Sukuna's fingers eaten in Creative (test state only; overload starts past 20, like Survival). */
     public int creativeFingers;
 
+    // ---- v9
+    /** 21st-finger Ascension as God: "divine" (Survival) or "mortal" (Hardcore). Never stacks. Null = none. */
+    public String ascension;
+
     public ProgressionData copy() {
         ProgressionData c = new ProgressionData();
         c.schemaVersion = schemaVersion;
@@ -144,6 +148,7 @@ public final class ProgressionData {
         c.missionsCompleted = missionsCompleted;
         c.guaranteedSpin = guaranteedSpin;
         c.creativeFingers = creativeFingers;
+        c.ascension = ascension;
         return c;
     }
 }

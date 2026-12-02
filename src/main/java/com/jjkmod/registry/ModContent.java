@@ -104,6 +104,10 @@ public final class ModContent {
             com.jjkmod.content.DivineSwordItem::new, p -> p.sword(net.minecraft.world.item.ToolMaterial.NETHERITE, 10f, -2.4f)
                     .rarity(Rarity.EPIC).stacksTo(1).fireResistant());
 
+    /** Fox Charm (proposed Fox Spirit unlock, D-074). */
+    public static final DeferredItem<com.jjkmod.content.FoxCharmItem> FOX_CHARM = ITEMS.registerItem("fox_charm",
+            com.jjkmod.content.FoxCharmItem::new, p -> p.stacksTo(1).rarity(Rarity.EPIC));
+
     /** One of Sukuna's fingers (spec 5). */
     public static final DeferredItem<com.jjkmod.content.SukunaFingerItem> SUKUNA_FINGER = ITEMS.registerItem("sukuna_finger",
             com.jjkmod.content.SukunaFingerItem::new, p -> p.stacksTo(20).rarity(Rarity.EPIC));
@@ -157,6 +161,7 @@ public final class ModContent {
                 out.accept(RESTRICTION_SCROLL.get());
                 out.accept(SUKUNA_FINGER.get());
                 out.accept(RITUAL_WHEEL.get());
+                out.accept(FOX_CHARM.get());
                 out.accept(MISSION_BOARD_ITEM.get());
                 out.accept(INVERTED_SPEAR.get());
                 out.accept(SPLIT_SOUL_KATANA.get());

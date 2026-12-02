@@ -95,6 +95,11 @@ public final class JujutsuCommands {
                         .then(Commands.literal("blocks_per_tick")
                                 .then(Commands.argument("blocks", IntegerArgumentType.integer(1000, 1_000_000))
                                         .executes(c -> setting(c.getSource(), "purpleBlocksPerTick", IntegerArgumentType.getInteger(c, "blocks"))))))
+                .then(Commands.literal("god")
+                        // Spec 9: Divine Ascension may switch to Creative only when the server explicitly permits it.
+                        .then(Commands.literal("ascension_creative")
+                                .then(Commands.argument("enabled", com.mojang.brigadier.arguments.BoolArgumentType.bool())
+                                        .executes(c -> setting(c.getSource(), "divineAscensionCreative", com.mojang.brigadier.arguments.BoolArgumentType.getBool(c, "enabled"))))))
                 .then(Commands.literal("missions")
                         .then(Commands.literal("enabled")
                                 .then(Commands.argument("enabled", com.mojang.brigadier.arguments.BoolArgumentType.bool())
@@ -182,6 +187,7 @@ public final class JujutsuCommands {
             case "purpleTerrain" -> v.purpleTerrain = (Boolean) value;
             case "purpleBlocksPerTick" -> v.purpleBlocksPerTick = (Integer) value;
             case "missionsEnabled" -> v.missionsEnabled = (Boolean) value;
+            case "divineAscensionCreative" -> v.divineAscensionCreative = (Boolean) value;
             default -> { return 0; }
         }
         ServerSettings.save(src.getServer());

@@ -32,6 +32,8 @@ public final class ServerSettings {
         /** Blocks removed per tick by a 200% Purple crater (server limit). */
         public Integer purpleBlocksPerTick;
         public Boolean missionsEnabled;
+        /** Spec 9: Divine Ascension switches to Creative only when the server explicitly permits it. Default false. */
+        public Boolean divineAscensionCreative;
     }
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -51,6 +53,7 @@ public final class ServerSettings {
     public static boolean purpleTerrain() { return values.purpleTerrain == null || values.purpleTerrain; }
     public static int purpleBlocksPerTick() { return values.purpleBlocksPerTick == null ? 60_000 : values.purpleBlocksPerTick; }
     public static boolean missionsEnabled() { return values.missionsEnabled == null || values.missionsEnabled; }
+    public static boolean divineAscensionCreative() { return values.divineAscensionCreative != null && values.divineAscensionCreative; }
 
     private static Path path(MinecraftServer server) {
         return server.getWorldPath(LevelResource.ROOT).resolve("jjkmod_server.json");

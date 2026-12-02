@@ -22,6 +22,12 @@
       "attack": [6, 6, 6], "health": [30, 30, 30], "adaptationMultiplier": 2,
       "particle": "gold"
     },
+    "god": {
+      "name": "Full God of Jujutsu", "major": true, "innate": "jjkmod:god_of_jujutsu",
+      "speed": [1.3, 1.3, 1.3], "attack": [6, 6, 6], "health": [20, 20, 20], "armor": [6, 6, 6],
+      "durationSeconds": [0, 300, 0],
+      "particle": "gold"
+    },
     "amber": {
       "name": "Mythical Beast Amber", "major": false, "innate": "jjkmod:mythical_beast_amber",
       "speed": [1.5, 1.5, 1.5], "attack": [3, 3, 3], "chainLightning": true,

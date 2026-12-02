@@ -336,6 +336,7 @@ public final class ServerAbilities {
             if (d.form == null) return false;
             String old = d.form;
             d.form = null;
+            fullGodEnded(p, d, old);
             p.displayClientMessage(Component.translatable("jjkmod.form.reverted", Forms.defaults().get(old).map(Forms.Form::name).orElse(old)), true);
         } else {
             if (Forms.defaults().get(form).isEmpty()) return false;
@@ -397,7 +398,9 @@ public final class ServerAbilities {
                 scale = f.get().scale();
             }
         }
-        String sig = d.restricted + "|" + d.form + "|" + mode;
+        boolean god = SERVICE.godEquipped(d, p.isCreative()) && !d.restricted;
+        com.jjkmod.core.divine.GodRules.Stats gs = god ? com.jjkmod.core.divine.GodRules.stats(mode, com.jjkmod.core.divine.GodRules.mortal(d)) : null;
+        String sig = d.restricted + "|" + d.form + "|" + mode + "|" + god + "|" + d.ascension;
         States st = st(p);
         if (!force && sig.equals(st.appliedSignature)) return;
         st.appliedSignature = sig;
@@ -409,6 +412,9 @@ public final class ServerAbilities {
         set(p, Attributes.ATTACK_DAMAGE, "attack", s.extraAttack(), AttributeModifier.Operation.ADD_VALUE);
         set(p, Attributes.ARMOR, "armor", s.extraArmor(), AttributeModifier.Operation.ADD_VALUE);
         set(p, Attributes.SCALE, "scale", scale - 1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        // God of Jujutsu (spec 9): hearts and attack while equipped (finite energy and cooldowns still apply).
+        set(p, Attributes.MAX_HEALTH, "god_health", gs == null ? 0 : (gs.hearts() - 10) * 2.0, AttributeModifier.Operation.ADD_VALUE);
+        set(p, Attributes.ATTACK_DAMAGE, "god_attack", gs == null ? 0 : gs.attackMultiplier() - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         if (p.getHealth() > p.getMaxHealth()) p.setHealth(p.getMaxHealth());
     }
 
@@ -475,6 +481,9 @@ public final class ServerAbilities {
                 d.form = null;
             } else {
                 int dur = f.duration(mode);
+                if ("god".equals(d.form) && mode == CursedEnergy.Mode.HARDCORE) {
+                    dur = com.jjkmod.core.divine.GodRules.stats(mode, com.jjkmod.core.divine.GodRules.mortal(d)).fullFormSeconds();
+                }
                 if (dur > 0 && now - d.formSince > dur * 20L) toggleForm(p, "none");
                 if (f.nightVision() && now % 40 == 0) p.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 300, 0, true, false));
                 if (f.regenAtFingers() >= 0 && SERVICE.fingers(d, p.isCreative()) >= f.regenAtFingers() && now % 40 == 0) {
@@ -579,6 +588,9 @@ public final class ServerAbilities {
                 vp.level().sendParticles(ParticleTypes.HEART, vp.getX(), vp.getY() + 1.5, vp.getZ(), 3, 0.3, 0.3, 0.3, 0);
             }
             ProgressionData d = ServerProgression.data(vp);
+            if (SERVICE.godEquipped(d, vp.isCreative()) && com.jjkmod.core.divine.GodRules.mortal(d)) {
+                dmg *= (float) (1 - com.jjkmod.core.divine.GodRules.stats(ServerProgression.energyMode(vp), true).resistance());
+            }
             if ("jjkmod:divine_adaptation".equals(SERVICE.activeInnate(d, vp.isCreative())) && dmg > 0) {
                 double mult = Forms.defaults().get(d.form).map(Forms.Form::adaptationMultiplier).orElse(1.0);
                 if (s.adaptBoostUntil > now) mult *= 2;
@@ -622,8 +634,16 @@ public final class ServerAbilities {
     }
 
     /** Death ends transformations and combat states; Heavenly Restriction (a trait) persists. */
+    /** Hardcore: the Full God cooldown starts whenever the form ends (early exit, expiry or death). */
+    static void fullGodEnded(ServerPlayer p, ProgressionData d, String oldForm) {
+        if ("god".equals(oldForm) && currentMode(p) == CursedEnergy.Mode.HARDCORE) {
+            d.cooldowns.put("jjkmod:god_of_jujutsu/full_god", now(p) + com.jjkmod.core.divine.GodRules.FULL_FORM_COOLDOWN_TICKS);
+        }
+    }
+
     private static void onDeath(LivingDeathEvent e) {
         if (e.getEntity() instanceof ServerPlayer p) {
+            fullGodEnded(p, ServerProgression.data(p), ServerProgression.data(p).form);
             ServerProgression.data(p).form = null;
             states.remove(p.getUUID());
         }

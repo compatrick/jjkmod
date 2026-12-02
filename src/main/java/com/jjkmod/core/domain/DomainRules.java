@@ -79,7 +79,8 @@ public final class DomainRules {
 
     /** Starts the cooldown when the domain ends (however it ends: timeout, dismissal, lost clash, death). */
     public static void onEnded(ProgressionData d, Domain dom, Mode mode, long now) {
-        long cd = cooldownTicks(mode);
+        long cd = mode == Mode.HARDCORE && com.jjkmod.core.divine.GodRules.mortal(d)
+                ? com.jjkmod.core.divine.GodRules.MORTAL_DOMAIN_COOLDOWN_TICKS : cooldownTicks(mode);
         if (cd > 0) d.cooldowns.put(cooldownKey(dom), now + cd);
     }
 

@@ -45,6 +45,7 @@ public class JjkMod {
         com.jjkmod.server.ServerMahoraga.register(NeoForge.EVENT_BUS);
         com.jjkmod.server.ServerMissions.register(NeoForge.EVENT_BUS);
         com.jjkmod.server.ServerDomains.register(NeoForge.EVENT_BUS);
+        com.jjkmod.server.ServerGod.register(NeoForge.EVENT_BUS);
         TrainingManager.register(NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.addListener(JujutsuCommands::onRegister);
         JjkGameTests.register(modEventBus);

@@ -98,6 +98,12 @@ public final class JjkGameTests {
         TESTS.put("domain_divine_authority", Phase6Tests::divineAuthority);
         TESTS.put("domain_death_forfeits_clash", Phase6Tests::deathEndsDomainAndForfeitsClash);
         TESTS.put("domain_throne_divine_sword", Phase6Tests::throneSword);
+        TESTS.put("god_legit_unlock_and_stats", Phase7Tests::legitUnlockAndStats);
+        TESTS.put("god_fox_charm", Phase7Tests::foxCharm);
+        TESTS.put("god_divine_ascension", Phase7Tests::divineAscension);
+        TESTS.put("god_mortal_ascension_hardcore", Phase7Tests::mortalAscensionHardcore);
+        TESTS.put("god_creative_ascension_no_credit", Phase7Tests::creativeAscensionGivesNoCredit);
+        TESTS.put("god_full_form_hardcore_cooldown", Phase7Tests::fullGodHardcoreCooldown);
         MAX_TICKS.put("domain_sure_hit_and_simple_domain", 80);
         MAX_TICKS.put("domain_clash_higher_grade_wins", 100);
         MAX_TICKS.put("domain_tie_stability_fight", 100);

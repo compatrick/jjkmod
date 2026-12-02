@@ -95,6 +95,14 @@
         "off": { "fingers": { "middle": "extended", "ring": "extended", "pinky": "extended" }, "pinch": "index", "zone": "front" }
       }
     },
+    "halo": {
+      "hold": 15,
+      "text": "Full God: raise both open hands beside your head (at the temples, no contact), palms up, fingers extended, and hold, as if lifting a halo.",
+      "hands": {
+        "main": { "fingers": { "all": "extended" }, "pinch": "none", "palm": "up", "zone": "temple" },
+        "off": { "fingers": { "all": "extended" }, "pinch": "none", "palm": "up", "zone": "temple" }
+      }
+    },
     "fox": {
       "hold": 10,
       "text": "Fox: index and pinky up as ears, thumb touching middle and ring as the muzzle.",

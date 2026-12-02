@@ -69,7 +69,7 @@ public final class ClientProgression {
         event.register(Payloads.MissionBoard.TYPE, (msg, ctx) ->
                 Minecraft.getInstance().setScreen(new com.jjkmod.client.screen.MissionBoardScreen(msg.data())));
         event.register(Payloads.DivineScene.TYPE, (msg, ctx) -> Minecraft.getInstance().setScreen(
-                new com.jjkmod.client.screen.DivineTokenScreen("awaken".equals(msg.kind()))));
+                new com.jjkmod.client.screen.DivineTokenScreen(msg.kind())));
     }
 
     private static void onSync(Payloads.ProgressionSync msg, IPayloadContext ctx) {

@@ -11,17 +11,30 @@ import net.minecraft.util.Util;
 /**
  * The Divine Token scene (spec 9). "awaken": a golden medallion-style token whose eyes open amid purple energy,
  * with the line exactly "You have awakened me." "reject": the same token, eyes closed and dim light, "So you do not
- * choose me." Voice lines need original/licensed audio (Phase 9); the exact text is shown until then.
+ * choose me." Phase 7 adds "awaken_legit" (permanent unlock), "ascension" / "ascension_test" ("You have transcended
+ * mortality.") and "mortal" (red eyes: "You have surpassed my expectations. But even I cannot grant you another
+ * life."). Voice lines need original/licensed audio (Phase 9); the exact text is shown until then.
  * Click or Escape to dismiss; closes itself after a few seconds.
  */
 public final class DivineTokenScreen extends Screen {
     private static final long DURATION_MS = 6500;
     private final boolean awaken;
+    private final String kind;
     private final long start = Util.getMillis();
 
     public DivineTokenScreen(boolean awaken) {
-        super(Component.literal(awaken ? "You have awakened me." : "So you do not choose me."));
-        this.awaken = awaken;
+        this(awaken ? "awaken" : "reject");
+    }
+
+    public DivineTokenScreen(String kind) {
+        super(Component.literal(switch (kind) {
+            case "reject" -> "So you do not choose me.";
+            case "ascension", "ascension_test" -> "You have transcended mortality.";
+            case "mortal" -> "You have surpassed my expectations. But even I cannot grant you another life.";
+            default -> "You have awakened me.";
+        }));
+        this.kind = kind;
+        this.awaken = !"reject".equals(kind);
     }
 
     @Override
@@ -66,7 +79,7 @@ public final class DivineTokenScreen extends Screen {
             if (open > 0) {
                 g.fill(ex - ew / 2, ey - h / 2, ex + ew / 2, ey + h / 2, 0xFFF5F0FF);
                 int pr = Math.max(1, h / 3);
-                g.fill(ex - pr, ey - pr, ex + pr, ey + pr, 0xFF9B30FF);
+                g.fill(ex - pr, ey - pr, ex + pr, ey + pr, "mortal".equals(kind) ? 0xFFE01020 : 0xFF9B30FF);
             }
         }
         if (awaken) {
@@ -88,7 +101,14 @@ public final class DivineTokenScreen extends Screen {
             g.drawCenteredString(font, title, 0, 0, a | (awaken ? 0xFFE6A0 : 0xBBBBBB));
             g.pose().popMatrix();
             if (awaken) {
-                g.drawCenteredString(font, Component.translatable("jjkmod.divine.awaken_note"), cx, cy + r + 46, a | 0xAAAAAA);
+                String note = switch (kind) {
+                    case "awaken_legit" -> "jjkmod.divine.legit_note";
+                    case "ascension" -> "jjkmod.divine.ascension_note";
+                    case "ascension_test" -> "jjkmod.divine.ascension_test_note";
+                    case "mortal" -> "jjkmod.divine.mortal_note";
+                    default -> "jjkmod.divine.awaken_note";
+                };
+                g.drawCenteredString(font, Component.translatable(note), cx, cy + r + 46, a | 0xAAAAAA);
             } else {
                 g.drawCenteredString(font, Component.translatable("jjkmod.divine.reject_note"), cx, cy + r + 46, a | 0x888888);
             }

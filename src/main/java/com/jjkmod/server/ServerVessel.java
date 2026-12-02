@@ -63,6 +63,12 @@ public final class ServerVessel {
         ProgressionData d = ServerProgression.data(p);
         long now = p.level().getGameTime();
         int chance = mode == CursedEnergy.Mode.CREATIVE ? 100 : chanceOverride() != null ? chanceOverride() : VesselRules.defaultChancePercent(mode);
+        // Spec 9: the 21st finger while God of Jujutsu is equipped is Ascension, not overload.
+        if (VesselRules.isVessel(d, mode == CursedEnergy.Mode.CREATIVE)
+                && ServerGod.tryAscend(p, mode, VesselRules.fingersEaten(d, mode == CursedEnergy.Mode.CREATIVE))) {
+            if (mode != CursedEnergy.Mode.CREATIVE) p.getItemInHand(hand).shrink(1);
+            return VesselRules.Outcome.ASCENSION;
+        }
         boolean usingVessel = VesselRules.VESSEL.equals(ServerAbilities.SERVICE.activeInnate(d, mode == CursedEnergy.Mode.CREATIVE));
         VesselRules.Outcome out = VesselRules.consume(d, mode, now, chance, usingVessel, rng);
         boolean consumed = out != VesselRules.Outcome.RETRY_COOLDOWN && out != VesselRules.Outcome.BUSY;
@@ -90,7 +96,7 @@ public final class ServerVessel {
                 p.displayClientMessage(Component.translatable("jjkmod.vessel.surge"), true);
             }
             case RETRY_COOLDOWN -> p.displayClientMessage(Component.translatable("jjkmod.vessel.retry", (d.vesselRetryAt - now + 19) / 20), true);
-            case BUSY -> { }
+            case BUSY, ASCENSION -> { }
         }
         ServerProgression.sync(p);
         return out;

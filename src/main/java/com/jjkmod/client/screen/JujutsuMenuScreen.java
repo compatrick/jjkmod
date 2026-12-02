@@ -128,6 +128,8 @@ public final class JujutsuMenuScreen extends Screen {
             b.setMessage(crouchLabel(c));
         }).bounds(cx + 102, y, 98, 20).build());
         y += step;
+        addRenderableWidget(Button.builder(Component.translatable("jjkmod.god.progress_button"),
+                b -> minecraft.setScreen(new GodProgressScreen(this))).bounds(cx + 206, height / 2 + 104, 110, 20).build());
         addRenderableWidget(Button.builder(armLabel(c), b -> {
             c.cycleArmLength();
             b.setMessage(armLabel(c));

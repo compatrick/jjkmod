@@ -172,6 +172,9 @@ public final class ProgressionService {
     }
 
     public double maxEnergy(ProgressionData d, boolean creative) {
-        return CursedEnergy.maxCapacity(effectiveInnate(d, creative).map(Innate::grade).orElse(null), d.earnedCapacity);
+        double base = CursedEnergy.maxCapacity(effectiveInnate(d, creative).map(Innate::grade).orElse(null), d.earnedCapacity);
+        boolean god = GOD.equals(creative && d.creativeEquipped != null ? d.creativeEquipped : d.equipped);
+        return god && com.jjkmod.core.divine.GodRules.mortal(d) ? base * com.jjkmod.core.divine.GodRules.stats(
+                CursedEnergy.Mode.HARDCORE, true).energyMultiplier() : base;
     }
 }

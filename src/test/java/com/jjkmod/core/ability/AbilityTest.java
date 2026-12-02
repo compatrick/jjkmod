@@ -26,8 +26,9 @@ class AbilityTest {
         for (Innate i : INNATES.all()) {
             List<Ability> list = ROSTER.forInnate(i.id());
             if (i.id().equals(AbilityService.GOD)) {
-                // God channels other innates (nested wheel); its own sheet is only Throne of Eternity (Phase 6).
-                assertEquals(List.of("jjkmod:god_of_jujutsu/domain_throne_of_eternity"), list.stream().map(Ability::id).toList());
+                // God channels other innates (nested wheel); its own sheet: Full God (Phase 7) and Throne of Eternity (Phase 6).
+                assertEquals(List.of("jjkmod:god_of_jujutsu/full_god", "jjkmod:god_of_jujutsu/domain_throne_of_eternity"),
+                        list.stream().map(Ability::id).toList());
                 continue;
             }
             assertTrue(list.size() >= 3, i.id() + " needs at least 3 abilities, has " + list.size());

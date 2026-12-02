@@ -54,7 +54,9 @@ public final class VesselRules {
         /** Still recovering from an extraction: the finger is refused (and kept). */
         RETRY_COOLDOWN,
         /** A rejection is already in progress. */
-        BUSY
+        BUSY,
+        /** God of Jujutsu equipped at 20 fingers: Divine/Mortal Ascension instead (spec 9). */
+        ASCENSION
     }
 
     public static boolean isVessel(ProgressionData d, boolean creative) {

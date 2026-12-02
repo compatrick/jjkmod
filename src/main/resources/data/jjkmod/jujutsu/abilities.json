@@ -430,6 +430,11 @@
         "desc": "Combine Blue and Red into a long charge (45 s; Hardcore 60 s), then cast again to release it forward: a 50-block blast and crater. Costs 75% of max energy (Hardcore 90%) on release; 5 min cooldown (Hardcore 10).",
         "effects": [ { "type": "purple200" } ] }
     ],
+    "jjkmod:god_of_jujutsu": [
+      { "id": "full_god", "name": "Full God Transformation", "sign": "halo", "cost": 0, "cooldown": 0,
+        "desc": "Become the Full God of Jujutsu (toggle): white hair, gold halo, robes. Unlimited in Survival and Creative; Hardcore 5 min (10 after Mortal Ascension) with a 3 min cooldown after it ends. Totems are disabled while transformed.",
+        "effects": [ { "type": "transform", "form": "god" } ] }
+    ],
     "jjkmod:fox_spirit": [
       { "id": "fox_form", "name": "Fox Form", "sign": "fox", "cost": 0, "cooldown": 3,
         "desc": "Become a fox (repeat to change back). Speed, high jump, night vision and fall protection; other techniques are disabled unless God of Jujutsu is equipped.",
