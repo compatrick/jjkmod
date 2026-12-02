@@ -62,8 +62,28 @@ class GestureRegistryTest {
         GestureRegistry reg = new GestureRegistry();
         reg.register(GestureRegistry.parse(json("{\"id\":\"t:a\",\"hands\":{\"main\":{\"fingers\":{\"pinky\":\"curled\"}}}}")));
         reg.register(GestureRegistry.parse(json("{\"id\":\"t:b\",\"hands\":{\"main\":{\"fingers\":{\"pinky\":\"extended\"}}}}")));
-        reg.register(GestureRegistry.parse(json("{\"id\":\"t:c\",\"hands\":{\"off\":{\"fingers\":{\"pinky\":\"curled\"}}}}")));
         assertEquals(java.util.List.of(), reg.findConflicts());
+    }
+
+    @Test
+    void oneHandedSignsCountForEitherHandExceptMovement() {
+        // One-handed signs work with either hand (D-072), so a main-hand and an off-hand sign with the same shape conflict...
+        GestureRegistry reg = new GestureRegistry();
+        reg.register(GestureRegistry.parse(json("{\"id\":\"t:a\",\"category\":\"system\",\"hands\":{\"main\":{\"fingers\":{\"pinky\":\"curled\"}}}}")));
+        reg.register(GestureRegistry.parse(json("{\"id\":\"t:c\",\"category\":\"system\",\"hands\":{\"off\":{\"fingers\":{\"pinky\":\"curled\"}}}}")));
+        assertEquals(1, reg.findConflicts().size());
+        // ...but movement gestures stay bound to their hand role.
+        GestureRegistry mov = new GestureRegistry();
+        mov.register(GestureRegistry.parse(json("{\"id\":\"t:a\",\"category\":\"movement\",\"hands\":{\"main\":{\"fingers\":{\"pinky\":\"curled\"}}}}")));
+        mov.register(GestureRegistry.parse(json("{\"id\":\"t:c\",\"category\":\"movement\",\"hands\":{\"off\":{\"fingers\":{\"pinky\":\"curled\"}}}}")));
+        assertTrue(mov.findConflicts().isEmpty());
+    }
+
+    @Test
+    void allFingersMeansIndexToPinkyNotTheThumb() {
+        GestureDefinition g = GestureRegistry.parse(json("{\"id\":\"t:fist\",\"hands\":{\"main\":{\"fingers\":{\"all\":\"curled\"}}}}"));
+        assertEquals(com.jjkmod.core.gesture.FingerState.ANY, g.main().finger(com.jjkmod.core.input.Finger.THUMB));
+        assertEquals(com.jjkmod.core.gesture.FingerState.CURLED, g.main().finger(com.jjkmod.core.input.Finger.INDEX));
     }
 
     @Test

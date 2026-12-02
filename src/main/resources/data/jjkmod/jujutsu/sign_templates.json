@@ -4,7 +4,7 @@
     "point": {
       "hold": 6,
       "text": "Point your main-hand index finger forward (other fingers and thumb curled).",
-      "hands": { "main": { "fingers": { "thumb": "curled", "index": "extended", "middle": "curled", "ring": "curled", "pinky": "curled" }, "zone": "front" } }
+      "hands": { "main": { "fingers": { "index": "extended", "middle": "curled", "ring": "curled", "pinky": "curled" }, "zone": "front" } }
     },
     "palm_push": {
       "hold": 1,
@@ -14,17 +14,17 @@
     "horns": {
       "hold": 8,
       "text": "Raise index and pinky in front of you, middle and ring curled, thumb tucked.",
-      "hands": { "main": { "fingers": { "thumb": "curled", "index": "extended", "middle": "curled", "ring": "curled", "pinky": "extended" }, "zone": "front" } }
+      "hands": { "main": { "fingers": { "index": "extended", "middle": "curled", "ring": "curled", "pinky": "extended" }, "zone": "front" } }
     },
     "three": {
       "hold": 8,
       "text": "Hold up index, middle and ring fingers in front of you; thumb and pinky curled.",
-      "hands": { "main": { "fingers": { "thumb": "curled", "index": "extended", "middle": "extended", "ring": "extended", "pinky": "curled" }, "zone": "front" } }
+      "hands": { "main": { "fingers": { "index": "extended", "middle": "extended", "ring": "extended", "pinky": "curled" }, "zone": "front" } }
     },
     "cross_fingers": {
       "hold": 8,
       "text": "Index and middle fingers extended together in front of you, thumb, ring and pinky curled.",
-      "hands": { "main": { "fingers": { "thumb": "curled", "index": "extended", "middle": "extended", "ring": "curled", "pinky": "curled" }, "zone": "front" } }
+      "hands": { "main": { "fingers": { "index": "extended", "middle": "extended", "ring": "curled", "pinky": "curled" }, "zone": "front" } }
     },
     "clap": {
       "hold": 2,
@@ -48,15 +48,15 @@
     "point_chest": {
       "hold": 8,
       "text": "Point your main index finger at your chest (no contact), other fingers curled.",
-      "hands": { "main": { "fingers": { "thumb": "curled", "index": "extended", "middle": "curled", "ring": "curled", "pinky": "curled" }, "zone": "chest" } }
+      "hands": { "main": { "fingers": { "index": "extended", "middle": "curled", "ring": "curled", "pinky": "curled" }, "zone": "chest" } }
     },
     "dog": {
       "hold": 10,
       "text": "Shadow dog: both hands together in front, thumbs, index and middle up, ring and pinky curled.",
       "maxHandDistance": 0.10,
       "hands": {
-        "main": { "fingers": { "thumb": "extended", "index": "extended", "middle": "extended", "ring": "curled", "pinky": "curled" }, "zone": "front" },
-        "off": { "fingers": { "thumb": "extended", "index": "extended", "middle": "extended", "ring": "curled", "pinky": "curled" }, "zone": "front" }
+        "main": { "fingers": { "index": "extended", "middle": "extended", "ring": "curled", "pinky": "curled" }, "zone": "front" },
+        "off": { "fingers": { "index": "extended", "middle": "extended", "ring": "curled", "pinky": "curled" }, "zone": "front" }
       }
     },
     "wings": {

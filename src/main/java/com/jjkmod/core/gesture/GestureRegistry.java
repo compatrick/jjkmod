@@ -131,7 +131,8 @@ public final class GestureRegistry {
             // "all" is a default; explicit fingers override it regardless of JSON key order.
             if (fo.has("all")) {
                 FingerState all = enumOf(FingerState.class, fo.get("all").getAsString(), id + " finger state");
-                for (Finger f : Finger.values()) fingers.put(f, all);
+                // "all" means index to pinky: the thumb is the least reliable finger under optical tracking (D-077).
+                for (Finger f : Finger.values()) if (f != Finger.THUMB) fingers.put(f, all);
             }
             for (String k : fo.keySet()) {
                 if (k.equals("all")) continue;
@@ -213,6 +214,12 @@ public final class GestureRegistry {
 
     static boolean couldConflict(GestureDefinition a, GestureDefinition b) {
         if (neverLiveTogether(a, b)) return false;
+        // A two-handed sign only wins when BOTH hands match, and then it is the more specific match (the recognizer
+        // picks it deterministically); a one-handed sign done with one hand never triggers the two-handed one.
+        if (a.twoHanded() != b.twoHanded()) {
+            GestureDefinition two = a.twoHanded() ? a : b, one = a.twoHanded() ? b : a;
+            if (two.specificity() > one.specificity()) return false;
+        }
         for (Map<HandRole, HandConstraint> ra : assignments(a)) {
             for (Map<HandRole, HandConstraint> rb : assignments(b)) {
                 boolean shared = false;
@@ -233,6 +240,12 @@ public final class GestureRegistry {
     /** Possible role assignments: 'either' gestures may be performed with the main or the off hand. */
     private static List<Map<HandRole, HandConstraint>> assignments(GestureDefinition g) {
         List<Map<HandRole, HandConstraint>> out = new ArrayList<>();
+        HandConstraint single = g.main() != null && g.off() == null ? g.main() : g.off() != null && g.main() == null ? g.off() : null;
+        if (single != null && !"movement".equals(g.category())) {
+            out.add(Map.of(HandRole.MAIN, single));
+            out.add(Map.of(HandRole.OFF, single));
+            return out;
+        }
         if (g.either() != null) {
             for (HandRole r : HandRole.values()) {
                 Map<HandRole, HandConstraint> m = new EnumMap<>(HandRole.class);

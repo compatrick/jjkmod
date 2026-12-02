@@ -45,7 +45,14 @@ public final class Poses {
                 .palmNormal(new Vec3d(left ? -1 : 1, 0, 0)).build();
     }
 
-    /** Emergency menu: all fingers extended except a curled pinky. */
+    /** Emergency menu (D-077): an open hand held just in front of the mouth (head at HEAD, facing +Z). */
+    public static final Vec3d MOUTH = new Vec3d(0.02, 1.5, 0.11);
+
+    public static HandFrame openAtMouth() {
+        return HandFrame.builder().position(MOUTH).allCurls(0.1).allPinches(0.1).palmNormal(new Vec3d(0, 0, -1)).build();
+    }
+
+    /** All fingers extended except a curled pinky (the old emergency pose; now means nothing on its own). */
     public static HandFrame pinkyCurled(Vec3d at) {
         return HandFrame.builder().position(at).allCurls(0.1).curl(Finger.PINKY, 0.9).allPinches(0.1)
                 .palmNormal(FORWARD).build();

@@ -94,4 +94,21 @@ class SkeletonManifestTest {
         // Controller-sensor ("Estimated") fingers are never used for signs (D-070): their confidence stays 0.
         org.junit.jupiter.api.Assertions.assertEquals(0.0, FingerMath.confidence(0));
     }
+
+    @org.junit.jupiter.api.Test
+    void headYawFromVrDirectionPointsWhereThePlayerLooks() {
+        // Regression (D-076): Vivecraft getYaw() is radians; treating it as degrees broke every zone and palm check.
+        for (int deg = 0; deg < 360; deg += 15) {
+            double r = Math.toRadians(deg);
+            double x = Math.sin(r), z = Math.cos(r); // an arbitrary horizontal look direction
+            var f = com.jjkmod.core.math.Vec3d.forwardFromYaw(com.jjkmod.core.math.Vec3d.yawDegreesFromDir(x, z));
+            org.junit.jupiter.api.Assertions.assertEquals(x, f.x(), 1e-9, "x at " + deg);
+            org.junit.jupiter.api.Assertions.assertEquals(z, f.z(), 1e-9, "z at " + deg);
+        }
+        // A hand 40 cm in front of a player facing +X (east) is "front", not "none".
+        var head = new com.jjkmod.core.math.Vec3d(0, 1.4, 0);
+        double yaw = com.jjkmod.core.math.Vec3d.yawDegreesFromDir(1, 0);
+        org.junit.jupiter.api.Assertions.assertEquals(com.jjkmod.core.gesture.Zone.FRONT,
+                com.jjkmod.core.gesture.BodyZones.classify(new com.jjkmod.core.math.Vec3d(0.4, 1.3, 0), head, yaw, 1.0, 1.0));
+    }
 }

@@ -1,88 +1,120 @@
 {
-  "_comment": "Spec section 2 system gestures. Numbers are tuning defaults.",
-  "gestures": [
-    {
-      "id": "jjkmod:emergency_menu",
-      "category": "system",
-      "type": "hold",
-      "holdTicks": 10,
-      "rearmTicks": 10,
-      "hands": {
-        "either": {
-          "fingers": { "thumb": "extended", "index": "extended", "middle": "extended", "ring": "extended", "pinky": "curled" },
-          "pinch": "none"
-        }
-      },
-      "guide": {
-        "name": "Emergency Menu",
-        "instructions": "Extend every finger except your pinky, which stays curled. Hold for half a second to open the floating ability menu, then point and pinch with your other hand to choose.",
-        "controller": "Press Grip (bind the 'Jujutsu Menu' key to Grip in Vivecraft's controller bindings). Point and press Trigger to choose; Grip again closes.",
-        "desktop": "Press R (Jujutsu Menu)."
-      }
-    },
-    {
-      "id": "jjkmod:finger_extraction",
-      "category": "system",
-      "type": "hold",
-      "holdTicks": 1,
-      "rearmTicks": 10,
-      "hands": {
-        "main": { "pinch": "index", "zone": "mouth", "motion": { "kind": "forward", "minSpeed": 0.4 } }
-      },
-      "guide": {
-        "name": "Finger Extraction",
-        "instructions": "If your body rejects Sukuna's finger: pinch thumb and index just in front of your mouth (no contact) and pull your hand away from your face. You have 5 seconds in Survival, 3 in Hardcore.",
-        "controller": "Open the Jujutsu Menu (Grip) and press Extract finger.",
-        "desktop": "Press R and click Extract finger."
-      }
-    },
-    {
-      "id": "jjkmod:restriction_switch",
-      "category": "trait",
-      "type": "hold",
-      "holdTicks": 60,
-      "rearmTicks": 20,
-      "maxHandDistance": 0.12,
-      "hands": {
-        "main": { "fingers": { "all": "curled" }, "zone": "chest" },
-        "off": { "fingers": { "all": "extended" }, "pinch": "none", "palm": "up", "zone": "chest" }
-      },
-      "guide": {
-        "name": "Heavenly Restriction Switch",
-        "instructions": "Place your main fist into your open off-hand palm in front of your chest, hold for 3 seconds, then pull apart. Switches between sorcerer and Heavenly Restriction (cooldown applies).",
-        "controller": "Jujutsu Menu (Grip) > Abilities > Heavenly Restriction.",
-        "desktop": "Jujutsu Menu (R) > Abilities > Heavenly Restriction."
-      }
-    },
-    {
-      "id": "jjkmod:focused_recharge",
-      "category": "energy",
-      "type": "continuous",
-      "holdTicks": 10,
-      "graceTicks": 3,
-      "rearmTicks": 0,
-      "hands": {
-        "main": {
-          "fingers": { "all": "extended" },
-          "pinch": "none",
-          "palm": "up",
-          "zone": "waist",
-          "motion": { "kind": "still", "maxSpeed": 0.15 }
-        },
-        "off": {
-          "fingers": { "all": "extended" },
-          "pinch": "none",
-          "palm": "up",
-          "zone": "waist",
-          "motion": { "kind": "still", "maxSpeed": 0.15 }
-        }
-      },
-      "guide": {
-        "name": "Focused Recharge",
-        "instructions": "Hold both open hands palm-up near your waist and keep them still to recharge cursed energy faster.",
-        "controller": "Hold the Focused Recharge key (bindable to a controller button; added with cursed energy in Phase 2).",
-        "desktop": "Hold the Focused Recharge key (added with cursed energy in Phase 2)."
-      }
-    }
-  ]
+    "_comment":  "Spec section 2 system gestures. Numbers are tuning defaults.",
+    "gestures":  [
+                     {
+                         "id":  "jjkmod:emergency_menu",
+                         "category":  "system",
+                         "type":  "hold",
+                         "holdTicks":  10,
+                         "rearmTicks":  10,
+                         "hands":  {
+                                       "either":  {
+                                                      "fingers":  {
+                                                                      "all":  "extended"
+                                                                  },
+                                                      "pinch":  "none",
+                                                      "zone":  "mouth"
+                                                  }
+                                   },
+                         "guide":  {
+                                       "name":  "Emergency Menu",
+                                       "instructions":  "Hold one open hand (fingers together, not touching) just in front of your mouth for half a second to open the floating ability menu. Point and pinch with your other hand to choose.",
+                                       "controller":  "Press Grip (bind the \u0027Jujutsu Menu\u0027 key to Grip in Vivecraft\u0027s controller bindings). Point and press Trigger to choose; Grip again closes.",
+                                       "desktop":  "Press R (Jujutsu Menu)."
+                                   }
+                     },
+                     {
+                         "id":  "jjkmod:finger_extraction",
+                         "category":  "system",
+                         "type":  "hold",
+                         "holdTicks":  1,
+                         "rearmTicks":  10,
+                         "hands":  {
+                                       "main":  {
+                                                    "pinch":  "index",
+                                                    "zone":  "mouth",
+                                                    "motion":  {
+                                                                   "kind":  "forward",
+                                                                   "minSpeed":  0.4
+                                                               }
+                                                }
+                                   },
+                         "guide":  {
+                                       "name":  "Finger Extraction",
+                                       "instructions":  "If your body rejects Sukuna\u0027s finger: pinch thumb and index just in front of your mouth (no contact) and pull your hand away from your face. You have 5 seconds in Survival, 3 in Hardcore.",
+                                       "controller":  "Open the Jujutsu Menu (Grip) and press Extract finger.",
+                                       "desktop":  "Press R and click Extract finger."
+                                   }
+                     },
+                     {
+                         "id":  "jjkmod:restriction_switch",
+                         "category":  "trait",
+                         "type":  "hold",
+                         "holdTicks":  60,
+                         "rearmTicks":  20,
+                         "maxHandDistance":  0.12,
+                         "hands":  {
+                                       "main":  {
+                                                    "fingers":  {
+                                                                    "all":  "curled"
+                                                                },
+                                                    "zone":  "chest"
+                                                },
+                                       "off":  {
+                                                   "fingers":  {
+                                                                   "all":  "extended"
+                                                               },
+                                                   "pinch":  "none",
+                                                   "palm":  "up",
+                                                   "zone":  "chest"
+                                               }
+                                   },
+                         "guide":  {
+                                       "name":  "Heavenly Restriction Switch",
+                                       "instructions":  "Place your main fist into your open off-hand palm in front of your chest, hold for 3 seconds, then pull apart. Switches between sorcerer and Heavenly Restriction (cooldown applies).",
+                                       "controller":  "Jujutsu Menu (Grip) \u003e Abilities \u003e Heavenly Restriction.",
+                                       "desktop":  "Jujutsu Menu (R) \u003e Abilities \u003e Heavenly Restriction."
+                                   }
+                     },
+                     {
+                         "id":  "jjkmod:focused_recharge",
+                         "category":  "energy",
+                         "type":  "continuous",
+                         "holdTicks":  10,
+                         "graceTicks":  3,
+                         "rearmTicks":  0,
+                         "hands":  {
+                                       "main":  {
+                                                    "fingers":  {
+                                                                    "all":  "extended"
+                                                                },
+                                                    "pinch":  "none",
+                                                    "palm":  "up",
+                                                    "zone":  "waist",
+                                                    "motion":  {
+                                                                   "kind":  "still",
+                                                                   "maxSpeed":  0.15
+                                                               }
+                                                },
+                                       "off":  {
+                                                   "fingers":  {
+                                                                   "all":  "extended"
+                                                               },
+                                                   "pinch":  "none",
+                                                   "palm":  "up",
+                                                   "zone":  "waist",
+                                                   "motion":  {
+                                                                  "kind":  "still",
+                                                                  "maxSpeed":  0.15
+                                                              }
+                                               }
+                                   },
+                         "guide":  {
+                                       "name":  "Focused Recharge",
+                                       "instructions":  "Hold both open hands palm-up near your waist and keep them still to recharge cursed energy faster.",
+                                       "controller":  "Hold the Focused Recharge key (bindable to a controller button; added with cursed energy in Phase 2).",
+                                       "desktop":  "Hold the Focused Recharge key (added with cursed energy in Phase 2)."
+                                   }
+                     }
+                 ]
 }

@@ -86,7 +86,9 @@ public final class VivecraftInputProvider implements InputProvider {
         // Debounce: brief dropouts don't flip the whole input mode back and forth.
         noFingerTicks = anyFingers ? 0 : noFingerTicks + 1;
         fingerData = anyFingers || (fingerData && noFingerTicks < 40);
-        return new InputFrame(tick, head == null ? Vec3d.ZERO : vec(head.getPos()), head == null ? 0 : head.getYaw(), left, right);
+        // Vivecraft's getYaw() is in radians; the mod uses Minecraft-convention degrees. Derive it from the direction.
+        double yaw = head == null ? 0 : Vec3d.yawDegreesFromDir(head.getDir().x, head.getDir().z);
+        return new InputFrame(tick, head == null ? Vec3d.ZERO : vec(head.getPos()), yaw, left, right);
     }
 
     private void ensureHandles() {

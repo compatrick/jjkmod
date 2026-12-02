@@ -50,6 +50,7 @@ public final class CalibrationSession {
     private double best = 0;
     private Vec3d lastHead;
     private Vec3d lastHand;
+    private final List<Double> reachSamples = new ArrayList<>();
     private final double[][] curlSum = new double[2][5];
     private String error;
     private int handRetries;
@@ -213,11 +214,15 @@ public final class CalibrationSession {
         if (fwd < REACH_START || !steadyHand) {
             samples = 0;
             best = 0;
+            reachSamples.clear();
             return;
         }
-        best = Math.max(best, hand.position().distanceTo(f.headPosition()));
+        // Median of the steady samples: one glitchy frame can't inflate the reach (a 1.03 m "reach" was recorded).
+        reachSamples.add(hand.position().distanceTo(f.headPosition()));
         if (++samples >= REACH_TICKS) {
-            profile.reach = best;
+            java.util.List<Double> sorted = new ArrayList<>(reachSamples);
+            java.util.Collections.sort(sorted);
+            profile.reach = Math.max(0.3, Math.min(0.9, sorted.get(sorted.size() / 2)));
             advance();
         }
     }
@@ -334,6 +339,7 @@ public final class CalibrationSession {
         best = 0;
         lastHead = null;
         lastHand = null;
+        reachSamples.clear();
         error = null;
         clearCurls();
     }

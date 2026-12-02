@@ -10,7 +10,7 @@ import com.jjkmod.core.input.InputModeSelector;
  * All thresholds are tuning defaults and configurable. Plain fields so Gson can persist it.
  */
 public final class CalibrationProfile {
-    public static final int SCHEMA_VERSION = 2;
+    public static final int SCHEMA_VERSION = 3;
     /** Reference eye height (metres) that the zone geometry is authored against. */
     public static final double REFERENCE_EYE_HEIGHT = 1.6;
 
@@ -111,6 +111,11 @@ public final class CalibrationProfile {
             dominantHand = HandSide.RIGHT;
             openCurl = new double[][]{{0, 0, 0, 0, 0}, {0, 0, 0, 0, 0}};
             fistCurl = defaultFist();
+        }
+        if (schemaVersion < 3) {
+            // v2 reach was measured with the radians/degrees head-yaw bug and a max (not median): keep the finger
+            // ranges, but reset an implausible reach to the medium preset (D-076).
+            if (reach > 0.9 || reach < 0.3) reach = REACH_MEDIUM;
         }
         if (fistCurl == null || fistCurl.length != 2) fistCurl = defaultFist();
         if (!calibrated) {

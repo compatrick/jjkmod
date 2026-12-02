@@ -29,8 +29,8 @@
       "rearmTicks": 10,
       "maxHandDistance": 0.12,
       "hands": {
-        "main": { "fingers": { "thumb": "extended", "index": "extended", "middle": "curled", "ring": "curled", "pinky": "curled" }, "zone": "chest" },
-        "off": { "fingers": { "thumb": "extended", "index": "extended", "middle": "curled", "ring": "curled", "pinky": "curled" }, "zone": "chest" }
+        "main": { "fingers": { "index": "extended", "middle": "curled", "ring": "curled", "pinky": "curled" }, "zone": "chest" },
+        "off": { "fingers": { "index": "extended", "middle": "curled", "ring": "curled", "pinky": "curled" }, "zone": "chest" }
       },
       "guide": {
         "name": "Simple Domain",
@@ -99,8 +99,8 @@
       "rearmTicks": 10,
       "minHandDistance": 0.15,
       "hands": {
-        "main": { "fingers": { "thumb": "extended", "index": "extended", "middle": "curled", "ring": "curled", "pinky": "curled" }, "zone": "front" },
-        "off": { "fingers": { "thumb": "extended", "index": "extended", "middle": "curled", "ring": "curled", "pinky": "curled" }, "zone": "front" }
+        "main": { "fingers": { "index": "extended", "middle": "curled", "ring": "curled", "pinky": "curled" }, "zone": "front" },
+        "off": { "fingers": { "index": "extended", "middle": "curled", "ring": "curled", "pinky": "curled" }, "zone": "front" }
       },
       "guide": {
         "name": "Basic Barrier Technique",

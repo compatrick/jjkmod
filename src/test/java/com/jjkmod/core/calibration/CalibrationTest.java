@@ -134,7 +134,7 @@ class CalibrationTest {
                 "{\"eyeHeight\":99,\"reach\":-1,\"pinchOn\":0.1,\"pinchOff\":0.5,\"minConfidence\":\"NaN\","
                         + "\"openCurl\":[[0,0]],\"dominantHand\":null,\"schemaVersion\":0}", CalibrationProfile.class).sanitize();
         assertEquals(2.5, p.eyeHeight);
-        assertEquals(0.25, p.reach);
+        assertEquals(CalibrationProfile.REACH_MEDIUM, p.reach, 1e-9, "an impossible reach in an old save gets the medium preset");
         assertTrue(p.pinchOn > p.pinchOff);
         assertEquals(HandSide.RIGHT, p.dominantHand);
         assertEquals(2, p.openCurl.length);
@@ -335,5 +335,27 @@ class CalibrationTest {
                 com.jjkmod.core.gesture.BodyZones.classify(hand, head, 0, average.bodyScale(), average.reachScale()),
                 "average arms: the same point is still the chest");
         assertTrue(shortArms.reachScale() < average.reachScale(), "push/lift speed thresholds scale down with short arms");
+    }
+
+    @Test
+    void oneGlitchyFrameCantInflateTheReach() {
+        CalibrationSession s = new CalibrationSession(FULL, new CalibrationProfile());
+        Vec3d head = new Vec3d(0, 1.4, 0);
+        for (int i = 0; i < CalibrationSession.HEIGHT_TICKS; i++) s.feed(frame(head, HandFrame.UNTRACKED, HandFrame.UNTRACKED));
+        for (int i = 0; i <= CalibrationSession.REACH_TICKS + 1 && s.step() == REACH; i++) {
+            // Steady 40 cm reach with one 2 cm jitter frame (still "steady") that would have been the max.
+            double jitter = i == 10 ? 0.02 : 0;
+            s.feed(frame(head, HandFrame.UNTRACKED, hand(new Vec3d(0, 1.3, 0.4 + jitter), 0.5)));
+        }
+        s.skipStep();
+        assertEquals(new Vec3d(0, 1.3, 0.4).distanceTo(head), s.result().reach, 1e-9, "median, not max");
+    }
+
+    @Test
+    void implausibleReachFromOlderCalibrationsIsReset() {
+        CalibrationProfile p = new Gson().fromJson("{\"schemaVersion\":2,\"calibrated\":true,\"reach\":1.028}",
+                CalibrationProfile.class).sanitize();
+        assertEquals(CalibrationProfile.REACH_MEDIUM, p.reach, 1e-9);
+        assertTrue(p.calibrated, "finger ranges are kept");
     }
 }

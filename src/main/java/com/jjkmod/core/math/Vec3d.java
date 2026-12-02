@@ -27,6 +27,16 @@ public record Vec3d(double x, double y, double z) {
      * Unit horizontal forward vector for a Minecraft-style yaw in degrees
      * (yaw 0 faces +Z, yaw 90 faces -X; increasing yaw turns right).
      */
+    /**
+     * Minecraft-convention yaw (degrees) whose {@link #forwardFromYaw} points along the horizontal part of
+     * {@code dir}. Use this for VR head directions: Vivecraft's own getYaw() is in RADIANS (atan2(-x, z)), and
+     * reading it as degrees made "forward" a fixed world direction (D-076).
+     */
+    public static double yawDegreesFromDir(double x, double z) {
+        if (Math.abs(x) < 1e-9 && Math.abs(z) < 1e-9) return 0;
+        return Math.toDegrees(Math.atan2(-x, z));
+    }
+
     public static Vec3d forwardFromYaw(double yawDegrees) {
         double r = Math.toRadians(yawDegrees);
         return new Vec3d(-Math.sin(r), 0, Math.cos(r));

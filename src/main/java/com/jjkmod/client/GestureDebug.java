@@ -47,7 +47,7 @@ public final class GestureDebug {
         if (enabled) {
             try {
                 out = Files.newBufferedWriter(file(), StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
-                out.write("tick,event,hand,conf,thumb,index,middle,ring,pinky,pinch_i,pinch_m,pinch_r,pinch_p,zone,palm,speed,matched,blocked\n");
+                out.write("tick,event,hand,conf,thumb,index,middle,ring,pinky,pinch_i,pinch_m,pinch_r,pinch_p,zone,palm,speed,fwd,side,up,matched,blocked\n");
             } catch (IOException e) {
                 JjkMod.LOGGER.warn("Hand debug: can't write {}: {}", file(), e.toString());
                 out = null;
@@ -93,8 +93,10 @@ public final class GestureDebug {
                 for (Finger fi : Finger.values()) sb.append(',').append(f(h.curl(fi)));
                 for (Finger fi : Finger.PINCHABLE) sb.append(',').append(f(h.pinch(fi)));
                 sb.append(',').append(zone(c.profile(), frame, h)).append(',').append(palm(frame, h)).append(',').append(f(h.velocity().length()));
+                Vec3d rel = h.position().sub(frame.headPosition());
+                sb.append(',').append(f(rel.dot(frame.headForward()))).append(',').append(f(rel.dot(frame.headRight()))).append(',').append(f(rel.y()));
             } else {
-                sb.append(",,,,,,,,,,,,,");
+                sb.append(",,,,,,,,,,,,,,,,");
             }
             sb.append(',').append(String.join(" ", c.recognizer().lastMatched()).replace(',', ';'))
                     .append(',').append(String.join(" ", c.recognizer().lastBlocked()).replace(',', ';')).append('\n');

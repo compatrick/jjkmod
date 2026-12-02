@@ -68,7 +68,7 @@ class GestureRecognizerTest {
 
     @Test
     void emergencyMenuFiresOnceAfterHalfSecondThenNeedsRelease() {
-        HandFrame menu = pinkyCurled(new Vec3d(-0.2, 1.3, 0.35));
+        HandFrame menu = openAtMouth();
         List<GestureEvent> first9 = run(9, resting(LEFT_SIDE, true), menu);
         assertEquals(0, count(first9, "jjkmod:emergency_menu", GestureEvent.Kind.TRIGGERED));
         List<GestureEvent> tenth = step(resting(LEFT_SIDE, true), menu);
@@ -88,7 +88,7 @@ class GestureRecognizerTest {
 
     @Test
     void emergencyMenuWorksWithEitherHand() {
-        HandFrame menu = pinkyCurled(new Vec3d(0.2, 1.3, 0.35));
+        HandFrame menu = openAtMouth();
         List<GestureEvent> evs = run(10, menu, resting(RIGHT_SIDE, false));
         assertEquals(1, count(evs, "jjkmod:emergency_menu", GestureEvent.Kind.TRIGGERED));
         assertEquals(HandSide.LEFT, evs.get(evs.size() - 1).hand());
