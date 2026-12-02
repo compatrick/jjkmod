@@ -90,6 +90,7 @@ public final class JjkGameTests {
         TESTS.put("mahoraga_rejection_then_fight", Phase5bcTests::mahoragaRejectionThenFight);
         TESTS.put("mahoraga_creative_never_hostile", Phase5bcTests::mahoragaCreativeNeverHostile);
         TESTS.put("purple200_cost_and_cooldown", Phase5bcTests::purple200CostAndCrater);
+        TESTS.put("spinner_guarantee_command", Phase5bcTests::spinnerGuaranteeCommand);
         MAX_TICKS.put("toji_challenge_full_flow", 420);
         MAX_TICKS.put("purple200_cost_and_cooldown", 980);
         MAX_TICKS.put("school_places_board_and_chests", 200);

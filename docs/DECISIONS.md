@@ -77,6 +77,8 @@ or a creator decision), *Approved* (my proposal, approved by the creator on 2026
 | D-063 | 2026-11-30 | Proposed | A failed **finger rejection** now uses the same totem-bypassing kill (Phase 5a used a separate wither hit first, which could waste a totem). |
 | D-064 | 2026-11-30 | Proposed | **Binding Vows** (spec 18) are not built yet: their rules are still TBD. The 20% vow chest slot will be added when vows exist. Chest chances otherwise follow spec 17 for schools; hidden rooms and the tomb are richer (finger 30%, spear 10%/5%). |
 
+| D-065 | 2026-12-01 | Proposed | **`/jujutsu spinner guarantee <players> <innate>`** (creator request) makes the player's next spin land on that innate. It works once, then normal odds resume. Pity updates as if it had been rolled normally: a Special resets it, anything else adds 1. It applies to whichever mode the player spins in next, and a Creative spin still goes only to Creative test state. Only spinner innates are allowed; Calamity, Divine and challenge innates keep their own unlocks. Gamemaster permission, audit-logged, kept across relogs (save schema v7). `clear` and `get` subcommands. |
+
 ## Open questions for the creator
 
 All proposals up to D-050 were approved on 2026-11-30. Still open:

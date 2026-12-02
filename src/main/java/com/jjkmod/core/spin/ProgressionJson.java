@@ -74,6 +74,9 @@ public final class ProgressionJson {
             if (!o.has("missionReadyAt")) o.add("missionReadyAt", new JsonObject());
             v = 6; // v5 -> v6: no ritual history, no active mission
         }
+        if (v < 7) {
+            v = 7; // v6 -> v7: no guaranteed spin pending
+        }
         o.addProperty("schemaVersion", v);
     }
 
@@ -89,6 +92,7 @@ public final class ProgressionJson {
         d.missionReadyAt.entrySet().removeIf(e -> e.getKey() == null || e.getValue() == null);
         if (d.mission != null && (d.mission.grade == null || d.mission.dimension == null
                 || com.jjkmod.core.mission.Missions.Grade.byId(d.mission.grade).isEmpty())) d.mission = null;
+        if (d.guaranteedSpin != null && d.guaranteedSpin.isBlank()) d.guaranteedSpin = null;
         d.mahoragaRejections = Math.max(0, d.mahoragaRejections);
         d.mahoragaBonus = Math.max(0, Math.min(100, d.mahoragaBonus));
         d.learned.remove(null);

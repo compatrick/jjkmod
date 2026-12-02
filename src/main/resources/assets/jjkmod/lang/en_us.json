@@ -450,5 +450,10 @@
   "jjkmod.command.mahoraga_get": "%s: Divine Adaptation %s, patience %s, bonus %s%%",
   "jjkmod.command.done": "Done",
   "jjkmod.command.setting": "%s set to %s",
-  "jjkmod.command.structure": "Placed %s"
+  "jjkmod.command.structure": "Placed %s",
+  "jjkmod.command.spinner_guaranteed": "%s's next spin will be %s",
+  "jjkmod.command.spinner_cleared": "%s's next spin is random again",
+  "jjkmod.command.spinner_get": "%s: next spin %s",
+  "jjkmod.command.spinner_unknown": "Unknown innate: %s",
+  "jjkmod.command.spinner_not_spinnable": "%s can't come from the spinner (it has its own unlock: finger, ritual, challenge or Divine Token)"
 }

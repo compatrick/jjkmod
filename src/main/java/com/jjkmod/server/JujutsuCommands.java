@@ -46,6 +46,30 @@ public final class JujutsuCommands {
                         .then(Commands.literal("reset")
                                 .then(Commands.argument("targets", EntityArgument.players())
                                         .executes(c -> vesselReset(c.getSource(), EntityArgument.getPlayers(c, "targets"))))))
+                .then(Commands.literal("spinner")
+                        // Admin override: the next spin lands on this innate (one use, audit-logged).
+                        .then(Commands.literal("guarantee")
+                                .then(Commands.argument("targets", EntityArgument.players())
+                                        .then(Commands.argument("innate", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
+                                                .suggests((ctx, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                                                        ServerProgression.SERVICE.roster().all().stream()
+                                                                .filter(com.jjkmod.core.innate.Innate::spinnable)
+                                                                .map(com.jjkmod.core.innate.Innate::id), b))
+                                                .executes(c -> guarantee(c.getSource(), EntityArgument.getPlayers(c, "targets"),
+                                                        com.mojang.brigadier.arguments.StringArgumentType.getString(c, "innate").trim())))))
+                        .then(Commands.literal("clear")
+                                .then(Commands.argument("targets", EntityArgument.players())
+                                        .executes(c -> guarantee(c.getSource(), EntityArgument.getPlayers(c, "targets"), null))))
+                        .then(Commands.literal("get")
+                                .then(Commands.argument("targets", EntityArgument.players())
+                                        .executes(c -> {
+                                            for (ServerPlayer p : EntityArgument.getPlayers(c, "targets")) {
+                                                String g = ServerProgression.data(p).guaranteedSpin;
+                                                c.getSource().sendSuccess(() -> Component.translatable("jjkmod.command.spinner_get",
+                                                        p.getDisplayName(), g == null ? "-" : g), false);
+                                            }
+                                            return 1;
+                                        }))))
                 .then(Commands.literal("mahoraga")
                         // Spec 6: /jujutsu mahoraga chance <0-100>|default, creative_chance, get, reset (audit-logged).
                         .then(Commands.literal("chance")
@@ -95,6 +119,29 @@ public final class JujutsuCommands {
                         .then(Commands.literal("fill")
                                 .then(Commands.argument("targets", EntityArgument.players())
                                         .executes(c -> fill(c.getSource(), EntityArgument.getPlayers(c, "targets")))))));
+    }
+
+    private static int guarantee(CommandSourceStack src, Collection<ServerPlayer> players, String innate) {
+        if (innate != null && !innate.contains(":")) innate = "jjkmod:" + innate; // allow "limitless"
+        for (ServerPlayer p : players) {
+            ProgressionData d = ServerProgression.data(p);
+            if (innate == null) {
+                d.guaranteedSpin = null;
+            } else {
+                var r = ServerProgression.SERVICE.guaranteeNextSpin(d, innate);
+                if (r != com.jjkmod.core.spin.ProgressionService.GuaranteeResult.OK) {
+                    src.sendFailure(Component.translatable("jjkmod.command.spinner_" + r.name().toLowerCase(), innate));
+                    return 0;
+                }
+            }
+            JjkMod.LOGGER.warn("[AUDIT] {} set the next spin of {} to {}", src.getTextName(), p.getGameProfile().name(),
+                    innate == null ? "random" : innate);
+            final String shown = innate;
+            src.sendSuccess(() -> shown == null
+                    ? Component.translatable("jjkmod.command.spinner_cleared", p.getDisplayName())
+                    : Component.translatable("jjkmod.command.spinner_guaranteed", p.getDisplayName(), shown), true);
+        }
+        return players.size();
     }
 
     private static int mahoragaChance(CommandSourceStack src, Integer percent, boolean creative) {

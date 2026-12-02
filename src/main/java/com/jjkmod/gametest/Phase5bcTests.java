@@ -187,7 +187,10 @@ final class Phase5bcTests {
         h.assertTrue(ServerTechniques.castAs(p, ServerTechniques.RCT, SURVIVAL) == com.jjkmod.core.technique.TechniqueService.CastCheck.OK, "RCT lesson cast refused");
         h.assertTrue(c.stage() == TojiChallenge.Stage.FIGHT && !toji.isNoAi(), "fight didn't start");
         // A huge hit can't kill him: it stops at half health and starts the scripted moment.
-        toji.hurtServer(h.getLevel(), h.getLevel().damageSources().playerAttack(p), 100000f);
+        for (int i = 0; i < 40 && c.stage() == TojiChallenge.Stage.FIGHT; i++) {
+            toji.invulnerableTime = 0;
+            toji.hurtServer(h.getLevel(), h.getLevel().damageSources().playerAttack(p), 100000f); // he may dodge: try again
+        }
         h.assertTrue(toji.isAlive(), "Toji died before the finisher");
         h.assertTrue(c.stage() == TojiChallenge.Stage.NEAR_DEATH, "near-death moment didn't start (stage " + c.stage() + ", hp " + toji.getHealth() + ")");
         h.assertTrue(p.getHealth() <= 1.01f, "scripted hit should leave half a heart");
@@ -314,5 +317,34 @@ final class Phase5bcTests {
                 com.jjkmod.server.ServerSettings.get().purpleTerrain = null;
             }
         });
+    }
+
+    /** /jujutsu spinner guarantee: the real command, then a real server spin. */
+    static void spinnerGuaranteeCommand(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        ProgressionData d = p.getData(ModAttachments.PROGRESSION);
+        var server = h.getLevel().getServer();
+        // Run as the player (every mock player shares one name, so select with @s).
+        var src = p.createCommandSourceStack().withPermission(net.minecraft.server.permissions.LevelBasedPermissionSet.OWNER).withSuppressedOutput();
+        String who = "@s";
+        java.util.function.Function<String, String> run = cmd -> {
+            try {
+                server.getCommands().getDispatcher().execute(cmd, src);
+                return null;
+            } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+                return e.getMessage();
+            }
+        };
+        run.apply("jujutsu spinner guarantee " + who + " jjkmod:fox_spirit");
+        h.assertTrue(d.guaranteedSpin == null, "a non-spinnable innate was accepted");
+        String err = run.apply("jujutsu spinner guarantee " + who + " limitless");
+        h.assertTrue("jjkmod:limitless".equals(d.guaranteedSpin), "guarantee not set: " + d.guaranteedSpin + " (" + err + ")");
+        var out = com.jjkmod.server.ServerProgression.spin(p, false, () -> 0.999);
+        h.assertTrue(out.innate().id().equals("jjkmod:limitless") && d.owned.contains("jjkmod:limitless"), "spin ignored the guarantee");
+        h.assertTrue(d.guaranteedSpin == null, "guarantee not consumed");
+        run.apply("jujutsu spinner guarantee " + who + " limitless");
+        err = run.apply("jujutsu spinner clear " + who);
+        h.assertTrue(d.guaranteedSpin == null, "clear didn't clear (" + err + ")");
+        h.succeed();
     }
 }

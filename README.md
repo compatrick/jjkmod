@@ -41,7 +41,10 @@ collectible innate techniques. It plays with keyboard/mouse, and with VR control
 | Hand Sign Guide | Pause menu → *Hand Sign Guide* (top-left) | same |
 
 Admin commands (gamemaster permission, audit-logged): `/jujutsu progression get|reset <players>`,
-`/jujutsu energy fill <players>`.
+`/jujutsu energy fill <players>`, `/jujutsu spinner guarantee <players> <innate>` (next spin lands on that innate, once),
+`/jujutsu spinner clear|get <players>`, `/jujutsu vessel chance|get|reset`, `/jujutsu mahoraga chance|creative_chance|get|reset`,
+`/jujutsu purple creative_radius|terrain|blocks_per_tick`, `/jujutsu missions enabled|cancel`, `/jujutsu challenge end <players>`,
+`/jujutsu structure <kind>`.
 
 ## Develop
 Requirements: Java 21 (Gradle is pinned to it via `gradle/gradle-daemon-jvm.properties`).

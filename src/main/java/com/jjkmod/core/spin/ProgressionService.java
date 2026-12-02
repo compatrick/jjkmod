@@ -31,18 +31,40 @@ public final class ProgressionService {
         public Innate innate() { return roll.innate(); }
     }
 
+    public enum GuaranteeResult { OK, UNKNOWN, NOT_SPINNABLE }
+
+    /**
+     * Admin override: the player's next spin (in whichever mode they spin) lands on {@code id}. One use, then normal
+     * odds resume. Only spinnable innates: Calamity/Divine/challenge innates keep their own unlock routes.
+     */
+    public GuaranteeResult guaranteeNextSpin(ProgressionData d, String id) {
+        Optional<Innate> i = roster.get(id);
+        if (i.isEmpty()) return GuaranteeResult.UNKNOWN;
+        if (!i.get().spinnable()) return GuaranteeResult.NOT_SPINNABLE;
+        d.guaranteedSpin = id;
+        return GuaranteeResult.OK;
+    }
+
+    /** The roll for the next spin: the pending guarantee (consumed) or a normal random roll. */
+    private Spinner.Roll nextRoll(ProgressionData d, int pity, Rng rng) {
+        Innate forced = roster.get(d.guaranteedSpin).filter(Innate::spinnable).orElse(null);
+        d.guaranteedSpin = null;
+        if (forced != null) return new Spinner.Roll(forced, pity + 1, false, false);
+        return spinner.roll(pity, d.pityTarget, rng);
+    }
+
     /** Unlimited free spin (spec section 3). Creative spins only affect creative test state. */
     public SpinOutcome spin(ProgressionData d, boolean creative, Rng rng) {
         if (creative) {
             int before = d.creativePity;
-            Spinner.Roll roll = spinner.roll(before, d.pityTarget, rng);
+            Spinner.Roll roll = nextRoll(d, before, rng);
             d.creativePity = roll.grade() == Grade.SPECIAL ? 0 : before + 1;
             d.creativeSpins++;
             boolean isNew = !d.owned.contains(roll.innate().id()) && d.creativeOwned.add(roll.innate().id());
             return new SpinOutcome(roll, isNew, true, before, d.creativePity);
         }
         int before = d.pity;
-        Spinner.Roll roll = spinner.roll(before, d.pityTarget, rng);
+        Spinner.Roll roll = nextRoll(d, before, rng);
         d.pity = roll.grade() == Grade.SPECIAL ? 0 : before + 1;
         d.spins++;
         String id = roll.innate().id();
