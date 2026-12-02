@@ -13,6 +13,14 @@ public final class BodyZones {
     public static final double FACE_RADIUS = 0.09;
 
     public static Zone classify(Vec3d hand, Vec3d head, double headYaw, double scale) {
+        return classify(hand, head, headYaw, scale, scale);
+    }
+
+    /**
+     * @param scale      body (height) scale: vertical and sideways distances, face targets
+     * @param reachScale arm-length scale: how far forward chest/waist/front reach (short arms reach less far)
+     */
+    public static Zone classify(Vec3d hand, Vec3d head, double headYaw, double scale, double reachScale) {
         Vec3d fwd = Vec3d.forwardFromYaw(headYaw);
         Vec3d right = Vec3d.rightFromYaw(headYaw);
         Vec3d rel = hand.sub(head);
@@ -35,15 +43,16 @@ public final class BodyZones {
         if ((d = hand.distanceTo(templeR)) <= radius && d < bestDist) { best = Zone.TEMPLE; bestDist = d; }
         if (best != null) return best;
 
-        if (u >= -0.55 * scale && u < -0.18 * scale && f >= -0.05 * scale && f <= 0.45 * scale
+        double fs = reachScale;
+        if (u >= -0.55 * scale && u < -0.18 * scale && f >= -0.05 * fs && f <= 0.45 * fs
                 && Math.abs(r) <= 0.35 * scale) {
             return Zone.CHEST;
         }
-        if (u >= -0.95 * scale && u < -0.55 * scale && f >= -0.15 * scale && f <= 0.6 * scale
+        if (u >= -0.95 * scale && u < -0.55 * scale && f >= -0.15 * fs && f <= 0.6 * fs
                 && Math.abs(r) <= 0.5 * scale) {
             return Zone.WAIST;
         }
-        if (f > 0.2 * scale && u >= -0.55 * scale && u <= 0.35 * scale) {
+        if (f > 0.2 * fs && u >= -0.55 * scale && u <= 0.35 * scale) {
             return Zone.FRONT;
         }
         return Zone.NONE;

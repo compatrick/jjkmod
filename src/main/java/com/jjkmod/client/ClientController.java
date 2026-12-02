@@ -485,6 +485,14 @@ public final class ClientController {
         store.saveCalibration(profile);
     }
 
+    /** Arm length (menu): Short / Medium / Long, or whatever calibration measured. Saved with the profile. */
+    public void cycleArmLength() {
+        double r = profile.reach;
+        profile.reach = r < 0.55 ? CalibrationProfile.REACH_MEDIUM : r < 0.72 ? CalibrationProfile.REACH_LONG : CalibrationProfile.REACH_SHORT;
+        store.saveCalibration(profile);
+        recognizer.reset(lastFrame);
+    }
+
     /** Dominant hand is a setting (calibration no longer asks): it decides which hand walks and which turns. */
     public void toggleDominantHand() {
         profile.dominantHand = profile.dominantHand.opposite();

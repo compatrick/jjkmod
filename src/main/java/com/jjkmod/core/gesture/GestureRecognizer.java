@@ -266,8 +266,9 @@ public final class GestureRecognizer {
 
     private boolean twoHandDistanceOk(GestureDefinition g, InputFrame f) {
         double d = f.left().position().distanceTo(f.right().position());
-        if (!Double.isNaN(g.maxHandDistance()) && d > g.maxHandDistance() * profile.bodyScale()) return false;
-        return Double.isNaN(g.minHandDistance()) || d >= g.minHandDistance() * profile.bodyScale();
+        // Hand spans follow the arms (short arms hold hands closer together).
+        if (!Double.isNaN(g.maxHandDistance()) && d > g.maxHandDistance() * Math.max(1.0, profile.reachScale())) return false;
+        return Double.isNaN(g.minHandDistance()) || d >= g.minHandDistance() * profile.reachScale();
     }
 
     private static EnumSet<HandSide> handsUsed(GestureDefinition g, HandSide primary, HandSide dom) {

@@ -106,7 +106,7 @@ public final class GestureDebug {
     }
 
     private static String zone(CalibrationProfile p, InputFrame frame, HandFrame h) {
-        return h.tracked() ? BodyZones.classify(h.position(), frame.headPosition(), frame.headYaw(), p.bodyScale()).name() : "-";
+        return h.tracked() ? BodyZones.classify(h.position(), frame.headPosition(), frame.headYaw(), p.bodyScale(), p.reachScale()).name() : "-";
     }
 
     private static String palm(InputFrame frame, HandFrame h) {

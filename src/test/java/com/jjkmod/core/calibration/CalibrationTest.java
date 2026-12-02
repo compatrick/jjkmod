@@ -60,7 +60,7 @@ class CalibrationTest {
         // Hand not yet forward: no progress.
         s.feed(frame(head, HandFrame.UNTRACKED, hand(new Vec3d(-0.2, 1.2, 0.1), 0.5)));
         assertEquals(0, s.stepProgress());
-        for (int i = 0; i < CalibrationSession.REACH_TICKS; i++) {
+        for (int i = 0; i <= CalibrationSession.REACH_TICKS; i++) { // the first tick in position is still "arriving"
             s.feed(frame(head, HandFrame.UNTRACKED, hand(new Vec3d(-0.1, 1.5, 0.7), 0.5)));
         }
         assertEquals(OPEN_HANDS, s.step());
@@ -303,5 +303,37 @@ class CalibrationTest {
         CalibrationSession t = atHands();
         for (int i = 0; i < CalibrationSession.STUCK_TICKS; i++) t.feed(frame(new Vec3d(0, 1.6, 0), HandFrame.UNTRACKED, HandFrame.UNTRACKED));
         assertTrue(t.seemsStuck(), "after 30 s the HUD suggests skipping");
+    }
+
+    // ---------------------------------------------------------------- short arms (user request, D-073)
+
+    @Test
+    void shortArmsCanCompleteTheReachStep() {
+        CalibrationSession s = new CalibrationSession(FULL, new CalibrationProfile());
+        Vec3d head = new Vec3d(0, 1.37, 0);
+        for (int i = 0; i < CalibrationSession.HEIGHT_TICKS; i++) s.feed(frame(head, HandFrame.UNTRACKED, HandFrame.UNTRACKED));
+        // A comfortable short reach: 25 cm in front of the face.
+        for (int i = 0; i <= CalibrationSession.REACH_TICKS; i++) s.feed(frame(head, HandFrame.UNTRACKED, hand(new Vec3d(-0.1, 1.25, 0.25), 0.5)));
+        assertEquals(OPEN_HANDS, s.step(), "a 25 cm reach must be enough");
+        s.skipStep();
+        CalibrationProfile p = s.result();
+        assertTrue(p.reach < 0.35, "measured reach " + p.reach);
+        assertEquals(0.5, p.reachScale(), 1e-9, "very short arms clamp at half scale");
+    }
+
+    @Test
+    void shortArmsMakeFrontZoneAndPushSpeedsEasier() {
+        CalibrationProfile shortArms = new CalibrationProfile();
+        shortArms.reach = CalibrationProfile.REACH_SHORT;
+        CalibrationProfile average = new CalibrationProfile();
+        Vec3d head = new Vec3d(0, 1.6, 0);
+        Vec3d hand = new Vec3d(0, 1.3, 0.35); // chest height, 35 cm forward: a full reach for short arms
+        assertEquals(com.jjkmod.core.gesture.Zone.FRONT,
+                com.jjkmod.core.gesture.BodyZones.classify(hand, head, 0, shortArms.bodyScale(), shortArms.reachScale()),
+                "short arms: a 35 cm reach already counts as in front");
+        assertEquals(com.jjkmod.core.gesture.Zone.CHEST,
+                com.jjkmod.core.gesture.BodyZones.classify(hand, head, 0, average.bodyScale(), average.reachScale()),
+                "average arms: the same point is still the chest");
+        assertTrue(shortArms.reachScale() < average.reachScale(), "push/lift speed thresholds scale down with short arms");
     }
 }

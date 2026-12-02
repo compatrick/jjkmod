@@ -63,6 +63,17 @@ public final class CalibrationProfile {
      * Scale applied to all zone distances so geometry fits the player's body. Standing players scale by eye
      * height; seated players' eye height says little about torso size, so they scale by measured reach.
      */
+    /**
+     * Arm-length scale (measured reach / reference): forward distances, sign motion speeds and two-hand spans
+     * follow the arms, not the height, so players with short arms can make every sign (D-073).
+     */
+    public double reachScale() {
+        return Math.max(0.5, Math.min(1.3, reach / REFERENCE_REACH));
+    }
+
+    /** Arm-length presets for the menu (metres of comfortable forward reach). */
+    public static final double REACH_SHORT = 0.45, REACH_MEDIUM = 0.65, REACH_LONG = 0.80;
+
     public double bodyScale() {
         double s = seated ? reach / REFERENCE_REACH : eyeHeight / REFERENCE_EYE_HEIGHT;
         return Math.max(0.4, Math.min(1.6, s));

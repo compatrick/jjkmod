@@ -523,5 +523,8 @@
   "jjkmod.menu.calibration_skip": "Skip this calibration step",
   "jjkmod.calibration.stuck_hint": "Stuck? Open the Jujutsu Menu (R / Grip) and press Skip this calibration step.",
   "jjkmod.menu.hand_right": "Dominant hand: Right",
-  "jjkmod.menu.hand_left": "Dominant hand: Left"
+  "jjkmod.menu.hand_left": "Dominant hand: Left",
+  "jjkmod.menu.arms_short": "Arms: short (%s cm)",
+  "jjkmod.menu.arms_medium": "Arms: medium (%s cm)",
+  "jjkmod.menu.arms_long": "Arms: long (%s cm)"
 }

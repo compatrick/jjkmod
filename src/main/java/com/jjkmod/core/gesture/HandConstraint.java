@@ -71,19 +71,20 @@ public final class HandConstraint {
             }
         }
 
-        if (zone != Zone.ANY && BodyZones.classify(hand.position(), head, headYaw, p.bodyScale()) != zone) return false;
+        if (zone != Zone.ANY && BodyZones.classify(hand.position(), head, headYaw, p.bodyScale(), p.reachScale()) != zone) return false;
 
         Vec3d fwd = Vec3d.forwardFromYaw(headYaw);
         if (palm != PalmDirection.ANY && PalmDirection.classify(hand.palmNormal(), fwd) != palm) return false;
 
         Vec3d v = hand.velocity();
+        double min = minSpeed * p.reachScale(); // shorter arms move the hand more slowly for the same effort
         return switch (motion) {
             case ANY -> true;
             case STILL -> v.length() <= maxSpeed;
-            case UP -> v.y() >= minSpeed;
-            case DOWN -> -v.y() >= minSpeed;
-            case LATERAL -> Math.abs(v.dot(Vec3d.rightFromYaw(headYaw))) >= minSpeed;
-            case FORWARD -> v.dot(fwd) >= minSpeed;
+            case UP -> v.y() >= min;
+            case DOWN -> -v.y() >= min;
+            case LATERAL -> Math.abs(v.dot(Vec3d.rightFromYaw(headYaw))) >= min;
+            case FORWARD -> v.dot(fwd) >= min;
         };
     }
 
@@ -115,7 +116,7 @@ public final class HandConstraint {
             out.add(new Check(pinch == NO_PINCH ? "No fingertips pinched" : "Thumb pinching " + cap(pinch.name()), ok));
         }
         if (zone != Zone.ANY) {
-            Zone actual = BodyZones.classify(hand.position(), head, headYaw, p.bodyScale());
+            Zone actual = BodyZones.classify(hand.position(), head, headYaw, p.bodyScale(), p.reachScale());
             out.add(new Check("Hand near " + zone.name().toLowerCase(java.util.Locale.ROOT), tracked && actual == zone));
         }
         Vec3d fwd = Vec3d.forwardFromYaw(headYaw);
@@ -125,12 +126,13 @@ public final class HandConstraint {
         }
         if (motion != MotionKind.ANY) {
             Vec3d v = hand.velocity();
+            double min = minSpeed * p.reachScale();
             boolean ok = tracked && switch (motion) {
                 case STILL -> v.length() <= maxSpeed;
-                case UP -> v.y() >= minSpeed;
-                case DOWN -> -v.y() >= minSpeed;
-                case LATERAL -> Math.abs(v.dot(Vec3d.rightFromYaw(headYaw))) >= minSpeed;
-                case FORWARD -> v.dot(fwd) >= minSpeed;
+                case UP -> v.y() >= min;
+                case DOWN -> -v.y() >= min;
+                case LATERAL -> Math.abs(v.dot(Vec3d.rightFromYaw(headYaw))) >= min;
+                case FORWARD -> v.dot(fwd) >= min;
                 case ANY -> true;
             };
             out.add(new Check(describeMotion(), ok));

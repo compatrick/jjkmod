@@ -34,8 +34,13 @@ public final class CalibrationSession {
     public static final int MAX_HAND_RETRIES = 2;
     /** After this long without finishing a sampling step, the HUD suggests skipping it (30 s). */
     public static final int STUCK_TICKS = 600;
-    /** Forward distance (m) the hand must be from the head before reach sampling starts. */
-    public static final double REACH_START = 0.35;
+    /**
+     * Forward distance (m) from the head that counts as "reaching" (low, so short arms qualify; D-073). The measured
+     * reach is wherever the player comfortably holds the hand still.
+     */
+    public static final double REACH_START = 0.15;
+    /** Hand movement (m/tick) above which the reach isn't being held still. */
+    public static final double STEADY_HAND = 0.03;
 
     private final CalibrationProfile profile;
     private final List<Step> steps = new ArrayList<>();
@@ -44,6 +49,7 @@ public final class CalibrationSession {
     private double accum = 0;
     private double best = 0;
     private Vec3d lastHead;
+    private Vec3d lastHand;
     private final double[][] curlSum = new double[2][5];
     private String error;
     private int handRetries;
@@ -202,8 +208,11 @@ public final class CalibrationSession {
             return;
         }
         double fwd = hand.position().sub(f.headPosition()).dot(f.headForward());
-        if (fwd < REACH_START) {
+        boolean steadyHand = lastHand == null || hand.position().distanceTo(lastHand) <= STEADY_HAND;
+        lastHand = hand.position();
+        if (fwd < REACH_START || !steadyHand) {
             samples = 0;
+            best = 0;
             return;
         }
         best = Math.max(best, hand.position().distanceTo(f.headPosition()));
@@ -324,6 +333,7 @@ public final class CalibrationSession {
         accum = 0;
         best = 0;
         lastHead = null;
+        lastHand = null;
         error = null;
         clearCurls();
     }
