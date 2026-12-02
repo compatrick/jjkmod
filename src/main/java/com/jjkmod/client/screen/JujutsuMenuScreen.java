@@ -128,6 +128,11 @@ public final class JujutsuMenuScreen extends Screen {
             b.setMessage(crouchLabel(c));
         }).bounds(cx + 102, y, 98, 20).build());
         y += step;
+        if (com.jjkmod.client.ClientProgression.data().hardcoreOffer) {
+            // The qualifying ending was closed early: the offer waits here (only after the reveal).
+            addRenderableWidget(Button.builder(Component.translatable("jjkmod.hardcore.offer_button"),
+                    b -> minecraft.setScreen(new JujutsuCreditsScreen(true, true))).bounds(cx, height / 2 - 70 - 3 * step, 200, 20).build());
+        }
         addRenderableWidget(Button.builder(Component.translatable("jjkmod.god.progress_button"),
                 b -> minecraft.setScreen(new GodProgressScreen(this))).bounds(cx + 206, height / 2 + 104, 110, 20).build());
         addRenderableWidget(Button.builder(armLabel(c), b -> {

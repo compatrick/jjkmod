@@ -548,5 +548,9 @@
   "item.jjkmod.fox_charm.desc": "Use to awaken Fox Spirit permanently.",
   "jjkmod.fox.charm_owned": "You already have Fox Spirit.",
   "jjkmod.fox.charm_creative": "Creative already has Fox Spirit to test (Awaken in the collection). The charm was not used.",
-  "jjkmod.fox.charm_unlocked": "The fox answers your call: Fox Spirit unlocked!"
+  "jjkmod.fox.charm_unlocked": "The fox answers your call: Fox Spirit unlocked!",
+  "jjkmod.hardcore.unlocked": "Hardcore unlocked. Create a new Hardcore world to begin: you start fresh, and death is permanent.",
+  "jjkmod.hardcore.save_failed": "Couldn't save the Hardcore unlock (the eligibility file is unreadable). Nothing was lost; try again later.",
+  "jjkmod.hardcore.no_creative": "There is no Creative in Hardcore. Even gods have only one life.",
+  "jjkmod.hardcore.offer_button": "A voice is waiting for your answer"
 }

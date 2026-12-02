@@ -45,16 +45,23 @@ public final class ProgressionService {
         return GuaranteeResult.OK;
     }
 
+    private boolean rollingCreative;
+
     /** The roll for the next spin: the pending guarantee (consumed) or a normal random roll. */
     private Spinner.Roll nextRoll(ProgressionData d, int pity, Rng rng) {
         Innate forced = roster.get(d.guaranteedSpin).filter(Innate::spinnable).orElse(null);
         d.guaranteedSpin = null;
-        if (forced != null) return new Spinner.Roll(forced, pity + 1, false, false);
+        if (forced != null) {
+            // An admin-chosen result is not earned: the profile can no longer qualify for Hardcore (spec 16).
+            if (!rollingCreative) d.adminAssisted = true;
+            return new Spinner.Roll(forced, pity + 1, false, false);
+        }
         return spinner.roll(pity, d.pityTarget, rng);
     }
 
     /** Unlimited free spin (spec section 3). Creative spins only affect creative test state. */
     public SpinOutcome spin(ProgressionData d, boolean creative, Rng rng) {
+        rollingCreative = creative;
         if (creative) {
             int before = d.creativePity;
             Spinner.Roll roll = nextRoll(d, before, rng);

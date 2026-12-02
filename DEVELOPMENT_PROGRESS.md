@@ -19,7 +19,8 @@ been verified on a headset, and no Phase 2–4 screen has been opened in a live 
 | 5c | Toji challenge, 200% Hollow Purple, Mahoraga ritual | **Done. Automated tests pass; in-game playtest needed.** |
 | 6 | Domains, clashes, Simple Domain protection, Throne of Eternity and the Divine Sword | **Done. Automated tests pass; in-game playtest needed.** |
 | 7 | God of Jujutsu unlock and powers, Full God, Fox Charm, Divine/Mortal Ascension | **Done. Automated tests pass; in-game playtest needed.** |
-| 8–10 | Hardcore and credits … release | Not started |
+| 8 | Secret Hardcore: Dragon verdict, credits, eligibility outside worlds, hidden option, no Creative escape | **Done. Automated tests pass; in-game playtest needed.** |
+| 9–10 | Models/effects/sound … release | Not started |
 
 ## Phase 4 checklist
 

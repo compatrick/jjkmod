@@ -17,8 +17,9 @@ public final class ProgressionData {
     /** v1: Phase 2 collection/energy. v2: universal techniques. v3: abilities, forms, restriction, God channel.
      *  v4: Heavenly Restriction unlocked by its scroll. v5: Sukuna's Vessel timers.
      *  v6: Mahoraga ritual and missions. v7: admin-guaranteed next spin.
-     *  v8: Creative test finger count. v9: God Ascension. */
-    public static final int SCHEMA_VERSION = 9;
+     *  v8: Creative test finger count. v9: God Ascension.
+     *  v10: Hardcore offer and admin-assisted flag. */
+    public static final int SCHEMA_VERSION = 10;
 
     public int schemaVersion = SCHEMA_VERSION;
 
@@ -109,6 +110,12 @@ public final class ProgressionData {
     /** 21st-finger Ascension as God: "divine" (Survival) or "mortal" (Hardcore). Never stacks. Null = none. */
     public String ascension;
 
+    // ---- v10 (Phase 8)
+    /** An admin command granted progress (e.g. a guaranteed spin): this profile can never qualify for Hardcore. */
+    public boolean adminAssisted;
+    /** A qualifying Dragon win is waiting for the player to accept the Hardcore unlock. */
+    public boolean hardcoreOffer;
+
     public ProgressionData copy() {
         ProgressionData c = new ProgressionData();
         c.schemaVersion = schemaVersion;
@@ -149,6 +156,8 @@ public final class ProgressionData {
         c.guaranteedSpin = guaranteedSpin;
         c.creativeFingers = creativeFingers;
         c.ascension = ascension;
+        c.adminAssisted = adminAssisted;
+        c.hardcoreOffer = hardcoreOffer;
         return c;
     }
 }

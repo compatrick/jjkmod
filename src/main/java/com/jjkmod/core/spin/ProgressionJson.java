@@ -85,6 +85,9 @@ public final class ProgressionJson {
         if (v < 9) {
             v = 9; // v8 -> v9: nobody has ascended yet
         }
+        if (v < 10) {
+            v = 10; // v9 -> v10: no admin assistance recorded, no pending offer
+        }
         o.addProperty("schemaVersion", v);
     }
 

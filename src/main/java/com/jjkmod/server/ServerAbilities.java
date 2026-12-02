@@ -216,6 +216,7 @@ public final class ServerAbilities {
             case "purple200" -> { if (!ServerToji.interceptCast(p, "purple200")) ServerPurple.trigger(p, false); }
             case "mission_accept" -> ServerMissions.accept(p, arg);
             case "mission_cancel" -> ServerMissions.cancel(p);
+            case "hardcore_accept" -> ServerHardcore.accept(p);
             case "innate_tutorial" -> TrainingManager.startInnate(p, SERVICE.activeInnate(d, creative));
             default -> { }
         }

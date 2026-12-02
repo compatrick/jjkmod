@@ -68,8 +68,14 @@ public final class ClientProgression {
         event.register(Payloads.ChallengeStatus.TYPE, (msg, ctx) -> com.jjkmod.client.ClientChallenge.update(msg));
         event.register(Payloads.MissionBoard.TYPE, (msg, ctx) ->
                 Minecraft.getInstance().setScreen(new com.jjkmod.client.screen.MissionBoardScreen(msg.data())));
-        event.register(Payloads.DivineScene.TYPE, (msg, ctx) -> Minecraft.getInstance().setScreen(
-                new com.jjkmod.client.screen.DivineTokenScreen(msg.kind())));
+        event.register(Payloads.DivineScene.TYPE, (msg, ctx) -> {
+            switch (msg.kind()) {
+                case "credits_win" -> Minecraft.getInstance().setScreen(new com.jjkmod.client.screen.JujutsuCreditsScreen(true));
+                case "credits_wait" -> Minecraft.getInstance().setScreen(new com.jjkmod.client.screen.JujutsuCreditsScreen(false));
+                case "hardcore_ok" -> { } // the chat line confirms it
+                default -> Minecraft.getInstance().setScreen(new com.jjkmod.client.screen.DivineTokenScreen(msg.kind()));
+            }
+        });
     }
 
     private static void onSync(Payloads.ProgressionSync msg, IPayloadContext ctx) {

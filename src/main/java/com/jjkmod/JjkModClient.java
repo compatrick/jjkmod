@@ -108,12 +108,27 @@ public class JjkModClient {
         com.jjkmod.client.ClientChallenge.clear();
     }
 
+    /** Hardcore eligibility of the local player (the same file the integrated server writes). */
+    public static boolean hardcoreUnlocked() {
+        var id = Minecraft.getInstance().getUser().getProfileId();
+        return id != null && new com.jjkmod.core.hardcore.EligibilityStore(com.jjkmod.server.ServerHardcore.file()).isEligible(id.toString());
+    }
+
     private static void onScreenInit(ScreenEvent.Init.Post event) {
         // Spec 2.1: the Hand Sign Guide is a permanent pause-menu entry.
         if (event.getScreen() instanceof PauseScreen pause) {
             event.addListener(Button.builder(Component.translatable("jjkmod.guide.title"),
                     b -> Minecraft.getInstance().setScreen(new HandSignGuideScreen(pause)))
                     .bounds(4, 4, 110, 20).build());
+        }
+        // Spec 16: Hardcore stays hidden until it is unlocked (eligibility lives outside any world). Choosing it on the
+        // Create World screen before then quietly falls back to Survival.
+        if (event.getScreen() instanceof net.minecraft.client.gui.screens.worldselection.CreateWorldScreen create && !hardcoreUnlocked()) {
+            create.getUiState().addListener(s -> {
+                if (s.getGameMode() == net.minecraft.client.gui.screens.worldselection.WorldCreationUiState.SelectedGameMode.HARDCORE) {
+                    s.setGameMode(net.minecraft.client.gui.screens.worldselection.WorldCreationUiState.SelectedGameMode.SURVIVAL);
+                }
+            });
         }
         // Spec 3: main-menu spinner. Spins are server-validated, so it picks a world and opens the spinner on join.
         if (event.getScreen() instanceof TitleScreen title) {

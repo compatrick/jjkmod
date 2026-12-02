@@ -104,6 +104,14 @@ public final class JjkGameTests {
         TESTS.put("god_mortal_ascension_hardcore", Phase7Tests::mortalAscensionHardcore);
         TESTS.put("god_creative_ascension_no_credit", Phase7Tests::creativeAscensionGivesNoCredit);
         TESTS.put("god_full_form_hardcore_cooldown", Phase7Tests::fullGodHardcoreCooldown);
+        TESTS.put("hardcore_dragon_win_unlock", h -> {
+            try {
+                Phase8Tests.dragonWinUnlocksHardcoreOnAccept(h);
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+        });
+        TESTS.put("hardcore_no_creative_escape", Phase8Tests::noCreativeEscapeInHardcore);
         MAX_TICKS.put("domain_sure_hit_and_simple_domain", 80);
         MAX_TICKS.put("domain_clash_higher_grade_wins", 100);
         MAX_TICKS.put("domain_tie_stability_fight", 100);
