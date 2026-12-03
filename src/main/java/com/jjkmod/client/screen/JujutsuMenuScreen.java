@@ -29,6 +29,19 @@ public final class JujutsuMenuScreen extends Screen {
                 b -> minecraft.setScreen(new SpinnerScreen(this))).bounds(cx, y - step, 98, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("jjkmod.menu.collection"),
                 b -> minecraft.setScreen(new CollectionScreen(this))).bounds(cx + 102, y - step, 98, 20).build());
+        // Phase 9: graphics preset (particle density only) and comfort.
+        addRenderableWidget(Button.builder(gfxLabel(), b -> {
+            com.jjkmod.client.JjkClientConfig.GRAPHICS_PRESET.set(com.jjkmod.client.JjkClientConfig.GRAPHICS_PRESET.get().next());
+            com.jjkmod.client.JjkClientConfig.SPEC.save();
+            com.jjkmod.client.JjkClientConfig.sendFxPrefs();
+            b.setMessage(gfxLabel());
+        }).bounds(cx - 112, y + step, 108, 20).build());
+        addRenderableWidget(Button.builder(flashLabel(), b -> {
+            com.jjkmod.client.JjkClientConfig.REDUCE_FLASHES.set(!com.jjkmod.client.JjkClientConfig.REDUCE_FLASHES.get());
+            com.jjkmod.client.JjkClientConfig.SPEC.save();
+            com.jjkmod.client.JjkClientConfig.sendFxPrefs();
+            b.setMessage(flashLabel());
+        }).bounds(cx - 112, y + 2 * step, 108, 20).build());
         // Hand tracking has no inventory button (Vivecraft binds it to a controller button): open it from here.
         // Pressing Minecraft's own inventory key opens the right screen for Survival and Creative alike.
         addRenderableWidget(Button.builder(Component.translatable("jjkmod.menu.inventory"), b -> {
@@ -163,6 +176,14 @@ public final class JujutsuMenuScreen extends Screen {
         y += step;
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
                 .bounds(cx, y, 200, 20).build());
+    }
+
+    private static Component gfxLabel() {
+        return Component.translatable("jjkmod.menu.gfx." + com.jjkmod.client.JjkClientConfig.GRAPHICS_PRESET.get().name().toLowerCase());
+    }
+
+    private static Component flashLabel() {
+        return Component.translatable(com.jjkmod.client.JjkClientConfig.REDUCE_FLASHES.get() ? "jjkmod.menu.flashes_reduced" : "jjkmod.menu.flashes_normal");
     }
 
     private static Component armLabel(ClientController c) {

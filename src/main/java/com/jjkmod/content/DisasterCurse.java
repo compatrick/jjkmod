@@ -112,7 +112,7 @@ public class DisasterCurse extends CursedSpirit {
         // Telegraphed ability resolving.
         if (telegraph > 0) {
             telegraph--;
-            if (telegraphAt != null) level.sendParticles(ParticleTypes.FLAME, telegraphAt.x, telegraphAt.y + 0.1, telegraphAt.z, 6, 1.2, 0, 1.2, 0);
+            if (telegraphAt != null) com.jjkmod.server.Fx.send(level, ParticleTypes.FLAME, telegraphAt.x, telegraphAt.y + 0.1, telegraphAt.z, 6, 1.2, 0, 1.2, 0);
             if (telegraph == 0) resolve(level, target);
             return;
         }
@@ -165,7 +165,7 @@ public class DisasterCurse extends CursedSpirit {
         if (kind == Kind.JOGO) {
             // Meteor: a fiery blast where it was marked; no terrain damage.
             level.explode(this, at.x, at.y, at.z, 2.5f, true, Level.ExplosionInteraction.NONE);
-            level.sendParticles(ParticleTypes.LAVA, at.x, at.y + 1, at.z, 30, 1.5, 1, 1.5, 0.1);
+            com.jjkmod.server.Fx.send(level, ParticleTypes.LAVA, at.x, at.y + 1, at.z, 30, 1.5, 1, 1.5, 0.1);
         } else if (kind == Kind.HANAMI && target != null && target.position().distanceTo(at) < 2.5) {
             target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 4));
             BlockPos base = target.blockPosition();
@@ -188,7 +188,7 @@ public class DisasterCurse extends CursedSpirit {
             var owner = Owners.get(this);
             if (owner != null) Owners.set(c, owner);
             level.addFreshEntity(c);
-            level.sendParticles(ParticleTypes.SOUL, c.getX(), c.getY() + 1, c.getZ(), 12, 0.3, 0.6, 0.3, 0.02);
+            com.jjkmod.server.Fx.send(level, ParticleTypes.SOUL, c.getX(), c.getY() + 1, c.getZ(), 12, 0.3, 0.6, 0.3, 0.02);
         }
     }
 

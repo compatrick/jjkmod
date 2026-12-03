@@ -137,7 +137,7 @@ public final class ServerToji {
         sessions.put(p.getUUID(), s);
         // The lesson: start hurt so the heal is visible. Never below 1 heart.
         p.setHealth(Math.max(2f, p.getMaxHealth() / 2f));
-        p.level().playSound(null, p.blockPosition(), SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 0.6f, 1.4f);
+        p.level().playSound(null, p.blockPosition(), com.jjkmod.registry.ModSounds.TOJI_ARRIVES.get(), SoundSource.HOSTILE, 0.6f, 1.4f);
         p.displayClientMessage(Component.translatable("jjkmod.toji.arrives"), false);
         p.displayClientMessage(Component.translatable("jjkmod.toji.tutorial"), false);
         JjkMod.LOGGER.info("{} started the Honored One challenge ({})", p.getGameProfile().name(), mode);
@@ -156,7 +156,7 @@ public final class ServerToji {
         TojiChallenge.Stage before = s.challenge.stage();
         if (!s.challenge.onRct(now(p))) return false;
         p.setHealth(p.getMaxHealth());
-        p.level().sendParticles(ParticleTypes.HEART, p.getX(), p.getY() + 1.6, p.getZ(), 8, 0.4, 0.4, 0.4, 0);
+        com.jjkmod.server.Fx.send(p.level(), ParticleTypes.HEART, p.getX(), p.getY() + 1.6, p.getZ(), 8, 0.4, 0.4, 0.4, 0);
         p.level().playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1f, 1.4f);
         TojiBoss toji = boss(s);
         if (before == TojiChallenge.Stage.TUTORIAL) {
@@ -165,7 +165,7 @@ public final class ServerToji {
         } else {
             p.displayClientMessage(Component.translatable("jjkmod.toji.awakening"), false);
             p.level().playSound(null, p.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.5f, 0.5f);
-            p.level().sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1, p.getZ(), 80, 0.6, 1.2, 0.6, 0.15);
+            com.jjkmod.server.Fx.send(p.level(), ParticleTypes.END_ROD, p.getX(), p.getY() + 1, p.getZ(), 80, 0.6, 1.2, 0.6, 0.15);
         }
         status(p, s);
         return true;
@@ -185,7 +185,7 @@ public final class ServerToji {
             // The scripted hit leaves half a heart; set directly, so no totem is used up and it can't kill (D-058).
             p.setHealth(1f);
             p.level().playSound(null, p.blockPosition(), SoundEvents.PLAYER_HURT_SWEET_BERRY_BUSH, SoundSource.PLAYERS, 1f, 0.5f);
-            p.level().sendParticles(ParticleTypes.DAMAGE_INDICATOR, p.getX(), p.getY() + 1, p.getZ(), 12, 0.3, 0.5, 0.3, 0.1);
+            com.jjkmod.server.Fx.send(p.level(), ParticleTypes.DAMAGE_INDICATOR, p.getX(), p.getY() + 1, p.getZ(), 12, 0.3, 0.5, 0.3, 0.1);
             p.displayClientMessage(Component.translatable("jjkmod.toji.near_death"), false);
             status(p, s);
         }
@@ -236,8 +236,8 @@ public final class ServerToji {
 
     private static void victory(ServerPlayer p, Session s, TojiBoss toji) {
         if (toji != null) {
-            s.level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, toji.getX(), toji.getY() + 1, toji.getZ(), 2, 0.5, 0.5, 0.5, 0);
-            s.level.sendParticles(ParticleTypes.WITCH, toji.getX(), toji.getY() + 1, toji.getZ(), 120, 1.5, 1.5, 1.5, 0.3);
+            com.jjkmod.server.Fx.send(s.level, ParticleTypes.EXPLOSION_EMITTER, toji.getX(), toji.getY() + 1, toji.getZ(), 2, 0.5, 0.5, 0.5, 0);
+            com.jjkmod.server.Fx.send(s.level, ParticleTypes.WITCH, toji.getX(), toji.getY() + 1, toji.getZ(), 120, 1.5, 1.5, 1.5, 0.3);
             toji.discard();
         }
         sessions.remove(p.getUUID());

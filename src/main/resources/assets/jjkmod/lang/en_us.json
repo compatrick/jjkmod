@@ -559,5 +559,19 @@
   "jjkmod.god.progress_creative": "Creative test progress: counts Creative unlocks, and is all lost when you leave Creative.",
   "jjkmod.channel.hand_main": "%s hand (dominant)",
   "jjkmod.channel.hand_off": "%s hand",
-  "jjkmod.channel.off_none": "Clear this hand"
+  "jjkmod.channel.off_none": "Clear this hand",
+  "jjkmod.menu.gfx.cinematic": "Graphics: Cinematic",
+  "jjkmod.menu.gfx.high": "Graphics: High",
+  "jjkmod.menu.gfx.balanced": "Graphics: Balanced",
+  "jjkmod.menu.gfx.performance": "Graphics: Performance",
+  "jjkmod.menu.flashes_normal": "Flashes: normal",
+  "jjkmod.menu.flashes_reduced": "Flashes: reduced",
+  "subtitles.jjkmod.domain_expand": "Domain expands",
+  "subtitles.jjkmod.domain_shatter": "Domain shatters",
+  "subtitles.jjkmod.purple_charge": "Hollow Purple charges",
+  "subtitles.jjkmod.purple_release": "Hollow Purple fires",
+  "subtitles.jjkmod.vessel_heartbeat": "Rejection heartbeat",
+  "subtitles.jjkmod.mahoraga_wheel": "Mahoraga's wheel turns",
+  "subtitles.jjkmod.toji_arrives": "Toji arrives",
+  "subtitles.jjkmod.god_awakens": "The God of Jujutsu awakens"
 }

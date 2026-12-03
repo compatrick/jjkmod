@@ -141,7 +141,7 @@ public final class ServerVessel {
             VesselRules.Rejection r = VesselRules.tick(d, now);
             if (r == VesselRules.Rejection.FAILED) failRejection(p, ServerProgression.energyMode(p));
             else if ((d.rejectionUntil - now) % 20 == 0) {
-                p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 1.5f, 1.2f);
+                p.level().playSound(null, p.getX(), p.getY(), p.getZ(), com.jjkmod.registry.ModSounds.VESSEL_HEARTBEAT.get(), SoundSource.PLAYERS, 1.5f, 1.2f);
             }
         }
         // Overload: normal Sukuna is forced until the timer runs out, even across death or relog.

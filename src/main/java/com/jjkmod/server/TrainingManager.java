@@ -350,7 +350,7 @@ public final class TrainingManager {
             p.level().playSound(null, dummy.getX(), dummy.getY(), dummy.getZ(), SoundEvents.EVOKER_PREPARE_ATTACK, SoundSource.HOSTILE, 0.6f, 1f);
         }
         if (t > 0 && t <= 30 && t % 5 == 0) {
-            p.level().sendParticles(ParticleTypes.ANGRY_VILLAGER, dummy.getX(), dummy.getY() + 2.2, dummy.getZ(), 1, 0.2, 0.1, 0.2, 0);
+            com.jjkmod.server.Fx.send(p.level(), ParticleTypes.ANGRY_VILLAGER, dummy.getX(), dummy.getY() + 2.2, dummy.getZ(), 1, 0.2, 0.1, 0.2, 0);
         }
         if (t <= 0) {
             // Defended: crouching/guarding, raising a shield, or stepping out of reach. Never any real damage.
@@ -364,7 +364,7 @@ public final class TrainingManager {
     private static void ring(ServerLevel level, Vec3 c, double r, net.minecraft.core.particles.SimpleParticleType type) {
         for (int i = 0; i < 32; i++) {
             double ang = i * Math.PI * 2 / 32;
-            level.sendParticles(type, c.x + Math.cos(ang) * r, c.y + 1.0, c.z + Math.sin(ang) * r, 1, 0, 0.2, 0, 0);
+            com.jjkmod.server.Fx.send(level, type, c.x + Math.cos(ang) * r, c.y + 1.0, c.z + Math.sin(ang) * r, 1, 0, 0.2, 0, 0);
         }
     }
 

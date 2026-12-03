@@ -20,7 +20,8 @@ been verified on a headset, and no Phase 2–4 screen has been opened in a live 
 | 6 | Domains, clashes, Simple Domain protection, Throne of Eternity and the Divine Sword | **Done. Automated tests pass; in-game playtest needed.** |
 | 7 | God of Jujutsu unlock and powers, Full God, Fox Charm, Divine/Mortal Ascension | **Done. Automated tests pass; in-game playtest needed.** |
 | 8 | Secret Hardcore: Dragon verdict, credits, eligibility outside worlds, hidden option, no Creative escape | **Done. Automated tests pass; in-game playtest needed.** |
-| 9–10 | Models/effects/sound … release | Not started |
+| 9 | Graphics presets, comfort (reduced flashes), original enemy skins, sound events with subtitles | **Partly done.** Code complete and tested; real 3D models, animations and voice lines need creator-supplied art and audio |
+| 10 | Multiplayer and release | Not started |
 
 ## Phase 4 checklist
 

@@ -21,7 +21,8 @@ public final class FormHud {
         if (d.rejectionUntil > 0 && mc.level != null) {
             // Red/black rejection warning with the already-taught extraction route (spec 5).
             long left = Math.max(0, d.rejectionUntil - mc.level.getGameTime());
-            boolean flash = (mc.level.getGameTime() / 5) % 2 == 0;
+            // Comfort: with reduced flashes the warning overlay is steady instead of flashing.
+            boolean flash = !JjkClientConfig.REDUCE_FLASHES.get() && (mc.level.getGameTime() / 5) % 2 == 0;
             g.fill(0, 0, g.guiWidth(), g.guiHeight(), flash ? 0x50300000 : 0x40000000);
             String route = switch (ClientController.get().mode()) {
                 case HAND_TRACKING -> "jjkmod.vessel.hud_hands";

@@ -125,7 +125,7 @@ public final class ServerPurple {
             }
         }
         charges.put(p.getUUID(), new Charge(tutorial, mode, now, tutorial ? Purple200.TUTORIAL_CHARGE_TICKS : Purple200.chargeTicks(mode)));
-        p.level().playSound(null, p.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.5f, 0.5f);
+        p.level().playSound(null, p.blockPosition(), com.jjkmod.registry.ModSounds.PURPLE_CHARGE.get(), SoundSource.PLAYERS, 1.5f, 0.5f);
         p.displayClientMessage(Component.translatable("jjkmod.purple.start"), true);
         return true;
     }
@@ -135,12 +135,12 @@ public final class ServerPurple {
         ServerLevel level = p.level();
         Vec3 from = p.getEyePosition();
         Vec3 dir = p.getLookAngle().normalize();
-        level.playSound(null, p.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 3f, 0.5f);
+        level.playSound(null, p.blockPosition(), com.jjkmod.registry.ModSounds.PURPLE_RELEASE.get(), SoundSource.PLAYERS, 3f, 0.5f);
         // The beam: a white core with a swirling purple shell.
         for (int i = 2; i < 80; i += 2) {
             Vec3 at = from.add(dir.scale(i));
-            level.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 3, 0.2, 0.2, 0.2, 0.01);
-            level.sendParticles(new DustParticleOptions(0x9B30FF, 2.5f), at.x, at.y, at.z, 6, 0.8, 0.8, 0.8, 0);
+            com.jjkmod.server.Fx.send(level, ParticleTypes.END_ROD, at.x, at.y, at.z, 3, 0.2, 0.2, 0.2, 0.01);
+            com.jjkmod.server.Fx.send(level, new DustParticleOptions(0x9B30FF, 2.5f), at.x, at.y, at.z, 6, 0.8, 0.8, 0.8, 0);
         }
         if (c.tutorial) {
             ServerToji.onFinisherRelease(p, from, dir);
@@ -164,9 +164,9 @@ public final class ServerPurple {
 
     /** Damage (respecting PvP) and the queued crater. */
     static void detonate(ServerPlayer p, ServerLevel level, Vec3 impact, int radius) {
-        level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, impact.x, impact.y, impact.z, 6, radius / 6.0, radius / 6.0, radius / 6.0, 0);
-        level.sendParticles(net.minecraft.core.particles.ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFFFFF), impact.x, impact.y, impact.z, 3, 0, 0, 0, 0);
-        level.sendParticles(new DustParticleOptions(0x9B30FF, 4f), impact.x, impact.y, impact.z, 400, radius / 3.0, radius / 3.0, radius / 3.0, 0);
+        com.jjkmod.server.Fx.send(level, ParticleTypes.EXPLOSION_EMITTER, impact.x, impact.y, impact.z, 6, radius / 6.0, radius / 6.0, radius / 6.0, 0);
+        com.jjkmod.server.Fx.send(level, net.minecraft.core.particles.ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFFFFF), impact.x, impact.y, impact.z, 3, 0, 0, 0, 0);
+        com.jjkmod.server.Fx.send(level, new DustParticleOptions(0x9B30FF, 4f), impact.x, impact.y, impact.z, 400, radius / 3.0, radius / 3.0, radius / 3.0, 0);
         level.playSound(null, BlockPos.containing(impact), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 6f, 0.4f);
         boolean pvp = level.isPvpAllowed();
         for (LivingEntity t : level.getEntitiesOfClass(LivingEntity.class, new AABB(BlockPos.containing(impact)).inflate(radius))) {
@@ -201,9 +201,9 @@ public final class ServerPurple {
                 if (now % 2 == 0) {
                     Vec3 right = p.getLookAngle().cross(new Vec3(0, 1, 0)).normalize().scale(0.6);
                     Vec3 hand = p.position().add(0, 1.2, 0).add(p.getLookAngle().scale(0.6));
-                    p.level().sendParticles(new DustParticleOptions(0x3060FF, 1.2f), hand.x - right.x, hand.y, hand.z - right.z, 2, 0.05, 0.05, 0.05, 0);
-                    p.level().sendParticles(new DustParticleOptions(0xFF3030, 1.2f), hand.x + right.x, hand.y, hand.z + right.z, 2, 0.05, 0.05, 0.05, 0);
-                    if (prog >= 1) p.level().sendParticles(new DustParticleOptions(0x9B30FF, 2f), hand.x, hand.y, hand.z, 4, 0.15, 0.15, 0.15, 0);
+                    com.jjkmod.server.Fx.send(p.level(), new DustParticleOptions(0x3060FF, 1.2f), hand.x - right.x, hand.y, hand.z - right.z, 2, 0.05, 0.05, 0.05, 0);
+                    com.jjkmod.server.Fx.send(p.level(), new DustParticleOptions(0xFF3030, 1.2f), hand.x + right.x, hand.y, hand.z + right.z, 2, 0.05, 0.05, 0.05, 0);
+                    if (prog >= 1) com.jjkmod.server.Fx.send(p.level(), new DustParticleOptions(0x9B30FF, 2f), hand.x, hand.y, hand.z, 4, 0.15, 0.15, 0.15, 0);
                 }
                 if (now % 5 == 0) PacketHelper.send(p, new Payloads.ChallengeStatus("purple", prog >= 1 ? "ready" : "charging", (int) Math.floor(prog * 100), 0));
             }

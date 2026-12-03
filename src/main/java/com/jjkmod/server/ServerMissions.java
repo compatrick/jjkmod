@@ -171,7 +171,7 @@ public final class ServerMissions {
             tag(v, p, id);
             level.addFreshEntity(v);
         }
-        level.sendParticles(ParticleTypes.SOUL, s.x, s.y + 1, s.z, 60, 4, 1, 4, 0.02);
+        com.jjkmod.server.Fx.send(level, ParticleTypes.SOUL, s.x, s.y + 1, s.z, 60, 4, 1, 4, 0.02);
         level.playSound(null, BlockPos.containing(s.x, s.y, s.z), SoundEvents.AMBIENT_CAVE.value(), SoundSource.HOSTILE, 2f, 0.7f);
         p.displayClientMessage(Component.translatable("jjkmod.mission.encounter." + g.kind), false);
         ServerProgression.sync(p);

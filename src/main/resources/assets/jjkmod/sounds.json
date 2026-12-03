@@ -1,0 +1,74 @@
+{
+    "domain_expand":  {
+                          "subtitle":  "subtitles.jjkmod.domain_expand",
+                          "sounds":  [
+                                         {
+                                             "name":  "minecraft:block.end_portal.spawn",
+                                             "type":  "event"
+                                         }
+                                     ]
+                      },
+    "domain_shatter":  {
+                           "subtitle":  "subtitles.jjkmod.domain_shatter",
+                           "sounds":  [
+                                          {
+                                              "name":  "minecraft:block.glass.break",
+                                              "type":  "event"
+                                          }
+                                      ]
+                       },
+    "purple_charge":  {
+                          "subtitle":  "subtitles.jjkmod.purple_charge",
+                          "sounds":  [
+                                         {
+                                             "name":  "minecraft:block.beacon.activate",
+                                             "type":  "event"
+                                         }
+                                     ]
+                      },
+    "purple_release":  {
+                           "subtitle":  "subtitles.jjkmod.purple_release",
+                           "sounds":  [
+                                          {
+                                              "name":  "minecraft:entity.warden.sonic_boom",
+                                              "type":  "event"
+                                          }
+                                      ]
+                       },
+    "vessel_heartbeat":  {
+                             "subtitle":  "subtitles.jjkmod.vessel_heartbeat",
+                             "sounds":  [
+                                            {
+                                                "name":  "minecraft:entity.warden.heartbeat",
+                                                "type":  "event"
+                                            }
+                                        ]
+                         },
+    "mahoraga_wheel":  {
+                           "subtitle":  "subtitles.jjkmod.mahoraga_wheel",
+                           "sounds":  [
+                                          {
+                                              "name":  "minecraft:block.bell.use",
+                                              "type":  "event"
+                                          }
+                                      ]
+                       },
+    "toji_arrives":  {
+                         "subtitle":  "subtitles.jjkmod.toji_arrives",
+                         "sounds":  [
+                                        {
+                                            "name":  "minecraft:entity.wither.spawn",
+                                            "type":  "event"
+                                        }
+                                    ]
+                     },
+    "god_awakens":  {
+                        "subtitle":  "subtitles.jjkmod.god_awakens",
+                        "sounds":  [
+                                       {
+                                           "name":  "minecraft:block.beacon.power_select",
+                                           "type":  "event"
+                                       }
+                                   ]
+                    }
+}

@@ -102,7 +102,7 @@ public final class ServerProgression {
             p.displayClientMessage(net.minecraft.network.chat.Component.translatable("jjkmod.pulse.no_energy"), true);
             return;
         }
-        p.level().sendParticles(net.minecraft.core.particles.ParticleTypes.SOUL_FIRE_FLAME, p.getX(), p.getY() + 1, p.getZ(),
+        com.jjkmod.server.Fx.send(p.level(), net.minecraft.core.particles.ParticleTypes.SOUL_FIRE_FLAME, p.getX(), p.getY() + 1, p.getZ(),
                 25, 0.5, 0.5, 0.5, 0.05);
         syncEnergy(p, true);
     }

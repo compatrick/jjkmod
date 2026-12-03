@@ -192,7 +192,7 @@ public final class AbilityEngine {
         if (particles) {
             burst(level, e, center.add(0, 0.5, 0), (int) (radius * 12), radius / 2);
             ParticleOptions extra = extraParticle(e);
-            if (extra != null) level.sendParticles(extra, center.x, center.y + 0.5, center.z, (int) (radius * 6), radius / 2, 0.5, radius / 2, 0.05);
+            if (extra != null) com.jjkmod.server.Fx.send(level, extra, center.x, center.y + 0.5, center.z, (int) (radius * 6), radius / 2, 0.5, radius / 2, 0.05);
         }
     }
 
@@ -227,7 +227,7 @@ public final class AbilityEngine {
             Vec3 hit = blockClip(p, eye, eye.add(p.getLookAngle().scale(e.num("distance", 6))));
             dest = hit.subtract(p.getLookAngle().scale(0.8)).subtract(0, p.getEyeHeight(), 0);
         }
-        p.level().sendParticles(ParticleTypes.PORTAL, p.getX(), p.getY() + 1, p.getZ(), 30, 0.3, 0.6, 0.3, 0.2);
+        com.jjkmod.server.Fx.send(p.level(), ParticleTypes.PORTAL, p.getX(), p.getY() + 1, p.getZ(), 30, 0.3, 0.6, 0.3, 0.2);
         p.teleportTo(dest.x, dest.y, dest.z);
         p.resetFallDistance();
         return true;
@@ -254,7 +254,7 @@ public final class AbilityEngine {
             // Track BEFORE adding: the join-level guard removes untracked summons (stale ones after a restart).
             ServerAbilities.trackSummon(m, level, level.getGameTime() + ticks);
             level.addFreshEntity(m);
-            level.sendParticles(ParticleTypes.LARGE_SMOKE, m.getX(), m.getY() + 0.5, m.getZ(), 15, 0.4, 0.5, 0.4, 0.02);
+            com.jjkmod.server.Fx.send(level, ParticleTypes.LARGE_SMOKE, m.getX(), m.getY() + 0.5, m.getZ(), 15, 0.4, 0.5, 0.4, 0.02);
         }
         return true;
     }
@@ -267,8 +267,8 @@ public final class AbilityEngine {
         p.teleportTo(b.x, b.y, b.z);
         t.teleportTo(a.x, a.y, a.z);
         p.setYRot(ya);
-        p.level().sendParticles(ParticleTypes.CLOUD, a.x, a.y + 1, a.z, 10, 0.3, 0.5, 0.3, 0.02);
-        p.level().sendParticles(ParticleTypes.CLOUD, b.x, b.y + 1, b.z, 10, 0.3, 0.5, 0.3, 0.02);
+        com.jjkmod.server.Fx.send(p.level(), ParticleTypes.CLOUD, a.x, a.y + 1, a.z, 10, 0.3, 0.5, 0.3, 0.02);
+        com.jjkmod.server.Fx.send(p.level(), ParticleTypes.CLOUD, b.x, b.y + 1, b.z, 10, 0.3, 0.5, 0.3, 0.02);
         p.level().playSound(null, b.x, b.y, b.z, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.8f, 1.6f);
         return true;
     }
@@ -342,9 +342,9 @@ public final class AbilityEngine {
     }
 
     public static void trail(ServerLevel level, Effect e, double x, double y, double z) {
-        level.sendParticles(dust(e), x, y, z, 2, 0.05, 0.05, 0.05, 0);
+        com.jjkmod.server.Fx.send(level, dust(e), x, y, z, 2, 0.05, 0.05, 0.05, 0);
         ParticleOptions extra = extraParticle(e);
-        if (extra != null) level.sendParticles(extra, x, y, z, 1, 0.05, 0.05, 0.05, 0.01);
+        if (extra != null) com.jjkmod.server.Fx.send(level, extra, x, y, z, 1, 0.05, 0.05, 0.05, 0.01);
     }
 
     // ------------------------------------------------------------------ shared helpers
@@ -492,7 +492,7 @@ public final class AbilityEngine {
     }
 
     static void burst(ServerLevel level, Effect e, Vec3 at, int count, double spread) {
-        level.sendParticles(dust(e), at.x, at.y, at.z, count, spread, spread, spread, 0.02);
+        com.jjkmod.server.Fx.send(level, dust(e), at.x, at.y, at.z, count, spread, spread, spread, 0.02);
     }
 
     static void trailLine(ServerLevel level, Effect e, Vec3 from, Vec3 to) {
@@ -500,9 +500,9 @@ public final class AbilityEngine {
         int steps = Math.max(1, (int) (d.length() * 2));
         for (int i = 0; i <= steps; i++) {
             Vec3 pt = from.add(d.scale(i / (double) steps));
-            level.sendParticles(dust(e), pt.x, pt.y, pt.z, 1, 0.02, 0.02, 0.02, 0);
+            com.jjkmod.server.Fx.send(level, dust(e), pt.x, pt.y, pt.z, 1, 0.02, 0.02, 0.02, 0);
         }
         ParticleOptions extra = extraParticle(e);
-        if (extra != null) level.sendParticles(extra, to.x, to.y, to.z, 6, 0.2, 0.2, 0.2, 0.02);
+        if (extra != null) com.jjkmod.server.Fx.send(level, extra, to.x, to.y, to.z, 6, 0.2, 0.2, 0.2, 0.02);
     }
 }

@@ -60,18 +60,22 @@ public class JjkModClient {
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
         {
             e.registerEntityRenderer(com.jjkmod.registry.ModContent.CURSED_PROJECTILE.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
-            e.registerEntityRenderer(com.jjkmod.registry.ModContent.CURSED_SPIRIT.get(), net.minecraft.client.renderer.entity.ZombieRenderer::new);
-            e.registerEntityRenderer(com.jjkmod.registry.ModContent.FINGER_BEARER.get(), net.minecraft.client.renderer.entity.ZombieRenderer::new);
-            for (var t : java.util.List.of(com.jjkmod.registry.ModContent.TOJI.get(), com.jjkmod.registry.ModContent.MAHORAGA.get(),
-                    com.jjkmod.registry.ModContent.JOGO.get(), com.jjkmod.registry.ModContent.DAGON.get(),
-                    com.jjkmod.registry.ModContent.HANAMI.get(), com.jjkmod.registry.ModContent.MAHITO.get())) {
-                e.registerEntityRenderer(t, net.minecraft.client.renderer.entity.ZombieRenderer::new);
-            }
+            // Phase 9: original skins per enemy (humanoid body until custom models exist).
+            e.registerEntityRenderer(com.jjkmod.registry.ModContent.CURSED_SPIRIT.get(), ctx -> new com.jjkmod.client.SkinnedZombieRenderer(ctx, "cursed_spirit"));
+            e.registerEntityRenderer(com.jjkmod.registry.ModContent.FINGER_BEARER.get(), ctx -> new com.jjkmod.client.SkinnedZombieRenderer(ctx, "finger_bearer"));
+            e.registerEntityRenderer(com.jjkmod.registry.ModContent.TOJI.get(), ctx -> new com.jjkmod.client.SkinnedZombieRenderer(ctx, "toji"));
+            e.registerEntityRenderer(com.jjkmod.registry.ModContent.MAHORAGA.get(), ctx -> new com.jjkmod.client.SkinnedZombieRenderer(ctx, "mahoraga"));
+            e.registerEntityRenderer(com.jjkmod.registry.ModContent.JOGO.get(), ctx -> new com.jjkmod.client.SkinnedZombieRenderer(ctx, "jogo"));
+            e.registerEntityRenderer(com.jjkmod.registry.ModContent.DAGON.get(), ctx -> new com.jjkmod.client.SkinnedZombieRenderer(ctx, "dagon"));
+            e.registerEntityRenderer(com.jjkmod.registry.ModContent.HANAMI.get(), ctx -> new com.jjkmod.client.SkinnedZombieRenderer(ctx, "hanami"));
+            e.registerEntityRenderer(com.jjkmod.registry.ModContent.MAHITO.get(), ctx -> new com.jjkmod.client.SkinnedZombieRenderer(ctx, "mahito"));
         });
         NeoForge.EVENT_BUS.addListener(JjkModClient::onClientTick);
         NeoForge.EVENT_BUS.addListener(JjkModClient::onMovementInput);
         NeoForge.EVENT_BUS.addListener(JjkModClient::onScreenInit);
         NeoForge.EVENT_BUS.addListener(JjkModClient::onLoggingOut);
+        // Phase 9: tell the server this player's graphics preset and comfort choice on joining.
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingIn e) -> JjkClientConfig.sendFxPrefs());
     }
 
     private static void registerKeys(RegisterKeyMappingsEvent event) {

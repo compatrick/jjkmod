@@ -203,7 +203,7 @@ public final class ServerTechniques {
         List<LivingEntity> found = p.level().getEntitiesOfClass(LivingEntity.class, box,
                 e -> e != p && e.isAlive() && (e instanceof Monster || TrainingManager.isHiddenTarget(e)));
         for (LivingEntity e : found) {
-            p.level().sendParticles(p, ParticleTypes.SOUL_FIRE_FLAME, true, true,
+            com.jjkmod.server.Fx.send(p.level(), p, ParticleTypes.SOUL_FIRE_FLAME, true, true,
                     e.getX(), e.getY() + e.getBbHeight() + 0.4, e.getZ(), 6, 0.15, 0.25, 0.15, 0.01);
             TrainingManager.onCurseDetected(p, e);
         }
@@ -246,9 +246,9 @@ public final class ServerTechniques {
         if (r == BlackFlashWindow.Result.BLACK_FLASH) {
             blackFlashHit.put(p.getUUID(), now);
             Entity target = e.getTarget();
-            p.level().sendParticles(ParticleTypes.SQUID_INK, target.getX(), target.getY() + target.getBbHeight() / 2,
+            com.jjkmod.server.Fx.send(p.level(), ParticleTypes.SQUID_INK, target.getX(), target.getY() + target.getBbHeight() / 2,
                     target.getZ(), 30, 0.3, 0.3, 0.3, 0.15);
-            p.level().sendParticles(ParticleTypes.CRIT, target.getX(), target.getY() + target.getBbHeight() / 2,
+            com.jjkmod.server.Fx.send(p.level(), ParticleTypes.CRIT, target.getX(), target.getY() + target.getBbHeight() / 2,
                     target.getZ(), 20, 0.4, 0.4, 0.4, 0.3);
             sound(p, SoundEvents.PLAYER_ATTACK_CRIT, 1.0f, 0.5f);
             p.displayClientMessage(Component.translatable("jjkmod.cast.black_flash"), true);
@@ -276,7 +276,7 @@ public final class ServerTechniques {
             double r = SERVICE.roster().get(SIMPLE_DOMAIN).map(Technique::power).orElse(5.0);
             for (int i = 0; i < 24; i++) {
                 double a = i * Math.PI * 2 / 24;
-                p.level().sendParticles(ParticleTypes.END_ROD, p.getX() + Math.cos(a) * r, p.getY() + 0.1,
+                com.jjkmod.server.Fx.send(p.level(), ParticleTypes.END_ROD, p.getX() + Math.cos(a) * r, p.getY() + 0.1,
                         p.getZ() + Math.sin(a) * r, 1, 0, 0, 0, 0);
             }
         }
@@ -291,7 +291,7 @@ public final class ServerTechniques {
 
     private static void particles(ServerLevel level, net.minecraft.core.particles.SimpleParticleType type,
                                   ServerPlayer p, int count, double spread) {
-        level.sendParticles(type, p.getX(), p.getY() + 1.0, p.getZ(), count, spread, spread, spread, 0.02);
+        com.jjkmod.server.Fx.send(level, type, p.getX(), p.getY() + 1.0, p.getZ(), count, spread, spread, spread, 0.02);
     }
 
     private static void sound(ServerPlayer p, net.minecraft.sounds.SoundEvent s, float vol, float pitch) {

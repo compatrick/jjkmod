@@ -50,7 +50,7 @@ public class InvertedSpearItem extends Item {
     public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int remaining) {
         if (!(level instanceof ServerLevel sl) || !(entity instanceof ServerPlayer p)) return;
         int used = getUseDuration(stack, entity) - remaining;
-        sl.sendParticles(ParticleTypes.ENCHANT, p.getX(), p.getY() + 1.2, p.getZ(), 6, 0.4, 0.4, 0.4, 0.4);
+        com.jjkmod.server.Fx.send(sl, ParticleTypes.ENCHANT, p.getX(), p.getY() + 1.2, p.getZ(), 6, 0.4, 0.4, 0.4, 0.4);
         if (used % 20 == 0) {
             p.displayClientMessage(Component.translatable("jjkmod.toji.channeling", (TojiChallenge.CHANNEL_TICKS - used) / 20), true);
         }

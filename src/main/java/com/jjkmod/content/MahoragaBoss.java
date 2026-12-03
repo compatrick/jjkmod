@@ -70,7 +70,7 @@ public class MahoragaBoss extends Zombie {
             double y = getY() + getBbHeight() + 0.4;
             for (int i = 0; i < 8; i++) {
                 double t = a + i * Math.PI / 4;
-                sl.sendParticles(new DustParticleOptions(0xE8B830, 1.2f), getX() + Math.cos(t) * 0.9, y, getZ() + Math.sin(t) * 0.9, 1, 0, 0, 0, 0);
+                com.jjkmod.server.Fx.send(sl, new DustParticleOptions(0xE8B830, 1.2f), getX() + Math.cos(t) * 0.9, y, getZ() + Math.sin(t) * 0.9, 1, 0, 0, 0, 0);
             }
         }
     }
@@ -88,9 +88,9 @@ public class MahoragaBoss extends Zombie {
         if (windup > 0) {
             windup--;
             getNavigation().stop();
-            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, getX(), getY() + 1, getZ(), 10, 1, 0.2, 1, 0.1);
+            com.jjkmod.server.Fx.send(level, ParticleTypes.ELECTRIC_SPARK, getX(), getY() + 1, getZ(), 10, 1, 0.2, 1, 0.1);
             if (windup == 0) {
-                level.sendParticles(ParticleTypes.EXPLOSION, getX(), getY() + 0.2, getZ(), 6, 2, 0.1, 2, 0);
+                com.jjkmod.server.Fx.send(level, ParticleTypes.EXPLOSION, getX(), getY() + 0.2, getZ(), 6, 2, 0.1, 2, 0);
                 playSound(SoundEvents.GENERIC_EXPLODE.value(), 2f, 0.6f);
                 for (LivingEntity t : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(4), e -> e != this)) {
                     if (!Owners.mayTarget(this, t)) continue;
@@ -117,7 +117,7 @@ public class MahoragaBoss extends Zombie {
         double red = adaptation.onHit(kind, level.getGameTime(), mode, 1.0);
         float dealt = amount * (float) (1 - red) * (fresh ? 1.25f : 1f);
         if (red > 0) {
-            level.sendParticles(new DustParticleOptions(0xFFD040, 1.6f), getX(), getY() + getBbHeight() + 0.4, getZ(), 12, 0.6, 0.05, 0.6, 0);
+            com.jjkmod.server.Fx.send(level, new DustParticleOptions(0xFFD040, 1.6f), getX(), getY() + getBbHeight() + 0.4, getZ(), 12, 0.6, 0.05, 0.6, 0);
             playSound(SoundEvents.BELL_RESONATE, 1f, 1.4f); // the wheel turns: it is adapting
         }
         boolean hurt = super.hurtServer(level, source, dealt);

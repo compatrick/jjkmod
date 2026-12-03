@@ -219,6 +219,7 @@ public final class ServerAbilities {
             }
             case "restriction" -> toggleRestriction(p);
             case "revert_form" -> revertForm(p);
+            case "fx_prefs" -> Fx.setPrefs(p, com.jjkmod.core.fx.FxRules.Prefs.decode(arg));
             case "awaken" -> awaken(p, arg);
             case "eat_finger" -> ServerVessel.eat(p, ServerProgression.energyMode(p), com.jjkmod.core.spin.Rng.secure());
             case "extract" -> ServerVessel.extract(p);
@@ -369,7 +370,7 @@ public final class ServerAbilities {
             d.form = form;
             d.formSince = now(p);
             p.displayClientMessage(Component.translatable("jjkmod.form.entered", Forms.defaults().get(form).get().name()), true);
-            p.level().sendParticles(ParticleTypes.LARGE_SMOKE, p.getX(), p.getY() + 1, p.getZ(), 30, 0.4, 0.8, 0.4, 0.02);
+            com.jjkmod.server.Fx.send(p.level(), ParticleTypes.LARGE_SMOKE, p.getX(), p.getY() + 1, p.getZ(), 30, 0.4, 0.8, 0.4, 0.02);
         }
         applyStats(p, true);
         // Always tell the client: its HUD and menus read the form (a revert from the menu used to leave it showing fox).
@@ -484,7 +485,7 @@ public final class ServerAbilities {
             Entity ent = lvl == null ? null : lvl.getEntity(en.getKey());
             if (ent == null || !ent.isAlive() || now >= en.getValue()) {
                 if (ent != null) {
-                    lvl.sendParticles(ParticleTypes.LARGE_SMOKE, ent.getX(), ent.getY() + 0.5, ent.getZ(), 12, 0.3, 0.4, 0.3, 0.02);
+                    com.jjkmod.server.Fx.send(lvl, ParticleTypes.LARGE_SMOKE, ent.getX(), ent.getY() + 0.5, ent.getZ(), 12, 0.3, 0.4, 0.3, 0.02);
                     ent.discard();
                 }
                 summonLevels.remove(en.getKey());
@@ -518,18 +519,18 @@ public final class ServerAbilities {
                     p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 60, 0, true, false)); // RCT benefit
                 }
                 if (now % 10 == 0) {
-                    p.level().sendParticles(new net.minecraft.core.particles.DustParticleOptions(formColor(f), 1.0f),
+                    com.jjkmod.server.Fx.send(p.level(), new net.minecraft.core.particles.DustParticleOptions(formColor(f), 1.0f),
                             p.getX(), p.getY() + 1.2, p.getZ(), 3, 0.3, 0.5, 0.3, 0);
                 }
             }
         }
         if (s.infinityUntil > now && now % 5 == 0) {
-            p.level().sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1, p.getZ(), 2, 0.6, 0.8, 0.6, 0);
+            com.jjkmod.server.Fx.send(p.level(), ParticleTypes.END_ROD, p.getX(), p.getY() + 1, p.getZ(), 2, 0.6, 0.8, 0.6, 0);
         }
         if (s.revealUntil > now && now % 20 == 0) {
             for (LivingEntity t : p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(s.revealRadius),
                     t -> t instanceof net.minecraft.world.entity.monster.Monster && t.isAlive())) {
-                p.level().sendParticles(p, ParticleTypes.SOUL_FIRE_FLAME, true, true, t.getX(), t.getY() + t.getBbHeight() + 0.4, t.getZ(), 5, 0.1, 0.2, 0.1, 0.01);
+                com.jjkmod.server.Fx.send(p.level(), p, ParticleTypes.SOUL_FIRE_FLAME, true, true, t.getX(), t.getY() + t.getBbHeight() + 0.4, t.getZ(), 5, 0.1, 0.2, 0.1, 0.01);
             }
         }
         if (s.markTarget != null) {
@@ -613,7 +614,7 @@ public final class ServerAbilities {
                 s.invert.consume(now, 1);
                 vp.heal(dmg * 0.5f);
                 dmg = 0;
-                vp.level().sendParticles(ParticleTypes.HEART, vp.getX(), vp.getY() + 1.5, vp.getZ(), 3, 0.3, 0.3, 0.3, 0);
+                com.jjkmod.server.Fx.send(vp.level(), ParticleTypes.HEART, vp.getX(), vp.getY() + 1.5, vp.getZ(), 3, 0.3, 0.3, 0.3, 0);
             }
             ProgressionData d = ServerProgression.data(vp);
             if (SERVICE.godEquipped(d, vp.isCreative()) && com.jjkmod.core.divine.GodRules.mortal(d)) {
@@ -626,7 +627,7 @@ public final class ServerAbilities {
                 double red = s.adaptation.onHit(kind, now, ServerProgression.energyMode(vp), mult);
                 dmg *= (float) (1 - red);
                 if (red > 0 && now % 4 == 0) {
-                    vp.level().sendParticles(new net.minecraft.core.particles.DustParticleOptions(0xFFC830, 1.4f),
+                    com.jjkmod.server.Fx.send(vp.level(), new net.minecraft.core.particles.DustParticleOptions(0xFFC830, 1.4f),
                             vp.getX(), vp.getY() + 2.4, vp.getZ(), 8, 0.4, 0.05, 0.4, 0);
                 }
             }
@@ -644,7 +645,7 @@ public final class ServerAbilities {
             }
             if (t instanceof ServerPlayer sp) ServerTechniques.cancelStates(sp);
             if (e.getEntity().level() instanceof ServerLevel sl) {
-                sl.sendParticles(ParticleTypes.ENCHANTED_HIT, t.getX(), t.getY() + 1, t.getZ(), 12, 0.3, 0.4, 0.3, 0.1);
+                com.jjkmod.server.Fx.send(sl, ParticleTypes.ENCHANTED_HIT, t.getX(), t.getY() + 1, t.getZ(), 12, 0.3, 0.4, 0.3, 0.1);
             }
         }
     }

@@ -166,7 +166,7 @@ public final class ServerDomains {
         for (ServerPlayer near : p.level().players()) {
             if (near.distanceTo(p) < 64) near.displayClientMessage(line, false);
         }
-        p.level().playSound(null, p.blockPosition(), SoundEvents.END_PORTAL_SPAWN, SoundSource.PLAYERS, 1.2f, 1.4f);
+        p.level().playSound(null, p.blockPosition(), com.jjkmod.registry.ModSounds.DOMAIN_EXPAND.get(), SoundSource.PLAYERS, 1.2f, 1.4f);
         if (def.isThrone()) giveSword(p);
         JjkMod.LOGGER.info("{} expanded {} ({}{})", p.getGameProfile().name(), def.name(), a.grade, god ? ", Divine Authority" : "");
         // Overlap with another active domain starts a clash (each domain clashes with one other at a time).
@@ -218,8 +218,8 @@ public final class ServerDomains {
     }
 
     private static void shatterEffect(Active a) {
-        a.level.playSound(null, a.center.x, a.center.y, a.center.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 2f, 0.5f);
-        a.level.sendParticles(new DustParticleOptions(a.def.color(), 2f), a.center.x, a.center.y + 2, a.center.z, 120,
+        a.level.playSound(null, a.center.x, a.center.y, a.center.z, com.jjkmod.registry.ModSounds.DOMAIN_SHATTER.get(), SoundSource.PLAYERS, 2f, 0.5f);
+        com.jjkmod.server.Fx.send(a.level, new DustParticleOptions(a.def.color(), 2f), a.center.x, a.center.y + 2, a.center.z, 120,
                 a.def.radius() / 2.0, a.def.radius() / 3.0, a.def.radius() / 2.0, 0);
     }
 
@@ -271,7 +271,7 @@ public final class ServerDomains {
             double u = rnd.nextDouble() * 2 - 1, t = rnd.nextDouble() * Math.PI * 2, s = Math.sqrt(1 - u * u);
             Vec3 pt = a.center.add(s * Math.cos(t) * a.def.radius(), Math.abs(u) * a.def.radius(), s * Math.sin(t) * a.def.radius());
             if (other != null && pt.distanceToSqr(other.center) < pt.distanceToSqr(a.center)) continue; // 50/50 split
-            a.level.sendParticles(dust, pt.x, pt.y, pt.z, 1, 0, 0, 0, 0);
+            com.jjkmod.server.Fx.send(a.level, dust, pt.x, pt.y, pt.z, 1, 0, 0, 0, 0);
         }
     }
 
@@ -305,7 +305,7 @@ public final class ServerDomains {
             if (t instanceof ServerPlayer sp && ServerTechniques.isSimpleDomainActive(sp)) {
                 // Simple Domain blocks the sure-hit, even Divine, but stronger domains wear it down (spec 10/12).
                 ServerTechniques.drainSimpleDomain(sp, DomainRules.simpleDomainDrainTicks(a.grade));
-                a.level.sendParticles(ParticleTypes.ENCHANT, sp.getX(), sp.getY() + 1, sp.getZ(), 10, 0.6, 0.6, 0.6, 0.2);
+                com.jjkmod.server.Fx.send(a.level, ParticleTypes.ENCHANT, sp.getX(), sp.getY() + 1, sp.getZ(), 10, 0.6, 0.6, 0.6, 0.2);
                 continue;
             }
             apply(kind, owner, t);
@@ -325,11 +325,11 @@ public final class ServerDomains {
                     t.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, 40, 2), owner);
                     t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 40, 1), owner);
                     t.hurtServer(level, src, kind.equals("void") ? 1f : 3f);
-                    level.sendParticles(ParticleTypes.END_ROD, t.getX(), t.getEyeY(), t.getZ(), 4, 0.2, 0.2, 0.2, 0.02);
+                    com.jjkmod.server.Fx.send(level, ParticleTypes.END_ROD, t.getX(), t.getEyeY(), t.getZ(), 4, 0.2, 0.2, 0.2, 0.02);
                 }
                 case "slash" -> {
                     t.hurtServer(level, src, 4f);
-                    level.sendParticles(ParticleTypes.SWEEP_ATTACK, t.getX(), t.getY() + 1, t.getZ(), 2, 0.3, 0.4, 0.3, 0);
+                    com.jjkmod.server.Fx.send(level, ParticleTypes.SWEEP_ATTACK, t.getX(), t.getY() + 1, t.getZ(), 2, 0.3, 0.4, 0.3, 0);
                 }
                 case "love" -> {
                     t.hurtServer(level, src, 3f);
@@ -355,7 +355,7 @@ public final class ServerDomains {
                 }
                 case "swarm" -> {
                     t.hurtServer(level, src, 3f);
-                    level.sendParticles(ParticleTypes.BUBBLE, t.getX(), t.getY() + 1, t.getZ(), 12, 0.4, 0.5, 0.4, 0.05);
+                    com.jjkmod.server.Fx.send(level, ParticleTypes.BUBBLE, t.getX(), t.getY() + 1, t.getZ(), 12, 0.4, 0.5, 0.4, 0.05);
                 }
                 case "sentencing" -> {
                     // Confiscation: the defendant's beneficial effects and techniques are stripped. No instant kill.
@@ -489,7 +489,7 @@ public final class ServerDomains {
                         t.hurtMarked = true;
                         t.hurtServer(level, level.damageSources().indirectMagic(p, p), 6f);
                     }
-                    level.sendParticles(dust, at.x, at.y, at.z, 40, 1.5, 1.5, 1.5, 0);
+                    com.jjkmod.server.Fx.send(level, dust, at.x, at.y, at.z, 40, 1.5, 1.5, 1.5, 0);
                 }
                 case RED -> {
                     for (LivingEntity t : targets(throne, p, p.getBoundingBox().inflate(6))) {
@@ -498,13 +498,13 @@ public final class ServerDomains {
                         t.hurtMarked = true;
                         t.hurtServer(level, level.damageSources().indirectMagic(p, p), 10f);
                     }
-                    level.sendParticles(dust, p.getX(), p.getY() + 1, p.getZ(), 60, 3, 0.5, 3, 0);
+                    com.jjkmod.server.Fx.send(level, dust, p.getX(), p.getY() + 1, p.getZ(), 60, 3, 0.5, 3, 0);
                 }
                 case PURPLE -> {
                     for (int i = 1; i <= 30; i++) {
                         Vec3 at = eye.add(look.scale(i));
                         if (!throne.contains(at)) break;
-                        level.sendParticles(dust, at.x, at.y, at.z, 3, 0.3, 0.3, 0.3, 0);
+                        com.jjkmod.server.Fx.send(level, dust, at.x, at.y, at.z, 3, 0.3, 0.3, 0.3, 0);
                         for (LivingEntity t : targets(throne, p, new AABB(at, at).inflate(1.2))) {
                             t.invulnerableTime = 0;
                             t.hurtServer(level, level.damageSources().indirectMagic(p, p), 30f);
@@ -521,7 +521,7 @@ public final class ServerDomains {
                 }
                 case BLACK_FLASH -> {
                     blackFlashPrimed.put(p.getUUID(), now + 100);
-                    level.sendParticles(dust, p.getX(), p.getY() + 1, p.getZ(), 30, 0.4, 0.6, 0.4, 0);
+                    com.jjkmod.server.Fx.send(level, dust, p.getX(), p.getY() + 1, p.getZ(), 30, 0.4, 0.6, 0.4, 0);
                 }
             }
         } finally {
@@ -545,7 +545,7 @@ public final class ServerDomains {
             Long until = blackFlashPrimed.remove(p.getUUID());
             if (until != null && until > now(p)) {
                 e.setAmount(e.getAmount() * 2.5f);
-                p.level().sendParticles(ParticleTypes.CRIT, e.getEntity().getX(), e.getEntity().getY() + 1, e.getEntity().getZ(), 30, 0.4, 0.5, 0.4, 0.3);
+                com.jjkmod.server.Fx.send(p.level(), ParticleTypes.CRIT, e.getEntity().getX(), e.getEntity().getY() + 1, e.getEntity().getZ(), 30, 0.4, 0.5, 0.4, 0.3);
             }
         }
     }

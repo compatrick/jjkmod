@@ -105,7 +105,7 @@ public final class ServerMahoraga {
         r.entity = m.getUUID();
         r.rng = rng;
         rituals.put(p.getUUID(), r);
-        p.level().playSound(null, m.blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 3f, 0.5f);
+        p.level().playSound(null, m.blockPosition(), com.jjkmod.registry.ModSounds.MAHORAGA_WHEEL.get(), SoundSource.HOSTILE, 3f, 0.5f);
         p.displayClientMessage(Component.translatable("jjkmod.mahoraga.appears"), false);
         PacketHelper.send(p, new Payloads.ChallengeStatus("mahoraga", "ritual", MahoragaRitual.RITUAL_TICKS / 20, 0));
         return true;
@@ -132,7 +132,7 @@ public final class ServerMahoraga {
         switch (out) {
             case ACCEPTED -> {
                 if (m != null) {
-                    r.level.sendParticles(new DustParticleOptions(0xFFD040, 2f), m.getX(), m.getY() + 2, m.getZ(), 120, 1, 1.5, 1, 0);
+                    com.jjkmod.server.Fx.send(r.level, new DustParticleOptions(0xFFD040, 2f), m.getX(), m.getY() + 2, m.getZ(), 120, 1, 1.5, 1, 0);
                     m.discard();
                 }
                 rituals.remove(p.getUUID());
@@ -143,7 +143,7 @@ public final class ServerMahoraga {
             }
             case REJECTED -> {
                 if (m != null) {
-                    r.level.sendParticles(ParticleTypes.LARGE_SMOKE, m.getX(), m.getY() + 1.5, m.getZ(), 40, 0.6, 1, 0.6, 0.02);
+                    com.jjkmod.server.Fx.send(r.level, ParticleTypes.LARGE_SMOKE, m.getX(), m.getY() + 1.5, m.getZ(), 40, 0.6, 1, 0.6, 0.02);
                     m.discard();
                 }
                 rituals.remove(p.getUUID());

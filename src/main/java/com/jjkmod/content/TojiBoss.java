@@ -80,7 +80,7 @@ public class TojiBoss extends Zombie {
         if (--dashCooldown <= 0 && dist > 5 && dist < 20) {
             Vec3 dir = p.position().subtract(position()).normalize();
             setDeltaMovement(dir.x * 1.6, 0.25, dir.z * 1.6);
-            level.sendParticles(ParticleTypes.CLOUD, getX(), getY() + 0.2, getZ(), 8, 0.2, 0, 0.2, 0.05);
+            com.jjkmod.server.Fx.send(level, ParticleTypes.CLOUD, getX(), getY() + 0.2, getZ(), 8, 0.2, 0, 0.2, 0.05);
             dashCooldown = breaking ? 35 : 50;
         }
         if (!breaking) return;
@@ -89,14 +89,14 @@ public class TojiBoss extends Zombie {
             Vec3 pull = position().subtract(p.position()).normalize().scale(1.4);
             p.setDeltaMovement(pull.x, 0.35, pull.z);
             p.hurtMarked = true;
-            level.sendParticles(ParticleTypes.CRIT, p.getX(), p.getY() + 1, p.getZ(), 20, 0.3, 0.5, 0.3, 0.2);
+            com.jjkmod.server.Fx.send(level, ParticleTypes.CRIT, p.getX(), p.getY() + 1, p.getZ(), 20, 0.3, 0.5, 0.3, 0.2);
             playSound(SoundEvents.CHAIN_PLACE, 2f, 0.6f);
             chainCooldown = 120;
         }
         // Telegraphed heavy strike: 1 s windup (sound + particles), then a lunge.
         if (windup > 0) {
             windup--;
-            level.sendParticles(ParticleTypes.ENCHANTED_HIT, getX(), getY() + 1.2, getZ(), 4, 0.4, 0.4, 0.4, 0.05);
+            com.jjkmod.server.Fx.send(level, ParticleTypes.ENCHANTED_HIT, getX(), getY() + 1.2, getZ(), 4, 0.4, 0.4, 0.4, 0.05);
             getNavigation().stop();
             if (windup == 0) {
                 Vec3 dir = p.position().subtract(position()).normalize();
@@ -120,7 +120,7 @@ public class TojiBoss extends Zombie {
             // Inverted Spear: pierces and interrupts Infinity.
             ServerAbilities.interruptInfinity(p, TojiChallenge.infinityInterruptTicks(ServerToji.mode(p)));
             p.hurtServer(level, damageSources().mobAttack(this), 10f);
-            level.sendParticles(ParticleTypes.ENCHANTED_HIT, p.getX(), p.getY() + 1, p.getZ(), 16, 0.3, 0.4, 0.3, 0.1);
+            com.jjkmod.server.Fx.send(level, ParticleTypes.ENCHANTED_HIT, p.getX(), p.getY() + 1, p.getZ(), 16, 0.3, 0.4, 0.3, 0.1);
         }
     }
 
@@ -142,7 +142,7 @@ public class TojiBoss extends Zombie {
         if (phase() == TojiChallenge.Phase.PHYSICAL && attacker != null && getRandom().nextFloat() < 0.2f) {
             Vec3 side = attacker.position().subtract(position()).normalize().cross(new Vec3(0, 1, 0)).scale(getRandom().nextBoolean() ? 1.2 : -1.2);
             setDeltaMovement(side.x, 0.2, side.z);
-            level.sendParticles(ParticleTypes.CLOUD, getX(), getY() + 0.5, getZ(), 6, 0.2, 0.2, 0.2, 0.02);
+            com.jjkmod.server.Fx.send(level, ParticleTypes.CLOUD, getX(), getY() + 0.5, getZ(), 6, 0.2, 0.2, 0.2, 0.02);
             return false;
         }
         if (!ServerToji.mayBeDamaged(this)) return false; // he waits (untouchable) outside the fight
