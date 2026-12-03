@@ -158,14 +158,6 @@ public final class GestureRecognizer {
                 a.retainAll(matchedHands.get(ids.get(j)));
                 if (a.isEmpty()) continue;
                 int sj = registry.get(ids.get(j)).map(GestureDefinition::specificity).orElse(0);
-                boolean iInteract = isInteract(ids.get(i)), jInteract = isInteract(ids.get(j));
-                // Place/break always give way to any other sign on the same hand (e.g. finger extraction); between
-                // themselves and among other signs, the more specific match wins.
-                if (iInteract && !jInteract) {
-                    blocked.add(ids.get(i));
-                    break;
-                }
-                if (!iInteract && jInteract) continue;
                 if (sj >= si) {
                     blocked.add(ids.get(i));
                     break;
@@ -270,10 +262,6 @@ public final class GestureRecognizer {
         if (g.main().matches(f.hand(dom.opposite()), f.headPosition(), f.headYaw(), profile)
                 && g.off().matches(f.hand(dom), f.headPosition(), f.headYaw(), profile)) return dom.opposite();
         return null;
-    }
-
-    private boolean isInteract(String id) {
-        return registry.get(id).map(g -> "interact".equals(g.category())).orElse(false);
     }
 
     /** Movement and interaction stay on their hand role (walk/turn split; use/attack on the dominant hand). */
