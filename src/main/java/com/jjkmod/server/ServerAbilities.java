@@ -353,6 +353,8 @@ public final class ServerAbilities {
             String old = d.form;
             d.form = null;
             fullGodEnded(p, d, old);
+            // Form effects that are refreshed while the form lasts end with it (fox night vision lasts 15 s otherwise).
+            if (Forms.defaults().get(old).map(Forms.Form::nightVision).orElse(false)) p.removeEffect(MobEffects.NIGHT_VISION);
             p.displayClientMessage(Component.translatable("jjkmod.form.reverted", Forms.defaults().get(old).map(Forms.Form::name).orElse(old)), true);
         } else {
             if (Forms.defaults().get(form).isEmpty()) return false;
@@ -362,6 +364,8 @@ public final class ServerAbilities {
             p.level().sendParticles(ParticleTypes.LARGE_SMOKE, p.getX(), p.getY() + 1, p.getZ(), 30, 0.4, 0.8, 0.4, 0.02);
         }
         applyStats(p, true);
+        // Always tell the client: its HUD and menus read the form (a revert from the menu used to leave it showing fox).
+        ServerProgression.sync(p);
         return true;
     }
 

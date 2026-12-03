@@ -141,7 +141,11 @@ final class Phase7Tests {
         d.creativeEquipped = ServerGod.FOX;
         var on = ServerAbilities.castAs(p, "jjkmod:fox_spirit/fox_form", CursedEnergy.Mode.CREATIVE, false);
         h.assertTrue(on == com.jjkmod.core.ability.AbilityService.Check.OK && "fox".equals(d.form), "fox form didn't start: " + on);
+        p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 300, 0));
         h.assertTrue(ServerAbilities.revertForm(p) && d.form == null, "End transformation didn't return to human");
+        h.assertTrue(!p.hasEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION), "fox night vision should end with the form");
+        var scale = p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE);
+        h.assertTrue(scale != null && Math.abs(scale.getValue() - 1.0) < 1e-6, "still fox-sized: scale " + (scale == null ? -1 : scale.getValue()));
         d.form = "sukuna";
         d.overloadUntil = h.getLevel().getServer().overworld().getGameTime() + 1000;
         h.assertTrue(!ServerAbilities.revertForm(p) && "sukuna".equals(d.form), "overload must not be escapable");
