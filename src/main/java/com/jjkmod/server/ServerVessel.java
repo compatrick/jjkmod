@@ -69,7 +69,7 @@ public final class ServerVessel {
             if (mode != CursedEnergy.Mode.CREATIVE) p.getItemInHand(hand).shrink(1);
             return VesselRules.Outcome.ASCENSION;
         }
-        boolean usingVessel = VesselRules.VESSEL.equals(ServerAbilities.SERVICE.activeInnate(d, mode == CursedEnergy.Mode.CREATIVE));
+        boolean usingVessel = ServerAbilities.SERVICE.activeInnates(d, mode == CursedEnergy.Mode.CREATIVE).contains(VesselRules.VESSEL);
         VesselRules.Outcome out = VesselRules.consume(d, mode, now, chance, usingVessel, rng);
         boolean consumed = out != VesselRules.Outcome.RETRY_COOLDOWN && out != VesselRules.Outcome.BUSY;
         if (consumed && mode != CursedEnergy.Mode.CREATIVE) p.getItemInHand(hand).shrink(1); // never removed in Creative

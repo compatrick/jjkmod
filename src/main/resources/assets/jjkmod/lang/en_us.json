@@ -554,5 +554,10 @@
   "jjkmod.hardcore.no_creative": "There is no Creative in Hardcore. Even gods have only one life.",
   "jjkmod.hardcore.offer_button": "A voice is waiting for your answer",
   "jjkmod.menu.inventory": "Inventory",
-  "jjkmod.menu.revert_form": "End transformation"
+  "jjkmod.menu.revert_form": "End transformation",
+  "jjkmod.god.unlocked_creative": "Creative test: you completed every requirement and awaken the God of Jujutsu. This is lost when you leave Creative.",
+  "jjkmod.god.progress_creative": "Creative test progress: counts Creative unlocks, and is all lost when you leave Creative.",
+  "jjkmod.channel.hand_main": "%s hand (dominant)",
+  "jjkmod.channel.hand_off": "%s hand",
+  "jjkmod.channel.off_none": "Clear this hand"
 }

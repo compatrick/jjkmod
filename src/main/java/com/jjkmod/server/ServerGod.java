@@ -34,7 +34,22 @@ public final class ServerGod {
 
     /** Grants God when everything else is legitimately complete. Returns true when it just happened. */
     public static boolean checkUnlock(ServerPlayer p) {
+        return checkUnlockAs(p, p.isCreative());
+    }
+
+    /** Explicit-mode variant (GameTests: mock players are always Creative). */
+    public static boolean checkUnlockAs(ServerPlayer p, boolean creative) {
         ProgressionData d = ServerProgression.data(p);
+        if (creative) {
+            // Creative test progress (user request): completing it awakens a temporary Creative God, lost on leaving.
+            if (!GodRules.checkCreativeUnlock(d, InnateRoster.defaults(), TechniqueRoster.defaults())) return false;
+            d.creativeEquipped = GodRules.GOD;
+            PacketHelper.send(p, new Payloads.DivineScene("awaken"));
+            p.displayClientMessage(Component.translatable("jjkmod.god.unlocked_creative"), false);
+            JjkMod.LOGGER.info("{} completed God of Jujutsu progress in Creative (test only)", p.getGameProfile().name());
+            ServerProgression.sync(p);
+            return true;
+        }
         if (!GodRules.checkUnlock(d, InnateRoster.defaults(), TechniqueRoster.defaults())) return false;
         // Permanent legitimate access; the original skin stays until a deliberate transformation.
         PacketHelper.send(p, new Payloads.DivineScene("awaken_legit"));

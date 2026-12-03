@@ -45,9 +45,9 @@ final class Phase7Tests {
         ProgressionData d = p.getData(ModAttachments.PROGRESSION);
         complete(d);
         d.fingers = 19;
-        h.assertTrue(!ServerGod.checkUnlock(p), "unlocked with 19 fingers");
+        h.assertTrue(!ServerGod.checkUnlockAs(p, false), "unlocked with 19 fingers");
         d.fingers = 20;
-        h.assertTrue(ServerGod.checkUnlock(p), "didn't unlock with everything complete");
+        h.assertTrue(ServerGod.checkUnlockAs(p, false), "didn't unlock with everything complete");
         h.assertTrue(d.owned.contains(GodRules.GOD), "God not owned");
         d.equipped = GodRules.GOD;
         ServerAbilities.applyStats(p, true);
@@ -150,6 +150,19 @@ final class Phase7Tests {
         d.overloadUntil = h.getLevel().getServer().overworld().getGameTime() + 1000;
         h.assertTrue(!ServerAbilities.revertForm(p) && "sukuna".equals(d.form), "overload must not be escapable");
         d.overloadUntil = 0;
+        h.succeed();
+    }
+
+    /** User request: God progress in Creative awakens a Creative-only God. */
+    static void creativeProgressAwakensCreativeGod(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        ProgressionData d = p.getData(ModAttachments.PROGRESSION);
+        for (Innate i : InnateRoster.defaults().all()) if (!i.id().equals(GodRules.GOD)) d.creativeOwned.add(i.id());
+        for (Technique t : TechniqueRoster.defaults().available()) d.creativeLearned.add(t.id());
+        d.creativeFingers = 20;
+        h.assertTrue(ServerGod.checkUnlockAs(p, true), "Creative progress should awaken the Creative God");
+        h.assertTrue(d.creativeOwned.contains(GodRules.GOD) && GodRules.GOD.equals(d.creativeEquipped), "not awakened/equipped");
+        h.assertTrue(!d.owned.contains(GodRules.GOD), "never legitimate");
         h.succeed();
     }
 }

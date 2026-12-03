@@ -48,6 +48,17 @@ public final class GestureRecognizer {
 
     public void setProfile(CalibrationProfile p) { profile = p; }
 
+    private Map<String, HandRole> categoryHands = Map.of();
+
+    /**
+     * Binds whole sign categories to one hand (God of Jujutsu's two channels: the dominant hand's innate and the off
+     * hand's innate). A bound category's one-handed signs only count on that hand, and only the MAIN-bound
+     * category's two-handed signs are live. Empty map = no binding.
+     */
+    public void setCategoryHands(Map<String, HandRole> binding) {
+        categoryHands = binding == null ? Map.of() : Map.copyOf(binding);
+    }
+
     private Set<String> lastMatched = Set.of();
     private Set<String> lastBlocked = Set.of();
 
@@ -245,6 +256,15 @@ public final class GestureRecognizer {
         // Single-hand signs work with either hand (dominant first): handedness can never silently disable signs.
         // (Movement gestures stay bound to their hand role: walking and turning are split between the hands by design.)
         HandConstraint single = g.main() != null && g.off() == null ? g.main() : g.off() != null && g.main() == null ? g.off() : null;
+        HandRole bound = categoryHands.get(g.category());
+        if (bound != null) {
+            if (g.twoHanded()) {
+                if (bound == HandRole.OFF) return null; // the off-hand channel's two-handed signs aren't live
+            } else if (single != null) {
+                HandSide side = bound == HandRole.MAIN ? dom : dom.opposite();
+                return single.matches(f.hand(side), f.headPosition(), f.headYaw(), profile) ? side : null;
+            }
+        }
         if (single != null && roleBound(g)) {
             HandSide side = g.main() != null ? dom : dom.opposite();
             return single.matches(f.hand(side), f.headPosition(), f.headYaw(), profile) ? side : null;

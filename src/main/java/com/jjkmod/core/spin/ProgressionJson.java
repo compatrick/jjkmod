@@ -88,6 +88,9 @@ public final class ProgressionJson {
         if (v < 10) {
             v = 10; // v9 -> v10: no admin assistance recorded, no pending offer
         }
+        if (v < 11) {
+            v = 11; // v10 -> v11: no off-hand channel yet
+        }
         o.addProperty("schemaVersion", v);
     }
 

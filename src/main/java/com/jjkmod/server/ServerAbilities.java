@@ -203,6 +203,14 @@ public final class ServerAbilities {
                     ServerProgression.sync(p);
                 }
             }
+            case "channel_off" -> {
+                // God of Jujutsu's second channel: the off hand's innate ("none" clears it).
+                if (SERVICE.godEquipped(d, creative)) {
+                    if ("none".equals(arg)) d.godChannelOff = null;
+                    else if (InnateRoster.defaults().contains(arg) && !AbilityService.GOD.equals(arg)) d.godChannelOff = arg;
+                    ServerProgression.sync(p);
+                }
+            }
             case "set_copy" -> {
                 if (SERVICE.canStoreInCopy(d, arg, creative)) {
                     d.copySlot = arg;
@@ -611,7 +619,7 @@ public final class ServerAbilities {
             if (SERVICE.godEquipped(d, vp.isCreative()) && com.jjkmod.core.divine.GodRules.mortal(d)) {
                 dmg *= (float) (1 - com.jjkmod.core.divine.GodRules.stats(ServerProgression.energyMode(vp), true).resistance());
             }
-            if ("jjkmod:divine_adaptation".equals(SERVICE.activeInnate(d, vp.isCreative())) && dmg > 0) {
+            if (SERVICE.activeInnates(d, vp.isCreative()).contains("jjkmod:divine_adaptation") && dmg > 0) {
                 double mult = Forms.defaults().get(d.form).map(Forms.Form::adaptationMultiplier).orElse(1.0);
                 if (s.adaptBoostUntil > now) mult *= 2;
                 String kind = src.typeHolder().unwrapKey().map(k -> k.identifier().toString()).orElse(src.getMsgId());

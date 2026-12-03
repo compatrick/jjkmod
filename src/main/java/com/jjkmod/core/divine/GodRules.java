@@ -35,22 +35,39 @@ public final class GodRules {
      * that can be learned; Domain Amplification joins the list when its rules exist (D-029, D-074).
      */
     public static Progress progress(ProgressionData d, InnateRoster innates, TechniqueRoster techniques) {
+        return progress(d, innates, techniques, false);
+    }
+
+    /**
+     * @param creative count Creative test unlocks too (user request: make God progress in Creative). That progress is
+     *                 test state only: it is wiped on leaving Creative and never grants the legitimate God.
+     */
+    public static Progress progress(ProgressionData d, InnateRoster innates, TechniqueRoster techniques, boolean creative) {
         List<String> missingI = new ArrayList<>();
         int total = 0, owned = 0;
         for (Innate i : innates.all()) {
             if (i.id().equals(GOD)) continue;
             total++;
-            if (d.owned.contains(i.id())) owned++;
+            if (d.owned.contains(i.id()) || (creative && d.creativeOwned.contains(i.id()))) owned++;
             else missingI.add(i.name());
         }
         List<String> missingT = new ArrayList<>();
         int tTotal = 0, learned = 0;
         for (Technique t : techniques.available()) {
             tTotal++;
-            if (d.learned.contains(t.id())) learned++;
+            if (d.learned.contains(t.id()) || (creative && d.creativeLearned.contains(t.id()))) learned++;
             else missingT.add(t.name());
         }
-        return new Progress(owned, total, missingI, learned, tTotal, missingT, Math.min(FINGERS, d.fingers));
+        int fingers = creative ? Math.max(d.fingers, d.creativeFingers) : d.fingers;
+        return new Progress(owned, total, missingI, learned, tTotal, missingT, Math.min(FINGERS, fingers));
+    }
+
+    /** Creative: completing the (test) requirements awakens a temporary Creative God. Returns true when it just did. */
+    public static boolean checkCreativeUnlock(ProgressionData d, InnateRoster innates, TechniqueRoster techniques) {
+        if (d.owned.contains(GOD) || d.creativeOwned.contains(GOD)) return false;
+        if (!progress(d, innates, techniques, true).complete()) return false;
+        d.creativeOwned.add(GOD);
+        return true;
     }
 
     /** Grants the permanent legitimate unlock when the last requirement is met. Returns true when newly unlocked. */

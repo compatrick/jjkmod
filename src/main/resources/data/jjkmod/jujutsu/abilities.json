@@ -431,7 +431,7 @@
         "effects": [ { "type": "purple200" } ] }
     ],
     "jjkmod:god_of_jujutsu": [
-      { "id": "full_god", "name": "Full God Transformation", "sign": "halo", "cost": 0, "cooldown": 0,
+      { "id": "full_god", "name": "Full God Transformation", "sign": "arms_wide", "cost": 0, "cooldown": 0,
         "desc": "Become the Full God of Jujutsu (toggle): white hair, gold halo, robes. Unlimited in Survival and Creative; Hardcore 5 min (10 after Mortal Ascension) with a 3 min cooldown after it ends. Totems are disabled while transformed.",
         "effects": [ { "type": "transform", "form": "god" } ] }
     ],

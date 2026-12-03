@@ -43,6 +43,18 @@ public final class AbilityService {
         return eq;
     }
 
+    /**
+     * Innates whose abilities are live. God of Jujutsu channels two: the dominant hand's (godChannel) and the off
+     * hand's (godChannelOff). Which hand may make which one-handed sign is enforced by the client recognizer.
+     */
+    public java.util.Set<String> activeInnates(ProgressionData d, boolean creative) {
+        java.util.Set<String> s = new java.util.LinkedHashSet<>();
+        String main = activeInnate(d, creative);
+        if (main != null) s.add(main);
+        if (godEquipped(d, creative) && d.godChannelOff != null && !GOD.equals(d.godChannelOff)) s.add(d.godChannelOff);
+        return s;
+    }
+
     public boolean godEquipped(ProgressionData d, boolean creative) {
         return GOD.equals(equipped(d, creative));
     }
@@ -91,7 +103,7 @@ public final class AbilityService {
         if (d.restricted) return Check.RESTRICTED;
         // God's own abilities (Throne of Eternity) are live alongside whatever innate is being channelled.
         boolean live = viaCopy ? canStoreInCopy(d, a.id(), creative)
-                : a.innate().equals(activeInnate(d, creative)) || (GOD.equals(a.innate()) && godEquipped(d, creative));
+                : activeInnates(d, creative).contains(a.innate()) || (GOD.equals(a.innate()) && godEquipped(d, creative));
         if (!live) return Check.NOT_ACTIVE;
         // Fox form blocks every other technique unless God of Jujutsu is equipped (spec 8).
         if (d.form != null && forms.get(d.form).map(Forms.Form::blocksOtherTechniques).orElse(false)

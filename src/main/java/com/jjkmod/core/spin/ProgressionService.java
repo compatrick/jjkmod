@@ -167,9 +167,16 @@ public final class ProgressionService {
      */
     public LeaveResult onLeaveCreative(ProgressionData d) {
         boolean divine = GOD.equals(d.creativeEquipped) && !d.owned.contains(GOD);
-        if (!d.owned.contains(GOD)) d.creativeOwned.remove(GOD);
+        // All Creative test progress is lost on leaving Creative (user request): unlocks, techniques, fingers, pity.
+        d.creativeOwned.clear();
+        d.creativeLearned.clear();
+        d.creativeFingers = 0;
+        d.creativePity = 0;
         d.creativeEquipped = null;
-        if (!GOD.equals(d.equipped)) d.godChannel = null;
+        if (!GOD.equals(d.equipped)) {
+            d.godChannel = null;
+            d.godChannelOff = null;
+        }
         if (d.form != null) {
             String formInnate = com.jjkmod.core.ability.Forms.defaults().get(d.form).map(f -> f.innate()).orElse(null);
             if (formInnate == null || !(formInnate.equals(d.equipped) || GOD.equals(d.equipped))) d.form = null;

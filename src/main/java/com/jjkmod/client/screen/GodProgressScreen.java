@@ -40,14 +40,19 @@ public final class GodProgressScreen extends Screen {
         int y = 20;
         g.drawCenteredString(font, title, width / 2, y, 0xFFFFD86B);
         y += 16;
-        if (d.owned.contains(GodRules.GOD)) {
+        boolean creative = ClientProgression.creative();
+        if (creative) {
+            g.drawCenteredString(font, Component.translatable("jjkmod.god.progress_creative"), width / 2, y, 0xFFFFB070);
+            y += 12;
+        }
+        if (d.owned.contains(GodRules.GOD) || (creative && d.creativeOwned.contains(GodRules.GOD))) {
             g.drawCenteredString(font, Component.translatable("jjkmod.god.progress_done"), width / 2, y, 0xFFFFE6A0);
             if (d.ascension != null) {
                 g.drawCenteredString(font, Component.translatable("jjkmod.god.ascended_" + d.ascension), width / 2, y + 12, 0xFFE0C0FF);
             }
             return;
         }
-        GodRules.Progress pr = GodRules.progress(d, InnateRoster.defaults(), TechniqueRoster.defaults());
+        GodRules.Progress pr = GodRules.progress(d, InnateRoster.defaults(), TechniqueRoster.defaults(), creative);
         y = bar(g, y, Component.translatable("jjkmod.god.innates", pr.innatesOwned(), pr.innatesTotal()), pr.innatesOwned(), pr.innatesTotal());
         y = list(g, y, pr.missingInnates());
         y = bar(g, y, Component.translatable("jjkmod.god.techniques", pr.techniquesLearned(), pr.techniquesTotal()), pr.techniquesLearned(), pr.techniquesTotal());

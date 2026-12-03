@@ -18,8 +18,8 @@ public final class ProgressionData {
      *  v4: Heavenly Restriction unlocked by its scroll. v5: Sukuna's Vessel timers.
      *  v6: Mahoraga ritual and missions. v7: admin-guaranteed next spin.
      *  v8: Creative test finger count. v9: God Ascension.
-     *  v10: Hardcore offer and admin-assisted flag. */
-    public static final int SCHEMA_VERSION = 10;
+     *  v10: Hardcore offer and admin-assisted flag. v11: God's second (off-hand) channel. */
+    public static final int SCHEMA_VERSION = 11;
 
     public int schemaVersion = SCHEMA_VERSION;
 
@@ -116,6 +116,10 @@ public final class ProgressionData {
     /** A qualifying Dragon win is waiting for the player to accept the Hardcore unlock. */
     public boolean hardcoreOffer;
 
+    // ---- v11
+    /** God of Jujutsu's second channel: the innate whose one-handed signs the off hand makes (godChannel = dominant). */
+    public String godChannelOff;
+
     public ProgressionData copy() {
         ProgressionData c = new ProgressionData();
         c.schemaVersion = schemaVersion;
@@ -158,6 +162,7 @@ public final class ProgressionData {
         c.ascension = ascension;
         c.adminAssisted = adminAssisted;
         c.hardcoreOffer = hardcoreOffer;
+        c.godChannelOff = godChannelOff;
         return c;
     }
 }

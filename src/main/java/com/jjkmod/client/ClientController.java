@@ -324,10 +324,21 @@ public final class ClientController {
         java.util.Set<String> s = new java.util.HashSet<>(java.util.List.of("movement", "system", "energy", "technique", "trait", "interact"));
         String active = abilities.activeInnate(ClientProgression.data(), ClientProgression.creative());
         if (active != null) s.add(com.jjkmod.core.ability.AbilityRoster.category(active));
+        java.util.Map<String, com.jjkmod.core.input.HandRole> binding = new java.util.HashMap<>();
         if (abilities.godEquipped(ClientProgression.data(), ClientProgression.creative())) {
-            // God's own signs (Throne of Eternity) stay live alongside the channelled innate.
+            // God's own signs (Throne of Eternity, Full God) stay live alongside the channelled innates.
             s.add(com.jjkmod.core.ability.AbilityRoster.category(com.jjkmod.core.ability.AbilityService.GOD));
+            // Two channels: an innate in each hand. The dominant hand makes the first innate's one-handed signs (and
+            // all two-handed ones); the off hand makes the second innate's one-handed signs.
+            String off = ClientProgression.data().godChannelOff;
+            if (active != null && off != null && !off.equals(active)) {
+                String offCat = com.jjkmod.core.ability.AbilityRoster.category(off);
+                s.add(offCat);
+                binding.put(com.jjkmod.core.ability.AbilityRoster.category(active), com.jjkmod.core.input.HandRole.MAIN);
+                binding.put(offCat, com.jjkmod.core.input.HandRole.OFF);
+            }
         }
+        recognizer.setCategoryHands(binding);
         return s;
     }
 
