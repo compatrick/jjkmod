@@ -3,6 +3,7 @@
   "files": [
     "movement.json",
     "system.json",
-    "techniques.json"
+    "techniques.json",
+    "interact.json"
   ]
 }

@@ -139,6 +139,7 @@ public final class ClientController {
             // Forming a technique sign suspends gesture locomotion (spec 2).
             locomotion.setSuspended(recognizer.anyInProgress("technique"));
             intent = locomotion.update(frame, events, recognizer.trackingLostThisTick());
+            interactKeys(mc, events);
             for (GestureEvent e : events) {
                 if (e.kind() != GestureEvent.Kind.TRIGGERED) continue;
                 if (e.is("jjkmod:emergency_menu")) openMenu(mc);
@@ -149,6 +150,7 @@ public final class ClientController {
             }
             if (intent.turnDegrees() != 0) player.setYRot(player.getYRot() + (float) intent.turnDegrees());
         } else if (mode.usesGestures() && frame != null && mc.screen != null) {
+            releaseInteractKeys(mc);
             // A screen is open (inventory, menus): only the system signs are live, so hand-tracking players can close
             // screens without a controller. The menu sign (open hand in front of the mouth) closes any screen that
             // Escape could close. The re-arm rule means the hold that opened a menu never closes it straight away.
@@ -161,6 +163,7 @@ public final class ClientController {
                 }
             }
         } else {
+            releaseInteractKeys(mc);
             if (intent != MoveIntent.NONE) {
                 recognizer.reset(frame);
                 locomotion.stopAll();
@@ -282,9 +285,43 @@ public final class ClientController {
             com.jjkmod.core.innate.InnateRoster.defaults());
     private final java.util.Set<String> innateOffersThisSession = new java.util.HashSet<>();
 
+    private boolean useHeld, attackHeld;
+
+    /**
+     * Hand-tracking use/attack (D-079): a pinch (dominant hand) presses Minecraft's use key, a fist held out in front
+     * presses attack. A tap registers on start; holding keeps the key down (eating, drawing a bow, mining).
+     */
+    private void interactKeys(Minecraft mc, List<GestureEvent> events) {
+        for (GestureEvent e : events) {
+            boolean use = e.is("jjkmod:use_item"), attack = e.is("jjkmod:attack");
+            if (!use && !attack) continue;
+            net.minecraft.client.KeyMapping key = use ? mc.options.keyUse : mc.options.keyAttack;
+            switch (e.kind()) {
+                case STARTED -> {
+                    net.minecraft.client.KeyMapping.click(key.getKey());
+                    key.setDown(true);
+                    if (use) useHeld = true; else attackHeld = true;
+                    lastTriggered = e.gesture().name();
+                    lastTriggeredTick = tick;
+                }
+                case ENDED, CANCELLED_TRACKING_LOST -> {
+                    key.setDown(false);
+                    if (use) useHeld = false; else attackHeld = false;
+                }
+                default -> { }
+            }
+        }
+    }
+
+    private void releaseInteractKeys(Minecraft mc) {
+        if (useHeld) mc.options.keyUse.setDown(false);
+        if (attackHeld) mc.options.keyAttack.setDown(false);
+        useHeld = attackHeld = false;
+    }
+
     /** Always-on gesture categories plus the active innate's signs (only one innate's signs are live at a time). */
     private java.util.Set<String> enabledCategories() {
-        java.util.Set<String> s = new java.util.HashSet<>(java.util.List.of("movement", "system", "energy", "technique", "trait"));
+        java.util.Set<String> s = new java.util.HashSet<>(java.util.List.of("movement", "system", "energy", "technique", "trait", "interact"));
         String active = abilities.activeInnate(ClientProgression.data(), ClientProgression.creative());
         if (active != null) s.add(com.jjkmod.core.ability.AbilityRoster.category(active));
         if (abilities.godEquipped(ClientProgression.data(), ClientProgression.creative())) {

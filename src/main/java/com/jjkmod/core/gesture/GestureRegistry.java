@@ -214,6 +214,10 @@ public final class GestureRegistry {
 
     static boolean couldConflict(GestureDefinition a, GestureDefinition b) {
         if (neverLiveTogether(a, b)) return false;
+        // Interaction gestures (use/attack) are deliberately loose and yield to any more specific sign on the same hand
+        // (the recognizer always picks the more specific match), so that overlap isn't an ambiguity.
+        if ("interact".equals(a.category()) && b.specificity() > a.specificity()) return false;
+        if ("interact".equals(b.category()) && a.specificity() > b.specificity()) return false;
         // A two-handed sign only wins when BOTH hands match, and then it is the more specific match (the recognizer
         // picks it deterministically); a one-handed sign done with one hand never triggers the two-handed one.
         if (a.twoHanded() != b.twoHanded()) {
@@ -241,7 +245,7 @@ public final class GestureRegistry {
     private static List<Map<HandRole, HandConstraint>> assignments(GestureDefinition g) {
         List<Map<HandRole, HandConstraint>> out = new ArrayList<>();
         HandConstraint single = g.main() != null && g.off() == null ? g.main() : g.off() != null && g.main() == null ? g.off() : null;
-        if (single != null && !"movement".equals(g.category())) {
+        if (single != null && !GestureRecognizer.roleBound(g)) {
             out.add(Map.of(HandRole.MAIN, single));
             out.add(Map.of(HandRole.OFF, single));
             return out;

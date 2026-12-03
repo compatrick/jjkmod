@@ -245,7 +245,7 @@ public final class GestureRecognizer {
         // Single-hand signs work with either hand (dominant first): handedness can never silently disable signs.
         // (Movement gestures stay bound to their hand role: walking and turning are split between the hands by design.)
         HandConstraint single = g.main() != null && g.off() == null ? g.main() : g.off() != null && g.main() == null ? g.off() : null;
-        if (single != null && "movement".equals(g.category())) {
+        if (single != null && roleBound(g)) {
             HandSide side = g.main() != null ? dom : dom.opposite();
             return single.matches(f.hand(side), f.headPosition(), f.headYaw(), profile) ? side : null;
         }
@@ -262,6 +262,11 @@ public final class GestureRecognizer {
         if (g.main().matches(f.hand(dom.opposite()), f.headPosition(), f.headYaw(), profile)
                 && g.off().matches(f.hand(dom), f.headPosition(), f.headYaw(), profile)) return dom.opposite();
         return null;
+    }
+
+    /** Movement and interaction stay on their hand role (walk/turn split; use/attack on the dominant hand). */
+    static boolean roleBound(GestureDefinition g) {
+        return "movement".equals(g.category()) || "interact".equals(g.category());
     }
 
     private boolean twoHandDistanceOk(GestureDefinition g, InputFrame f) {

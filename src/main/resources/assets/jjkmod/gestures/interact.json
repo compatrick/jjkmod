@@ -1,0 +1,35 @@
+{
+  "_comment": "Interaction for hand tracking (no controller buttons): Minecraft's use and attack keys. Category 'interact' is bound to the dominant hand (like movement) and yields to any more specific sign on that hand (D-079).",
+  "gestures": [
+    {
+      "id": "jjkmod:use_item",
+      "category": "interact",
+      "type": "continuous",
+      "holdTicks": 2,
+      "graceTicks": 2,
+      "rearmTicks": 2,
+      "hands": { "main": { "pinch": "index" } },
+      "guide": {
+        "name": "Use / Place / Interact",
+        "instructions": "Point your dominant hand at what you want and pinch thumb and index finger together: places blocks, opens doors and chests, uses items. Keep pinching to keep using (eating, drawing a bow).",
+        "controller": "Trigger / use button (Vivecraft default).",
+        "desktop": "Right mouse button."
+      }
+    },
+    {
+      "id": "jjkmod:attack",
+      "category": "interact",
+      "type": "continuous",
+      "holdTicks": 2,
+      "graceTicks": 2,
+      "rearmTicks": 2,
+      "hands": { "main": { "fingers": { "all": "curled" }, "zone": "front" } },
+      "guide": {
+        "name": "Attack / Break",
+        "instructions": "Make a fist with your dominant hand and hold it out in front of you, aimed at the block or mob: hold to keep breaking a block, release to stop.",
+        "controller": "Attack / mine button (Vivecraft default), or swing.",
+        "desktop": "Left mouse button."
+      }
+    }
+  ]
+}

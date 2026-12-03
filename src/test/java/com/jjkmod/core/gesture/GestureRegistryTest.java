@@ -15,7 +15,7 @@ class GestureRegistryTest {
     @Test
     void loadsShippedRegistry() {
         GestureRegistry reg = GestureRegistry.loadDefault();
-        assertEquals(13, reg.size());
+        assertEquals(15, reg.size());
         for (String id : new String[]{"jjkmod:walk", "jjkmod:turn", "jjkmod:jump", "jjkmod:emergency_menu",
                 "jjkmod:focused_recharge", "jjkmod:rct", "jjkmod:simple_domain", "jjkmod:black_flash_prime",
                 "jjkmod:reinforcement", "jjkmod:detection", "jjkmod:barrier", "jjkmod:restriction_switch", "jjkmod:finger_extraction"}) {
