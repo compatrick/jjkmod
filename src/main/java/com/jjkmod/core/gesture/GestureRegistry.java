@@ -216,8 +216,7 @@ public final class GestureRegistry {
         if (neverLiveTogether(a, b)) return false;
         // Interaction gestures (use/attack) are deliberately loose and yield to any more specific sign on the same hand
         // (the recognizer always picks the more specific match), so that overlap isn't an ambiguity.
-        if ("interact".equals(a.category()) && b.specificity() > a.specificity()) return false;
-        if ("interact".equals(b.category()) && a.specificity() > b.specificity()) return false;
+        if ("interact".equals(a.category()) != "interact".equals(b.category())) return false;
         // A two-handed sign only wins when BOTH hands match, and then it is the more specific match (the recognizer
         // picks it deterministically); a one-handed sign done with one hand never triggers the two-handed one.
         if (a.twoHanded() != b.twoHanded()) {

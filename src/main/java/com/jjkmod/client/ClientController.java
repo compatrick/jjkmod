@@ -298,6 +298,8 @@ public final class ClientController {
             net.minecraft.client.KeyMapping key = use ? mc.options.keyUse : mc.options.keyAttack;
             switch (e.kind()) {
                 case STARTED -> {
+                    // Latch: while one is held, the other can't start (no flicker between place and break).
+                    if ((use && attackHeld) || (attack && useHeld)) continue;
                     net.minecraft.client.KeyMapping.click(key.getKey());
                     key.setDown(true);
                     if (use) useHeld = true; else attackHeld = true;
@@ -305,6 +307,7 @@ public final class ClientController {
                     lastTriggeredTick = tick;
                 }
                 case ENDED, CANCELLED_TRACKING_LOST -> {
+                    if ((use && !useHeld) || (attack && !attackHeld)) continue; // latched out: nothing to release
                     key.setDown(false);
                     if (use) useHeld = false; else attackHeld = false;
                 }
