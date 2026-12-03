@@ -29,6 +29,12 @@ public final class JujutsuMenuScreen extends Screen {
                 b -> minecraft.setScreen(new SpinnerScreen(this))).bounds(cx, y - step, 98, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("jjkmod.menu.collection"),
                 b -> minecraft.setScreen(new CollectionScreen(this))).bounds(cx + 102, y - step, 98, 20).build());
+        // Hand tracking has no inventory button (Vivecraft binds it to a controller button): open it from here.
+        // Pressing Minecraft's own inventory key opens the right screen for Survival and Creative alike.
+        addRenderableWidget(Button.builder(Component.translatable("jjkmod.menu.inventory"), b -> {
+            minecraft.setScreen(null);
+            net.minecraft.client.KeyMapping.click(minecraft.options.keyInventory.getKey());
+        }).bounds(cx - 112, y - step, 108, 20).build());
 
         boolean finished = c.onboarding().map(OnboardingProgress::isFinished).orElse(false);
         if (c.activeStage() != null) {
