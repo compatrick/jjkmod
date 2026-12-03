@@ -148,6 +148,18 @@ public final class ClientController {
                 if (com.jjkmod.core.ability.AbilityRoster.defaults().get(e.gesture().id()).isPresent()) castTechnique(e.gesture().id());
             }
             if (intent.turnDegrees() != 0) player.setYRot(player.getYRot() + (float) intent.turnDegrees());
+        } else if (mode.usesGestures() && frame != null && mc.screen != null) {
+            // A screen is open (inventory, menus): only the system signs are live, so hand-tracking players can close
+            // screens without a controller. The menu sign (open hand in front of the mouth) closes any screen that
+            // Escape could close. The re-arm rule means the hold that opened a menu never closes it straight away.
+            if (intent != MoveIntent.NONE) locomotion.stopAll();
+            intent = MoveIntent.NONE;
+            for (GestureEvent e : recognizer.update(frame, java.util.Set.of("system"))) {
+                if (e.kind() == GestureEvent.Kind.TRIGGERED && e.is("jjkmod:emergency_menu") && mc.screen != null
+                        && mc.screen.shouldCloseOnEsc()) {
+                    mc.screen.onClose();
+                }
+            }
         } else {
             if (intent != MoveIntent.NONE) {
                 recognizer.reset(frame);

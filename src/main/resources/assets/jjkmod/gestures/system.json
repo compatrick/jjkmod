@@ -18,7 +18,7 @@
                                    },
                          "guide":  {
                                        "name":  "Emergency Menu",
-                                       "instructions":  "Hold one open hand (fingers together, not touching) just in front of your mouth for half a second to open the floating ability menu. Point and pinch with your other hand to choose.",
+                                       "instructions":  "Hold one open hand (fingers together, not touching) just in front of your mouth for half a second to open the floating ability menu. Point and pinch with your other hand to choose. The same sign closes any open screen (inventory, menus): lower your hand, then make it again.",
                                        "controller":  "Press Grip (bind the \u0027Jujutsu Menu\u0027 key to Grip in Vivecraft\u0027s controller bindings). Point and press Trigger to choose; Grip again closes.",
                                        "desktop":  "Press R (Jujutsu Menu)."
                                    }
