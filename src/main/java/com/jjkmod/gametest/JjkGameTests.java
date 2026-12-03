@@ -112,6 +112,7 @@ public final class JjkGameTests {
             }
         });
         TESTS.put("hardcore_no_creative_escape", Phase8Tests::noCreativeEscapeInHardcore);
+        TESTS.put("end_transformation_button", Phase7Tests::endTransformationButton);
         MAX_TICKS.put("domain_sure_hit_and_simple_domain", 80);
         MAX_TICKS.put("domain_clash_higher_grade_wins", 100);
         MAX_TICKS.put("domain_tie_stability_fight", 100);

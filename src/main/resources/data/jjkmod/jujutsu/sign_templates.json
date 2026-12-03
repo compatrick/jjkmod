@@ -105,8 +105,8 @@
     },
     "fox": {
       "hold": 10,
-      "text": "Fox: index and pinky up as ears, thumb touching middle and ring as the muzzle.",
-      "hands": { "main": { "fingers": { "index": "extended", "pinky": "extended" }, "pinch": "middle", "zone": "front" } }
+      "text": "Fox: index and pinky up as ears, thumb touching the middle finger as the muzzle, anywhere. Repeat to change back (or Jujutsu Menu > End transformation).",
+      "hands": { "main": { "fingers": { "index": "extended", "pinky": "extended" }, "pinch": "middle" } }
     }
   }
 }

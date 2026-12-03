@@ -103,6 +103,8 @@ or a creator decision), *Approved* (my proposal, approved by the creator on 2026
 
 | D-079 | 2026-12-02 | Proposed | **Playing Minecraft with hand tracking (user requests).** Vivecraft binds the inventory, Escape, use and attack to controller buttons, so hand-tracking players had none of them. **Inventory:** a button in the Jujutsu Menu. **Close screens:** the menu sign (open hand in front of the mouth) also closes any screen Escape could close; release your hand first. **Use / place / interact:** thumb–index pinch with the dominant hand, anywhere (including low, to place at your feet); holding keeps the key held. **Attack / break:** a fist held out in front with the dominant hand; hold to keep mining. Both are in a new "interact" category that stays on the dominant hand (so off-hand walking is unaffected) and yields to any more specific sign on that hand (finger extraction at the mouth, innate signs). |
 
+| D-081 | 2026-12-02 | Fixed (pending headset check) | **Stuck in fox form (user report).** Leaving a form depended only on re-making its sign, and the fox sign (index and pinky up, thumb on middle, in front) is among the hardest shapes for optical tracking. The Jujutsu Menu now shows **End transformation** whenever a form is active (overload still can't be ended early; Hardcore's Full God cooldown still starts). The fox sign no longer needs a zone, since fox form halves the player's size and the head/hand geometry it relies on is unverified at that scale. |
+
 ## Open questions for the creator
 
 All proposals up to D-050 were approved on 2026-11-30. Still open:

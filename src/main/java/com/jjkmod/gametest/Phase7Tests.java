@@ -132,4 +132,20 @@ final class Phase7Tests {
                 == com.jjkmod.core.ability.AbilityService.Check.COOLDOWN, "recast during the cooldown");
         h.succeed();
     }
+
+    /** User report: stuck in fox form. The menu's End transformation always works (except during overload). */
+    static void endTransformationButton(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        ProgressionData d = p.getData(ModAttachments.PROGRESSION);
+        d.creativeOwned.add(ServerGod.FOX);
+        d.creativeEquipped = ServerGod.FOX;
+        var on = ServerAbilities.castAs(p, "jjkmod:fox_spirit/fox_form", CursedEnergy.Mode.CREATIVE, false);
+        h.assertTrue(on == com.jjkmod.core.ability.AbilityService.Check.OK && "fox".equals(d.form), "fox form didn't start: " + on);
+        h.assertTrue(ServerAbilities.revertForm(p) && d.form == null, "End transformation didn't return to human");
+        d.form = "sukuna";
+        d.overloadUntil = h.getLevel().getServer().overworld().getGameTime() + 1000;
+        h.assertTrue(!ServerAbilities.revertForm(p) && "sukuna".equals(d.form), "overload must not be escapable");
+        d.overloadUntil = 0;
+        h.succeed();
+    }
 }

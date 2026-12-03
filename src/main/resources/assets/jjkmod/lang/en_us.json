@@ -553,5 +553,6 @@
   "jjkmod.hardcore.save_failed": "Couldn't save the Hardcore unlock (the eligibility file is unreadable). Nothing was lost; try again later.",
   "jjkmod.hardcore.no_creative": "There is no Creative in Hardcore. Even gods have only one life.",
   "jjkmod.hardcore.offer_button": "A voice is waiting for your answer",
-  "jjkmod.menu.inventory": "Inventory"
+  "jjkmod.menu.inventory": "Inventory",
+  "jjkmod.menu.revert_form": "End transformation"
 }

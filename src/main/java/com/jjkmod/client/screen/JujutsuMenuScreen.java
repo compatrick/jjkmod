@@ -134,6 +134,13 @@ public final class JujutsuMenuScreen extends Screen {
             b.setMessage(crouchLabel(c));
         }).bounds(cx + 102, y, 98, 20).build());
         y += step;
+        if (com.jjkmod.client.ClientProgression.data().form != null) {
+            // Leaving a form never depends on re-making its sign (the fox sign is hard for optical tracking).
+            addRenderableWidget(Button.builder(Component.translatable("jjkmod.menu.revert_form"), b -> {
+                AbilitiesScreen.request("revert_form", "");
+                onClose();
+            }).bounds(cx - 112, y, 108, 20).build());
+        }
         if (com.jjkmod.client.ClientProgression.data().hardcoreOffer) {
             // The qualifying ending was closed early: the offer waits here (only after the reveal).
             addRenderableWidget(Button.builder(Component.translatable("jjkmod.hardcore.offer_button"),

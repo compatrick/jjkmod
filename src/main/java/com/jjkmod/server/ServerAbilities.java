@@ -210,6 +210,7 @@ public final class ServerAbilities {
                 }
             }
             case "restriction" -> toggleRestriction(p);
+            case "revert_form" -> revertForm(p);
             case "awaken" -> awaken(p, arg);
             case "eat_finger" -> ServerVessel.eat(p, ServerProgression.energyMode(p), com.jjkmod.core.spin.Rng.secure());
             case "extract" -> ServerVessel.extract(p);
@@ -331,6 +332,20 @@ public final class ServerAbilities {
     // ------------------------------------------------------------------ forms
 
     /** Toggles a transformation; "none" (or the current form) reverts. */
+    /**
+     * Jujutsu Menu > End transformation: leaving a form never depends on re-making a hard sign. Overload still can't
+     * be ended early (spec 5), and Hardcore's Full God cooldown still starts.
+     */
+    public static boolean revertForm(ServerPlayer p) {
+        ProgressionData d = ServerProgression.data(p);
+        if (d.form == null) return false;
+        if (d.overloadUntil > now(p)) {
+            p.displayClientMessage(Component.translatable("jjkmod.ability.overloaded"), true);
+            return false;
+        }
+        return toggleForm(p, "none");
+    }
+
     static boolean toggleForm(ServerPlayer p, String form) {
         ProgressionData d = ServerProgression.data(p);
         if ("none".equals(form) || form.equals(d.form)) {
