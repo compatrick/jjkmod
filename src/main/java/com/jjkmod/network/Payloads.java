@@ -121,6 +121,16 @@ public final class Payloads {
         @Override public Type<VesselEvent> type() { return TYPE; }
     }
 
+    /** Another (or this) player's current form, for drawing form models such as the Full God's regalia ("" = human). */
+    public record FormSync(int entityId, String form) implements CustomPacketPayload {
+        public static final Type<FormSync> TYPE = typeOf("form");
+        public static final StreamCodec<ByteBuf, FormSync> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, FormSync::entityId,
+                ByteBufCodecs.stringUtf8(32), FormSync::form,
+                FormSync::new);
+        @Override public Type<FormSync> type() { return TYPE; }
+    }
+
     /** Divine Token scene: "awaken" ("You have awakened me.") or "reject" ("So you do not choose me."). */
     public record DivineScene(String kind) implements CustomPacketPayload {
         public static final Type<DivineScene> TYPE = typeOf("divine_scene");

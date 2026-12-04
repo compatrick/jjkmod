@@ -57,18 +57,31 @@ public class JjkModClient {
         modBus.addListener(JjkModClient::registerKeys);
         modBus.addListener(JjkModClient::registerHud);
         modBus.addListener(ClientProgression::registerHandlers);
+        modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions e) -> {
+            com.jjkmod.client.model.JjkMobModels.LAYERS.forEach((name, layer) ->
+                    e.registerLayerDefinition(layer, com.jjkmod.client.model.JjkMobModels.DEFINITIONS.get(name)));
+            e.registerLayerDefinition(com.jjkmod.client.model.GodRegaliaModel.ROBES, com.jjkmod.client.model.GodRegaliaModel::robes);
+            e.registerLayerDefinition(com.jjkmod.client.model.GodRegaliaModel.GLOW, com.jjkmod.client.model.GodRegaliaModel::glow);
+        });
+        // Full God regalia on players (both skin types), drawn when the player's synced form is "god".
+        modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.AddLayers e) -> {
+            for (var skin : e.getSkins()) {
+                net.minecraft.client.renderer.entity.player.AvatarRenderer<net.minecraft.client.player.AbstractClientPlayer> r = e.getPlayerRenderer(skin);
+                if (r != null) r.addLayer(new com.jjkmod.client.GodRegaliaLayer(r, e.getEntityModels()));
+            }
+        });
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
         {
             e.registerEntityRenderer(com.jjkmod.registry.ModContent.CURSED_PROJECTILE.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
-            // Phase 9: original skins per enemy (humanoid body until custom models exist).
-            e.registerEntityRenderer(com.jjkmod.registry.ModContent.CURSED_SPIRIT.get(), ctx -> new com.jjkmod.client.SkinnedZombieRenderer(ctx, "cursed_spirit"));
-            e.registerEntityRenderer(com.jjkmod.registry.ModContent.FINGER_BEARER.get(), ctx -> new com.jjkmod.client.SkinnedZombieRenderer(ctx, "finger_bearer"));
-            e.registerEntityRenderer(com.jjkmod.registry.ModContent.TOJI.get(), ctx -> new com.jjkmod.client.SkinnedZombieRenderer(ctx, "toji"));
-            e.registerEntityRenderer(com.jjkmod.registry.ModContent.MAHORAGA.get(), ctx -> new com.jjkmod.client.SkinnedZombieRenderer(ctx, "mahoraga"));
-            e.registerEntityRenderer(com.jjkmod.registry.ModContent.JOGO.get(), ctx -> new com.jjkmod.client.SkinnedZombieRenderer(ctx, "jogo"));
-            e.registerEntityRenderer(com.jjkmod.registry.ModContent.DAGON.get(), ctx -> new com.jjkmod.client.SkinnedZombieRenderer(ctx, "dagon"));
-            e.registerEntityRenderer(com.jjkmod.registry.ModContent.HANAMI.get(), ctx -> new com.jjkmod.client.SkinnedZombieRenderer(ctx, "hanami"));
-            e.registerEntityRenderer(com.jjkmod.registry.ModContent.MAHITO.get(), ctx -> new com.jjkmod.client.SkinnedZombieRenderer(ctx, "mahito"));
+            // Phase 9: original 3D models and skins per enemy.
+            e.registerEntityRenderer(com.jjkmod.registry.ModContent.CURSED_SPIRIT.get(), ctx -> new com.jjkmod.client.JjkMobRenderer(ctx, "cursed_spirit"));
+            e.registerEntityRenderer(com.jjkmod.registry.ModContent.FINGER_BEARER.get(), ctx -> new com.jjkmod.client.JjkMobRenderer(ctx, "finger_bearer"));
+            e.registerEntityRenderer(com.jjkmod.registry.ModContent.TOJI.get(), ctx -> new com.jjkmod.client.JjkMobRenderer(ctx, "toji"));
+            e.registerEntityRenderer(com.jjkmod.registry.ModContent.MAHORAGA.get(), ctx -> new com.jjkmod.client.JjkMobRenderer(ctx, "mahoraga"));
+            e.registerEntityRenderer(com.jjkmod.registry.ModContent.JOGO.get(), ctx -> new com.jjkmod.client.JjkMobRenderer(ctx, "jogo"));
+            e.registerEntityRenderer(com.jjkmod.registry.ModContent.DAGON.get(), ctx -> new com.jjkmod.client.JjkMobRenderer(ctx, "dagon"));
+            e.registerEntityRenderer(com.jjkmod.registry.ModContent.HANAMI.get(), ctx -> new com.jjkmod.client.JjkMobRenderer(ctx, "hanami"));
+            e.registerEntityRenderer(com.jjkmod.registry.ModContent.MAHITO.get(), ctx -> new com.jjkmod.client.JjkMobRenderer(ctx, "mahito"));
         });
         NeoForge.EVENT_BUS.addListener(JjkModClient::onClientTick);
         NeoForge.EVENT_BUS.addListener(JjkModClient::onMovementInput);
@@ -108,6 +121,7 @@ public class JjkModClient {
     private static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientProgression.clear();
         ClientTraining.clear();
+        com.jjkmod.client.GodRegaliaLayer.clearForms();
         EnergyHud.reset();
         com.jjkmod.client.ClientChallenge.clear();
     }

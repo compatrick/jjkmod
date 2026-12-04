@@ -1,0 +1,202 @@
+package com.jjkmod.preview;
+
+import com.jjkmod.client.model.JjkMobModels;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.model.geom.ModelPart;
+import org.joml.Vector3f;
+
+import javax.imageio.ImageIO;
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.Polygon;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Bakes every enemy model from the exact layer definitions the game uses and checks it: every face samples a painted
+ * texel of its 128x128 skin, and nothing floats implausibly far from the body. Writes front / side / three-quarter
+ * views (real rotated faces, textured by each face's centre colour) to build/model-previews/enemies.png, so the shapes
+ * can be looked at without launching the game. Run with {@code gradlew modelPreview}. Not part of the mod jar.
+ */
+public final class ModelPreview {
+    private ModelPreview() {}
+
+    static void check(boolean ok, String msg) {
+        if (!ok) throw new IllegalStateException(msg);
+    }
+
+    public static void main(String[] args) throws Exception {
+        run();
+        System.out.println("Model previews OK: build/model-previews/enemies.png");
+    }
+
+    /** One quad in model space (blocks, y down), with its texture colour. */
+    record Face(Vector3f[] pts, Color color, String part) {}
+
+    static List<Face> faces(ModelPart root, BufferedImage tex, String name) {
+        List<Face> out = new ArrayList<>();
+        root.visit(new PoseStack(), (p, path, index, cube) -> {
+            if (path.contains("hat")) return; // the humanoid's overlay layer is meant to be transparent
+            var m = p.pose();
+            for (var poly : cube.polygons) {
+                var vs = poly.vertices();
+                Vector3f[] pts = new Vector3f[vs.length];
+                float cu = 0, cv = 0;
+                for (int i = 0; i < vs.length; i++) {
+                    pts[i] = m.transformPosition(vs[i].x() / 16f, vs[i].y() / 16f, vs[i].z() / 16f, new Vector3f());
+                    cu += vs[i].u();
+                    cv += vs[i].v();
+                }
+                // Colour at the centre of the face's UV rectangle (corners sit on the patch border).
+                int u = clamp((int) (cu / vs.length * tex.getWidth()), tex.getWidth());
+                int v = clamp((int) (cv / vs.length * tex.getHeight()), tex.getHeight());
+                int argb = tex.getRGB(u, v);
+                check((argb >>> 24) != 0, name + ": part '" + path + "' samples an unpainted texel at " + u + "," + v);
+                for (Vector3f q : pts) {
+                    check(Math.abs(q.x) < 1.5 && q.y > -1.5 && q.y < 2.0 && Math.abs(q.z) < 1.5,
+                            name + ": part '" + path + "' is implausibly far from the body: " + q);
+                }
+                out.add(new Face(pts, new Color(argb), path));
+            }
+        });
+        return out;
+    }
+
+    private static int clamp(int i, int n) {
+        return Math.max(0, Math.min(n - 1, i));
+    }
+
+    /** The Full God: a plain grey player with both regalia passes over it, arms spread as in the concept art. */
+    static void god(Path dir) throws Exception {
+        BufferedImage tex;
+        try (var in = ModelPreview.class.getResourceAsStream("/assets/jjkmod/textures/entity/god_regalia.png")) {
+            check(in != null, "god_regalia.png missing");
+            tex = ImageIO.read(in);
+        }
+        BufferedImage grey = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
+        for (int x = 0; x < 64; x++) for (int y = 0; y < 64; y++) grey.setRGB(x, y, 0xFF9A8F88);
+        var bodyMesh = net.minecraft.client.model.HumanoidModel.createMesh(net.minecraft.client.model.geom.builders.CubeDeformation.NONE, 0f);
+        ModelPart player = net.minecraft.client.model.geom.builders.LayerDefinition.create(bodyMesh, 64, 64).bakeRoot();
+        ModelPart robes = com.jjkmod.client.model.GodRegaliaModel.robes().bakeRoot();
+        ModelPart glow = com.jjkmod.client.model.GodRegaliaModel.glow().bakeRoot();
+        // Arms raised out to the sides, palms forward (the Full God sign).
+        for (ModelPart root : new ModelPart[]{player, robes, glow}) {
+            root.getChild("right_arm").zRot = 1.05f;
+            root.getChild("left_arm").zRot = -1.05f;
+        }
+        List<Face> fs = new ArrayList<>(faces(player, grey, "god-body"));
+        fs.addAll(faces(robes, tex, "god-robes"));
+        fs.addAll(faces(glow, tex, "god-glow"));
+        BufferedImage sheet = new BufferedImage(720, 300, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = sheet.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setColor(new Color(28, 20, 40));
+        g.fillRect(0, 0, 720, 300);
+        draw(g, fs, new float[]{0f, (float) (Math.PI / 2), (float) (-Math.PI / 4)}, 240, 0, 80);
+        g.setColor(Color.WHITE);
+        g.drawString("full god   front / side / three-quarter", 6, 14);
+        g.dispose();
+        ImageIO.write(sheet, "png", dir.resolve("full_god.png").toFile());
+    }
+
+    static void draw(Graphics2D g, List<Face> fs, float[] yaws, int cell, int row, float s) {
+        Vector3f light = new Vector3f(-0.4f, -0.8f, -0.45f).normalize();
+        for (int view = 0; view < yaws.length; view++) {
+            float yaw = yaws[view], tilt = view == 2 ? 0.35f : 0f;
+            int ox = view * cell + cell / 2, oy = row * cell + cell / 2 + 40;
+            record Proj(Polygon poly, float depth, Color c) {}
+            List<Proj> ps = new ArrayList<>();
+            for (Face f : fs) {
+                Polygon poly = new Polygon();
+                float depth = 0;
+                Vector3f[] r = new Vector3f[f.pts().length];
+                for (int i = 0; i < f.pts().length; i++) {
+                    r[i] = new Vector3f(f.pts()[i]).rotateY(yaw).rotateX(-tilt);
+                    poly.addPoint(ox + Math.round(r[i].x * s), oy + Math.round(r[i].y * s));
+                    depth += r[i].z;
+                }
+                Vector3f n = new Vector3f(r[1]).sub(r[0]).cross(new Vector3f(r[2]).sub(r[0]));
+                if (n.lengthSquared() < 1e-12f) continue;
+                n.normalize();
+                float lit = 0.55f + 0.45f * Math.abs(n.dot(light));
+                Color c = f.color();
+                ps.add(new Proj(poly, depth / r.length,
+                        new Color(Math.min(255, (int) (c.getRed() * lit)), Math.min(255, (int) (c.getGreen() * lit)), Math.min(255, (int) (c.getBlue() * lit)))));
+            }
+            ps.sort((a, b) -> Float.compare(b.depth(), a.depth()));
+            for (Proj pr : ps) {
+                g.setColor(pr.c());
+                g.fillPolygon(pr.poly());
+                g.setColor(pr.c().darker());
+                g.drawPolygon(pr.poly());
+            }
+        }
+    }
+
+    static void run() throws Exception {
+        Path dir = Path.of("build", "model-previews");
+        Files.createDirectories(dir);
+        god(dir);
+        int cell = 240;
+        float[] yaws = {0f, (float) (Math.PI / 2), (float) (-Math.PI / 4)}; // front, side (from the right), 3/4
+        BufferedImage sheet = new BufferedImage(cell * 3, cell * JjkMobModels.DEFINITIONS.size(), BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = sheet.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setColor(new Color(40, 42, 54));
+        g.fillRect(0, 0, sheet.getWidth(), sheet.getHeight());
+        Vector3f light = new Vector3f(-0.4f, -0.8f, -0.45f).normalize(); // from above-front-left (y is down)
+        int row = 0;
+        for (var e : JjkMobModels.DEFINITIONS.entrySet()) {
+            String name = e.getKey();
+            ModelPart root = e.getValue().get().bakeRoot();
+            BufferedImage tex;
+            try (var in = ModelPreview.class.getResourceAsStream("/assets/jjkmod/textures/entity/" + name + ".png")) {
+                check(in != null, "skin missing for " + name);
+                tex = ImageIO.read(in);
+            }
+            List<Face> fs = faces(root, tex, name);
+            check(fs.size() > 6 * 6, name + " should have more parts than the plain humanoid");
+            for (int view = 0; view < 3; view++) {
+                float yaw = yaws[view], tilt = view == 2 ? 0.35f : 0f;
+                int ox = view * cell + cell / 2, oy = row * cell + cell / 2 + 20;
+                float s = 72;
+                record Proj(Polygon poly, float depth, Color c) {}
+                List<Proj> ps = new ArrayList<>();
+                for (Face f : fs) {
+                    Polygon poly = new Polygon();
+                    float depth = 0;
+                    Vector3f[] r = new Vector3f[f.pts().length];
+                    for (int i = 0; i < f.pts().length; i++) {
+                        // The face is at -z, so viewing from the front means looking along +z.
+                        r[i] = new Vector3f(f.pts()[i]).rotateY(yaw).rotateX(-tilt);
+                        poly.addPoint(ox + Math.round(r[i].x * s), oy + Math.round(r[i].y * s));
+                        depth += r[i].z;
+                    }
+                    Vector3f n = new Vector3f(r[1]).sub(r[0]).cross(new Vector3f(r[2]).sub(r[0]));
+                    if (n.lengthSquared() < 1e-12f) continue;
+                    n.normalize();
+                    float lit = 0.55f + 0.45f * Math.abs(n.dot(light));
+                    Color c = f.color();
+                    ps.add(new Proj(poly, depth / r.length,
+                            new Color(Math.min(255, (int) (c.getRed() * lit)), Math.min(255, (int) (c.getGreen() * lit)), Math.min(255, (int) (c.getBlue() * lit)))));
+                }
+                ps.sort((a, b) -> Float.compare(b.depth(), a.depth())); // far (large z) first
+                for (Proj pr : ps) {
+                    g.setColor(pr.c());
+                    g.fillPolygon(pr.poly());
+                    g.setColor(pr.c().darker());
+                    g.drawPolygon(pr.poly());
+                }
+            }
+            g.setColor(Color.WHITE);
+            g.drawString(name + "   front / side / three-quarter", 6, row * cell + 14);
+            row++;
+        }
+        g.dispose();
+        ImageIO.write(sheet, "png", dir.resolve("enemies.png").toFile());
+    }
+}

@@ -54,6 +54,7 @@ public final class ServerProgression {
         gameBus.addListener(ServerProgression::onRespawn);
         gameBus.addListener(ServerProgression::onGameModeChange);
         gameBus.addListener(ServerProgression::onPlayerTick);
+        gameBus.addListener(ServerProgression::onStartTracking);
         gameBus.addListener(ServerProgression::onDamage);
     }
 
@@ -73,6 +74,7 @@ public final class ServerProgression {
         r.playToClient(Payloads.EnergySync.TYPE, Payloads.EnergySync.CODEC);
         r.playToClient(Payloads.TrainingStatus.TYPE, Payloads.TrainingStatus.CODEC);
         r.playToClient(Payloads.DivineScene.TYPE, Payloads.DivineScene.CODEC);
+        r.playToClient(Payloads.FormSync.TYPE, Payloads.FormSync.CODEC);
         r.playToClient(Payloads.VesselEvent.TYPE, Payloads.VesselEvent.CODEC);
         r.playToClient(Payloads.ChallengeStatus.TYPE, Payloads.ChallengeStatus.CODEC);
         r.playToClient(Payloads.MissionBoard.TYPE, Payloads.MissionBoard.CODEC);
@@ -236,6 +238,7 @@ public final class ServerProgression {
     private static void onPlayerTick(PlayerTickEvent.Post e) {
         if (!(e.getEntity() instanceof ServerPlayer p)) return;
         ProgressionData d = data(p);
+        updateVisibleForm(p, d);
         CursedEnergy.Mode mode = energyMode(p);
         double max = SERVICE.maxEnergy(d, p.isCreative());
         long now = p.level().getGameTime();
@@ -269,6 +272,32 @@ public final class ServerProgression {
      * Sends only if the client negotiated this mod's channel. Clients without the mod (or GameTest fake players)
      * simply don't receive UI updates; server-side state is unaffected.
      */
+    /** Radius within which form changes are sent; beyond it, start-tracking sends the form when the player comes into view. */
+    static final double FORM_BROADCAST_RADIUS = 160;
+
+    /** Broadcasts a form change so every nearby client can draw the form's model. Returns true if it changed. */
+    public static boolean updateVisibleForm(ServerPlayer p, ProgressionData d) {
+        String visible = d.form == null ? "" : d.form;
+        if (visible.equals(p.getData(com.jjkmod.registry.ModAttachments.VISIBLE_FORM))) return false;
+        p.setData(com.jjkmod.registry.ModAttachments.VISIBLE_FORM, visible);
+        broadcastForm(p);
+        return true;
+    }
+
+    static void broadcastForm(ServerPlayer p) {
+        var msg = new Payloads.FormSync(p.getId(), p.getData(com.jjkmod.registry.ModAttachments.VISIBLE_FORM));
+        for (ServerPlayer other : p.level().players()) {
+            if (other == p || other.distanceToSqr(p) < FORM_BROADCAST_RADIUS * FORM_BROADCAST_RADIUS) send(other, msg);
+        }
+    }
+
+    private static void onStartTracking(net.neoforged.neoforge.event.entity.player.PlayerEvent.StartTracking e) {
+        if (e.getEntity() instanceof ServerPlayer viewer && e.getTarget() instanceof ServerPlayer target) {
+            String form = target.getData(com.jjkmod.registry.ModAttachments.VISIBLE_FORM);
+            if (!form.isEmpty()) send(viewer, new Payloads.FormSync(target.getId(), form));
+        }
+    }
+
     private static void send(ServerPlayer p, net.minecraft.network.protocol.common.custom.CustomPacketPayload payload) {
         PacketHelper.send(p, payload);
     }

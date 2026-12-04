@@ -42,6 +42,15 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<String>> TRAINING_RETURN = TYPES.register("training_return",
             () -> AttachmentType.builder(() -> "").serialize(Codec.STRING.fieldOf("json"), s -> !s.isEmpty()).build());
 
+    /**
+     * The last form ("" = human) broadcast to clients for this player (server side), mirrored from
+     * {@link ProgressionData#form} every tick; a change sends {@code Payloads.FormSync} to nearby players so they can draw
+     * the form's model (e.g. the Full God's halo). Not saved: it is derived state. Not NeoForge-synced either: the
+     * mod's own payload is only sent to clients that have the channel.
+     */
+    public static final Supplier<AttachmentType<String>> VISIBLE_FORM = TYPES.register("visible_form",
+            () -> AttachmentType.builder(() -> "").build());
+
     public static void register(IEventBus modBus) {
         TYPES.register(modBus);
     }

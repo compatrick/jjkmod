@@ -20,7 +20,7 @@ been verified on a headset, and no Phase 2–4 screen has been opened in a live 
 | 6 | Domains, clashes, Simple Domain protection, Throne of Eternity and the Divine Sword | **Done. Automated tests pass; in-game playtest needed.** |
 | 7 | God of Jujutsu unlock and powers, Full God, Fox Charm, Divine/Mortal Ascension | **Done. Automated tests pass; in-game playtest needed.** |
 | 8 | Secret Hardcore: Dragon verdict, credits, eligibility outside worlds, hidden option, no Creative escape | **Done. Automated tests pass; in-game playtest needed.** |
-| 9 | Graphics presets, comfort (reduced flashes), original enemy skins, sound events with subtitles | **Partly done.** Code complete and tested; real 3D models, animations and voice lines need creator-supplied art and audio |
+| 9 | Graphics presets, comfort (reduced flashes), original 3D enemy models and skins, Full God regalia, 3D Divine Sword, sound events with subtitles | **Mostly done. Automated tests and model previews pass; in-game/VR look not yet checked.** Still missing: voice lines (need a voice actor), Throne/domain set pieces, Fox model |
 | 10 | Multiplayer and release | Not started |
 
 ## Phase 4 checklist
@@ -38,7 +38,8 @@ been verified on a headset, and no Phase 2–4 screen has been opened in a live 
 - [x] Creative Awaken buttons for God of Jujutsu and Fox Spirit, with Divine Token scenes ("You have awakened me." / "So you do not choose me.")
 - [x] Switch persistence: form, restriction, God channel and copy slot saved (schema v3 with migration); stats re-applied on login and respawn
 - [x] Creator review: all proposals approved (2026-11-30), including signs/names (D-040) and balance (D-047/D-048)
-- [ ] Form visuals (models, markings, fox model) and voice lines. **Phase 9.**
+- [x] Full God regalia model (halo, robes, chains, tablets), visible to other players (D-086)
+- [ ] Fox form model, Sukuna/Heian markings, voice lines. **Phase 9, still open.**
 - [ ] In-game playtest of the abilities, forms and screens (desktop and VR). **Needs a person.**
 
 ## Hand gesture fix (D-051)

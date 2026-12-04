@@ -37,4 +37,18 @@ final class Phase9Tests {
                 "mod sound events not registered");
         h.succeed();
     }
+
+    /** Form changes are mirrored (and broadcast with FormSync) so other players' clients can draw the Full God. */
+    static void formMirroredForOtherClients(GameTestHelper h) {
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        var d = com.jjkmod.server.ServerProgression.data(p);
+        d.form = "god";
+        h.assertTrue(com.jjkmod.server.ServerProgression.updateVisibleForm(p, d), "god form change not detected");
+        h.assertTrue("god".equals(p.getData(com.jjkmod.registry.ModAttachments.VISIBLE_FORM)), "god form not mirrored");
+        h.assertFalse(com.jjkmod.server.ServerProgression.updateVisibleForm(p, d), "an unchanged form must not be re-sent");
+        d.form = null;
+        h.assertTrue(com.jjkmod.server.ServerProgression.updateVisibleForm(p, d), "return to human not detected");
+        h.assertTrue("".equals(p.getData(com.jjkmod.registry.ModAttachments.VISIBLE_FORM)), "human form not mirrored");
+        h.succeed();
+    }
 }

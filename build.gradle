@@ -246,3 +246,21 @@ idea {
         downloadJavadoc = true
     }
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Model previews (Phase 9): bakes the enemy models from the same layer definitions the game uses, checks them, and
+// renders front/side/top sheets to build/model-previews/ without launching the client. Not part of the mod jar.
+sourceSets {
+    preview {
+        java.srcDir 'src/preview/java'
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+        runtimeClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+    }
+}
+tasks.register('modelPreview', JavaExec) {
+    group = 'verification'
+    description = 'Bakes and checks the enemy models and renders preview images.'
+    classpath = sourceSets.preview.runtimeClasspath
+    mainClass = 'com.jjkmod.preview.ModelPreview'
+    workingDir = projectDir
+}
