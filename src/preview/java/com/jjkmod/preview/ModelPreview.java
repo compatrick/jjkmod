@@ -201,9 +201,68 @@ public final class ModelPreview {
         ImageIO.write(sheet, "png", dir.resolve("domains.png").toFile());
     }
 
+    /**
+     * Sukuna and Heian markings composited onto a plain skin (face and torso fronts, zoomed), plus the Heian body with its
+     * second pair of arms in 3D. Checks that the markings sit on the face/body/arm areas of the skin layout only.
+     */
+    static void sukuna(Path dir) throws Exception {
+        BufferedImage sheet = new BufferedImage(900, 320, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = sheet.createGraphics();
+        g.setColor(new Color(40, 30, 34));
+        g.fillRect(0, 0, 900, 320);
+        int col = 0;
+        for (String kind : new String[]{"sukuna", "heian"}) {
+            BufferedImage marks = texture("/assets/jjkmod/textures/entity/" + kind + "_markings.png");
+            for (int x = 0; x < 64; x++) for (int y = 0; y < 64; y++) {
+                if ((marks.getRGB(x, y) >>> 24) == 0) continue;
+                boolean onBase = (y >= 8 && y < 16 && x < 32) || (y >= 16 && y < 32 && x >= 16 && x < 56) || (y >= 48 && x >= 32 && x < 48);
+                check(onBase, kind + ": marking pixel outside the base face/body/arm areas at " + x + "," + y);
+            }
+            // Face front (8..16, 8..16) and body front (20..28, 20..32) of a plain skin, with the markings on top.
+            int[][] regions = {{8, 8, 8, 8}, {20, 20, 8, 12}};
+            int ox = 20 + col * 230;
+            for (int[] rg : regions) {
+                for (int x = 0; x < rg[2]; x++) for (int y = 0; y < rg[3]; y++) {
+                    int m = marks.getRGB(rg[0] + x, rg[1] + y);
+                    g.setColor((m >>> 24) != 0 ? new Color(m) : new Color(0xC89A7A));
+                    g.fillRect(ox + x * 12, 30 + (rg == regions[0] ? 0 : 100) + y * 12, 12, 12);
+                }
+                ox += 110;
+            }
+            g.setColor(Color.WHITE);
+            g.drawString(kind + ": face / torso", 20 + col * 230, 20);
+            col++;
+        }
+        // Heian silhouette: a grey player plus the lower arms (wide skin), arms at rest.
+        BufferedImage grey = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
+        for (int x = 0; x < 64; x++) for (int y = 0; y < 64; y++) grey.setRGB(x, y, 0xFFC89A7A);
+        ModelPart player = net.minecraft.client.model.geom.builders.LayerDefinition.create(
+                net.minecraft.client.model.HumanoidModel.createMesh(net.minecraft.client.model.geom.builders.CubeDeformation.NONE, 0f), 64, 64).bakeRoot();
+        var arms = new com.jjkmod.client.model.HeianArmsModel(com.jjkmod.client.model.HeianArmsModel.create(false).bakeRoot());
+        var rest = net.minecraft.client.model.geom.PartPose.ZERO;
+        arms.setupAnim(new com.jjkmod.client.model.GodRegaliaModel.Pose(rest, rest, rest, rest, rest, rest, 0f));
+        List<Face> fs = new ArrayList<>(faces(player, grey, "heian-body"));
+        BufferedImage armTex = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
+        for (int x = 0; x < 64; x++) for (int y = 0; y < 64; y++) armTex.setRGB(x, y, 0xFFA87858);
+        fs.addAll(faces(arms.root(), armTex, "heian-arms"));
+        BufferedImage view = new BufferedImage(440, 320, BufferedImage.TYPE_INT_RGB);
+        Graphics2D vg = view.createGraphics();
+        vg.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        vg.setColor(new Color(40, 30, 34));
+        vg.fillRect(0, 0, 440, 320);
+        draw(vg, fs, new float[]{0f, (float) (-Math.PI / 4)}, new float[]{0f, 0.3f}, 220, 320, 0, 95, -40);
+        vg.dispose();
+        g.drawImage(view, 460, 0, null);
+        g.setColor(Color.WHITE);
+        g.drawString("heian: four arms (front / three-quarter)", 470, 20);
+        g.dispose();
+        ImageIO.write(sheet, "png", dir.resolve("sukuna.png").toFile());
+    }
+
     static void run() throws Exception {
         Path dir = Path.of("build", "model-previews");
         Files.createDirectories(dir);
+        sukuna(dir);
         god(dir);
         fox(dir);
         domains(dir);

@@ -63,6 +63,8 @@ public class JjkModClient {
             e.registerLayerDefinition(com.jjkmod.client.model.GodRegaliaModel.ROBES, com.jjkmod.client.model.GodRegaliaModel::robes);
             e.registerLayerDefinition(com.jjkmod.client.model.GodRegaliaModel.GLOW, com.jjkmod.client.model.GodRegaliaModel::glow);
             e.registerLayerDefinition(com.jjkmod.client.model.FoxSpiritModel.LAYER, com.jjkmod.client.model.FoxSpiritModel::create);
+            e.registerLayerDefinition(com.jjkmod.client.model.HeianArmsModel.WIDE, () -> com.jjkmod.client.model.HeianArmsModel.create(false));
+            e.registerLayerDefinition(com.jjkmod.client.model.HeianArmsModel.SLIM, () -> com.jjkmod.client.model.HeianArmsModel.create(true));
             com.jjkmod.client.model.DomainPieceModels.LAYERS.forEach((kind, l) -> {
                 e.registerLayerDefinition(l.solid(), () -> com.jjkmod.client.model.DomainPieceModels.build(kind)[0]);
                 e.registerLayerDefinition(l.glow(), () -> com.jjkmod.client.model.DomainPieceModels.build(kind)[1]);
@@ -72,7 +74,10 @@ public class JjkModClient {
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.AddLayers e) -> {
             for (var skin : e.getSkins()) {
                 net.minecraft.client.renderer.entity.player.AvatarRenderer<net.minecraft.client.player.AbstractClientPlayer> r = e.getPlayerRenderer(skin);
-                if (r != null) r.addLayer(new com.jjkmod.client.GodRegaliaLayer(r, e.getEntityModels()));
+                if (r != null) {
+                    r.addLayer(new com.jjkmod.client.GodRegaliaLayer(r, e.getEntityModels()));
+                    r.addLayer(new com.jjkmod.client.SukunaMarkingsLayer(r, e.getEntityModels()));
+                }
             }
         });
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->

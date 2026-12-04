@@ -49,6 +49,22 @@ class ClientAssetsTest {
         }
     }
 
+    /** Markings are drawn over the player's own skin, so they must be mostly transparent player-layout textures. */
+    @Test
+    void sukunaMarkingsAreTransparentOverlays() throws Exception {
+        for (String n : List.of("sukuna", "heian")) {
+            try (InputStream in = ClientAssetsTest.class.getResourceAsStream("/assets/jjkmod/textures/entity/" + n + "_markings.png")) {
+                assertNotNull(in, "missing " + n + "_markings.png");
+                var img = javax.imageio.ImageIO.read(in);
+                assertEquals(64, img.getWidth());
+                int opaque = 0;
+                for (int x = 0; x < 64; x++) for (int y = 0; y < 64; y++) if ((img.getRGB(x, y) >>> 24) != 0) opaque++;
+                assertTrue(opaque > 10 && opaque < 200, n + ": " + opaque + " marked pixels; the skin underneath must stay visible");
+                assertEquals(0xC81020, img.getRGB(9, 12) & 0xFFFFFF, n + ": eyes should be red");
+            }
+        }
+    }
+
     @Test
     void foxTextureIs64x64() throws Exception {
         try (InputStream in = ClientAssetsTest.class.getResourceAsStream("/assets/jjkmod/textures/entity/fox_spirit.png")) {

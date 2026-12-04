@@ -20,7 +20,7 @@ been verified on a headset, and no Phase 2–4 screen has been opened in a live 
 | 6 | Domains, clashes, Simple Domain protection, Throne of Eternity and the Divine Sword | **Done. Automated tests pass; in-game playtest needed.** |
 | 7 | God of Jujutsu unlock and powers, Full God, Fox Charm, Divine/Mortal Ascension | **Done. Automated tests pass; in-game playtest needed.** |
 | 8 | Secret Hardcore: Dragon verdict, credits, eligibility outside worlds, hidden option, no Creative escape | **Done. Automated tests pass; in-game playtest needed.** |
-| 9 | Graphics presets, comfort (reduced flashes), original 3D enemy models and skins, Full God regalia, Fox Spirit model, set pieces for all 12 domains (incl. Throne of Eternity), 3D Divine Sword, sound events with subtitles | **Mostly done. Automated tests and model previews pass; in-game/VR look not yet checked.** Still missing: voice lines (need a voice actor), Sukuna/Heian markings |
+| 9 | Graphics presets, comfort (reduced flashes), original 3D enemy models and skins, Full God regalia, Fox Spirit model, Sukuna/Heian markings and four arms, set pieces for all 12 domains (incl. Throne of Eternity), 3D Divine Sword, sound events with subtitles | **Mostly done. Automated tests and model previews pass; in-game/VR look not yet checked.** Sukuna/Heian markings and Heian's four arms done. Still missing: voice lines (need a voice actor) |
 | 10 | Multiplayer and release | Not started |
 
 ## Phase 4 checklist
@@ -40,7 +40,8 @@ been verified on a headset, and no Phase 2–4 screen has been opened in a live 
 - [x] Creator review: all proposals approved (2026-11-30), including signs/names (D-040) and balance (D-047/D-048)
 - [x] Full God regalia model (halo, robes, chains, tablets), visible to other players (D-086)
 - [x] Fox Spirit form model (D-087)
-- [ ] Sukuna/Heian markings, voice lines. **Phase 9, still open.**
+- [x] Sukuna/Heian markings, Heian's second pair of arms (D-088)
+- [ ] Voice lines. **Needs a voice actor or licensed audio.**
 - [ ] In-game playtest of the abilities, forms and screens (desktop and VR). **Needs a person.**
 
 ## Hand gesture fix (D-051)
