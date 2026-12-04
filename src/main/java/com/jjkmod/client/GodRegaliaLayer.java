@@ -23,20 +23,8 @@ public class GodRegaliaLayer extends RenderLayer<AvatarRenderState, PlayerModel>
         this.glow = new GodRegaliaModel(models.bakeLayer(GodRegaliaModel.GLOW));
     }
 
-    /** Entity id -> form, from the server's FormSync messages. Cleared when leaving a world (ids are per-world). */
-    private static final java.util.Map<Integer, String> FORMS = new java.util.concurrent.ConcurrentHashMap<>();
-
-    public static void setForm(int entityId, String form) {
-        if (form == null || form.isEmpty()) FORMS.remove(entityId);
-        else FORMS.put(entityId, form);
-    }
-
-    public static void clearForms() {
-        FORMS.clear();
-    }
-
     static boolean isGod(int entityId) {
-        return "god".equals(FORMS.get(entityId));
+        return "god".equals(ClientForms.get(entityId));
     }
 
     @Override

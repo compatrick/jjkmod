@@ -58,7 +58,14 @@ public final class ModContent {
                     net.minecraft.world.entity.MobCategory.MISC,
                     b -> b.sized(0.4f, 0.4f).noSave().clientTrackingRange(6).updateInterval(1));
 
-    /** Cursed spirits (spec 17): Grade 4-1 curses and Finger Bearers. Zombie body placeholder until Phase 9. */
+    /** A Domain Expansion's visible set piece (Phase 9): inert, unsaved, tracked out to the domain's full size. */
+    public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>,
+            net.minecraft.world.entity.EntityType<com.jjkmod.content.DomainPiece>> DOMAIN_PIECE =
+            ENTITIES.registerEntityType("domain_piece", com.jjkmod.content.DomainPiece::new,
+                    net.minecraft.world.entity.MobCategory.MISC,
+                    b -> b.sized(0.5f, 0.5f).noSave().noSummon().fireImmune().clientTrackingRange(12).updateInterval(20));
+
+    /** Cursed spirits (spec 17): Grade 4-1 curses and Finger Bearers, each with its own model (Phase 9). */
     public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>,
             net.minecraft.world.entity.EntityType<com.jjkmod.content.CursedSpirit>> CURSED_SPIRIT =
             ENTITIES.registerEntityType("cursed_spirit", com.jjkmod.content.CursedSpirit::new,

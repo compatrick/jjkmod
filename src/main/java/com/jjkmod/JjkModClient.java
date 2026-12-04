@@ -62,6 +62,11 @@ public class JjkModClient {
                     e.registerLayerDefinition(layer, com.jjkmod.client.model.JjkMobModels.DEFINITIONS.get(name)));
             e.registerLayerDefinition(com.jjkmod.client.model.GodRegaliaModel.ROBES, com.jjkmod.client.model.GodRegaliaModel::robes);
             e.registerLayerDefinition(com.jjkmod.client.model.GodRegaliaModel.GLOW, com.jjkmod.client.model.GodRegaliaModel::glow);
+            e.registerLayerDefinition(com.jjkmod.client.model.FoxSpiritModel.LAYER, com.jjkmod.client.model.FoxSpiritModel::create);
+            com.jjkmod.client.model.DomainPieceModels.LAYERS.forEach((kind, l) -> {
+                e.registerLayerDefinition(l.solid(), () -> com.jjkmod.client.model.DomainPieceModels.build(kind)[0]);
+                e.registerLayerDefinition(l.glow(), () -> com.jjkmod.client.model.DomainPieceModels.build(kind)[1]);
+            });
         });
         // Full God regalia on players (both skin types), drawn when the player's synced form is "god".
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.AddLayers e) -> {
@@ -82,8 +87,10 @@ public class JjkModClient {
             e.registerEntityRenderer(com.jjkmod.registry.ModContent.DAGON.get(), ctx -> new com.jjkmod.client.JjkMobRenderer(ctx, "dagon"));
             e.registerEntityRenderer(com.jjkmod.registry.ModContent.HANAMI.get(), ctx -> new com.jjkmod.client.JjkMobRenderer(ctx, "hanami"));
             e.registerEntityRenderer(com.jjkmod.registry.ModContent.MAHITO.get(), ctx -> new com.jjkmod.client.JjkMobRenderer(ctx, "mahito"));
+            e.registerEntityRenderer(com.jjkmod.registry.ModContent.DOMAIN_PIECE.get(), com.jjkmod.client.DomainPieceRenderer::new);
         });
         NeoForge.EVENT_BUS.addListener(JjkModClient::onClientTick);
+        NeoForge.EVENT_BUS.addListener(com.jjkmod.client.FoxFormRenderer::onRenderPlayer);
         NeoForge.EVENT_BUS.addListener(JjkModClient::onMovementInput);
         NeoForge.EVENT_BUS.addListener(JjkModClient::onScreenInit);
         NeoForge.EVENT_BUS.addListener(JjkModClient::onLoggingOut);
@@ -121,7 +128,7 @@ public class JjkModClient {
     private static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientProgression.clear();
         ClientTraining.clear();
-        com.jjkmod.client.GodRegaliaLayer.clearForms();
+        com.jjkmod.client.ClientForms.clear();
         EnergyHud.reset();
         com.jjkmod.client.ClientChallenge.clear();
     }

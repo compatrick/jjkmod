@@ -61,6 +61,8 @@ public final class ServerDomains {
         final DomainRoster.Grade grade;
         final CursedEnergy.Mode mode;
         Clash clash;
+        /** The domain's visible set piece (null if it couldn't be spawned). */
+        com.jjkmod.content.DomainPiece piece;
 
         Active(UUID owner, Domain def, ServerLevel level, Vec3 center, long end, DomainRoster.Grade grade, CursedEnergy.Mode mode) {
             this.owner = owner;
@@ -103,6 +105,7 @@ public final class ServerDomains {
     private static final List<Active> domains = new ArrayList<>();
 
     public static void register(IEventBus gameBus) {
+        com.jjkmod.content.DomainPiece.stillActive = piece -> domains.stream().anyMatch(a -> a.piece == piece);
         gameBus.addListener(ServerDomains::onServerTick);
         gameBus.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> { if (e.getEntity() instanceof ServerPlayer p) endAll(p, "left"); });
         gameBus.addListener((PlayerEvent.PlayerChangedDimensionEvent e) -> { if (e.getEntity() instanceof ServerPlayer p) endAll(p, "left"); });
@@ -162,6 +165,7 @@ public final class ServerDomains {
         Active a = new Active(p.getUUID(), def, p.level(), p.position(), dur < 0 ? -1 : now + dur,
                 DomainRules.effectiveGrade(def, god), mode);
         domains.add(a);
+        spawnPiece(a, p.getYRot());
         Component line = Component.translatable("jjkmod.domain.expansion", def.name());
         for (ServerPlayer near : p.level().players()) {
             if (near.distanceTo(p) < 64) near.displayClientMessage(line, false);
@@ -194,6 +198,7 @@ public final class ServerDomains {
     /** Ends a domain: cooldown, sword removal, a waiting clash partner wins. */
     static void end(Active a, String reason) {
         if (!domains.remove(a)) return;
+        if (a.piece != null) a.piece.discard();
         ServerPlayer p = a.level.getServer().getPlayerList().getPlayer(a.owner);
         if (a.clash != null) {
             Clash c = a.clash;
@@ -215,6 +220,19 @@ public final class ServerDomains {
             PacketHelper.send(p, new Payloads.ChallengeStatus("none", "", 0, 0));
             ServerProgression.sync(p);
         }
+    }
+
+    /** Spawns the domain's set piece at its centre, facing the way the caster faced. */
+    static void spawnPiece(Active a, float yaw) {
+        var piece = new com.jjkmod.content.DomainPiece(com.jjkmod.registry.ModContent.DOMAIN_PIECE.get(), a.level);
+        piece.setup(a.def.effect(), a.def.radius());
+        piece.snapTo(a.center.x, a.center.y, a.center.z, yaw, 0f);
+        a.piece = a.level.addFreshEntity(piece) ? piece : null;
+    }
+
+    /** The set piece of the caster's active domain, if any (for tests). */
+    public static com.jjkmod.content.DomainPiece pieceOf(ServerPlayer p) {
+        return of(p).stream().map(x -> x.piece).filter(java.util.Objects::nonNull).findFirst().orElse(null);
     }
 
     private static void shatterEffect(Active a) {

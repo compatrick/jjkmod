@@ -117,6 +117,7 @@ public final class JjkGameTests {
         TESTS.put("fx_presets_scale_per_player", Phase9Tests::presetsScaleParticlesPerPlayer);
         TESTS.put("sound_events_registered", Phase9Tests::soundEventsRegistered);
         TESTS.put("form_mirrored_for_other_clients", Phase9Tests::formMirroredForOtherClients);
+        TESTS.put("domain_set_piece_follows_the_domain", Phase9Tests::domainSetPieceFollowsTheDomain);
         MAX_TICKS.put("domain_sure_hit_and_simple_domain", 80);
         MAX_TICKS.put("domain_clash_higher_grade_wins", 100);
         MAX_TICKS.put("domain_tie_stability_fight", 100);

@@ -49,6 +49,47 @@ class ClientAssetsTest {
         }
     }
 
+    @Test
+    void foxTextureIs64x64() throws Exception {
+        try (InputStream in = ClientAssetsTest.class.getResourceAsStream("/assets/jjkmod/textures/entity/fox_spirit.png")) {
+            assertNotNull(in, "missing fox_spirit.png");
+            var img = javax.imageio.ImageIO.read(in);
+            assertEquals(64, img.getWidth());
+            assertEquals(64, img.getHeight());
+        }
+    }
+
+    /** Each 8x8 cell of the domain palette is roughly its listed colour (the models pick cells by index). */
+    @Test
+    void domainPaletteMatchesTheCode() throws Exception {
+        int[] palette = {0xD6A638, 0xFFE27A, 0x7A3AC8, 0x1A1420, 0x3A3A40, 0x9A1A1A, 0xE8E0C8, 0xF8F8FF,
+                0xB8F0FF, 0xFF6A10, 0xE0C890, 0x2A70C0, 0x40C060, 0x6A8F8A, 0x6A4A2A, 0x5A0A10, 0xFFB040};
+        try (InputStream in = ClientAssetsTest.class.getResourceAsStream("/assets/jjkmod/textures/entity/domain_pieces.png")) {
+            assertNotNull(in, "missing domain_pieces.png");
+            var img = javax.imageio.ImageIO.read(in);
+            assertEquals(64, img.getWidth());
+            for (int i = 0; i < palette.length; i++) {
+                int rgb = img.getRGB((i % 8) * 8 + 4, (i / 8) * 8 + 4);
+                for (int sh = 0; sh <= 16; sh += 8) {
+                    int want = (palette[i] >> sh) & 255, got = (rgb >> sh) & 255;
+                    assertTrue(Math.abs(want - got) < 30, "palette cell " + i + " off: " + Integer.toHexString(rgb));
+                }
+            }
+        }
+    }
+
+    /** Every domain's sure-hit kind has a set piece design (kept in sync with DomainPieceModels). */
+    @Test
+    void everyDomainKindHasASetPiece() throws Exception {
+        var designed = java.util.Set.of("throne", "slash", "void", "void_enhanced", "love", "soul", "sentencing", "heat",
+                "gamble", "shadow", "swarm");
+        JsonObject domains = json("/data/jjkmod/jujutsu/domains.json");
+        for (var e : domains.getAsJsonArray("domains")) {
+            String kind = e.getAsJsonObject().get("effect").getAsString();
+            assertTrue(designed.contains(kind), "no set piece for domain kind " + kind);
+        }
+    }
+
     /** Held: the 3D sword. Inventory, ground and item frames: the flat icon. */
     @Test
     void divineSwordIs3dInHandAndFlatInTheInventory() throws Exception {

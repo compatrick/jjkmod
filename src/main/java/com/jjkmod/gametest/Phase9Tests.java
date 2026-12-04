@@ -51,4 +51,25 @@ final class Phase9Tests {
         h.assertTrue("".equals(p.getData(com.jjkmod.registry.ModAttachments.VISIBLE_FORM)), "human form not mirrored");
         h.succeed();
     }
+
+    /** A domain spawns its visible set piece (kind and radius synced to clients) and removes it when it ends. */
+    static void domainSetPieceFollowsTheDomain(GameTestHelper h) {
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        Vec3 at = h.absoluteVec(new Vec3(6.5, 1, 6.5)).add(0, 0, 0);
+        p.snapTo(at.x, at.y, at.z, 90f, 0f);
+        var d = com.jjkmod.server.ServerProgression.data(p);
+        d.owned.add("jjkmod:shrine");
+        d.equipped = "jjkmod:shrine";
+        d.energy = com.jjkmod.server.ServerProgression.SERVICE.maxEnergy(d, false);
+        h.assertTrue(com.jjkmod.server.ServerDomains.castAs(p, "jjkmod:malevolent_shrine", com.jjkmod.core.energy.CursedEnergy.Mode.SURVIVAL),
+                "domain didn't expand");
+        var piece = com.jjkmod.server.ServerDomains.pieceOf(p);
+        h.assertTrue(piece != null && piece.isAlive(), "no set piece spawned");
+        h.assertTrue("slash".equals(piece.kind()) && piece.radius() == 16f, "wrong piece: " + piece.kind() + " r=" + piece.radius());
+        h.assertTrue(Math.abs(piece.getYRot() - 90f) < 0.01f, "piece should face the caster's way, yaw " + piece.getYRot());
+        h.assertTrue(!piece.shouldBeSaved(), "set pieces must never be saved into the world");
+        com.jjkmod.server.ServerDomains.endAll(p, "dismissed");
+        h.assertTrue(piece.isRemoved(), "set piece not removed when the domain ended");
+        h.succeed();
+    }
 }

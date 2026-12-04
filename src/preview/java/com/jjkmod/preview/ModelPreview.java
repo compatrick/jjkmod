@@ -38,6 +38,11 @@ public final class ModelPreview {
     record Face(Vector3f[] pts, Color color, String part) {}
 
     static List<Face> faces(ModelPart root, BufferedImage tex, String name) {
+        return faces(root, tex, name, 1.5f);
+    }
+
+    /** Faces of a baked model; every vertex must lie within {@code limit} blocks of the origin (catches unit mistakes). */
+    static List<Face> faces(ModelPart root, BufferedImage tex, String name, float limit) {
         List<Face> out = new ArrayList<>();
         root.visit(new PoseStack(), (p, path, index, cube) -> {
             if (path.contains("hat")) return; // the humanoid's overlay layer is meant to be transparent
@@ -57,7 +62,7 @@ public final class ModelPreview {
                 int argb = tex.getRGB(u, v);
                 check((argb >>> 24) != 0, name + ": part '" + path + "' samples an unpainted texel at " + u + "," + v);
                 for (Vector3f q : pts) {
-                    check(Math.abs(q.x) < 1.5 && q.y > -1.5 && q.y < 2.0 && Math.abs(q.z) < 1.5,
+                    check(Math.abs(q.x) < limit && q.y > -limit && q.y < limit + 0.5f && Math.abs(q.z) < limit,
                             name + ": part '" + path + "' is implausibly far from the body: " + q);
                 }
                 out.add(new Face(pts, new Color(argb), path));
@@ -104,10 +109,14 @@ public final class ModelPreview {
     }
 
     static void draw(Graphics2D g, List<Face> fs, float[] yaws, int cell, int row, float s) {
+        draw(g, fs, yaws, new float[]{0f, 0f, 0.35f}, cell, cell, row, s, 40);
+    }
+
+    static void draw(Graphics2D g, List<Face> fs, float[] yaws, float[] tilts, int cellW, int cellH, int row, float s, int yShift) {
         Vector3f light = new Vector3f(-0.4f, -0.8f, -0.45f).normalize();
         for (int view = 0; view < yaws.length; view++) {
-            float yaw = yaws[view], tilt = view == 2 ? 0.35f : 0f;
-            int ox = view * cell + cell / 2, oy = row * cell + cell / 2 + 40;
+            float yaw = yaws[view], tilt = tilts[view];
+            int ox = view * cellW + cellW / 2, oy = row * cellH + cellH / 2 + yShift;
             record Proj(Polygon poly, float depth, Color c) {}
             List<Proj> ps = new ArrayList<>();
             for (Face f : fs) {
@@ -137,10 +146,67 @@ public final class ModelPreview {
         }
     }
 
+    static BufferedImage texture(String path) throws Exception {
+        try (var in = ModelPreview.class.getResourceAsStream(path)) {
+            check(in != null, "missing " + path);
+            return ImageIO.read(in);
+        }
+    }
+
+    /** The Fox Spirit form, standing and mid-stride. */
+    static void fox(Path dir) throws Exception {
+        BufferedImage tex = texture("/assets/jjkmod/textures/entity/fox_spirit.png");
+        var model = new com.jjkmod.client.model.FoxSpiritModel(com.jjkmod.client.model.FoxSpiritModel.create().bakeRoot());
+        BufferedImage sheet = new BufferedImage(720, 240, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = sheet.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setColor(new Color(36, 44, 40));
+        g.fillRect(0, 0, 720, 240);
+        model.setupAnim(new com.jjkmod.client.model.FoxSpiritModel.Pose(1.2f, 1f, 10f, 0f, 0f, false));
+        List<Face> fs = faces(model.root(), tex, "fox");
+        check(fs.size() > 20 * 6, "fox has too few parts");
+        draw(g, fs, new float[]{0f, (float) (Math.PI / 2), (float) (-Math.PI / 4)}, new float[]{0f, 0f, 0.35f}, 240, 240, 0, 110, -60);
+        g.setColor(Color.WHITE);
+        g.drawString("fox spirit (mid-stride)   front / side / three-quarter", 6, 14);
+        g.dispose();
+        ImageIO.write(sheet, "png", dir.resolve("fox_spirit.png").toFile());
+    }
+
+    /** Every domain set piece: as the caster sees it when turning round to face the structure, three-quarter, and from above. */
+    static void domains(Path dir) throws Exception {
+        BufferedImage tex = texture("/assets/jjkmod/textures/entity/domain_pieces.png");
+        var kinds = com.jjkmod.client.model.DomainPieceModels.DESIGNS.keySet();
+        int w = 300, h = 300;
+        BufferedImage sheet = new BufferedImage(w * 3, h * kinds.size(), BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = sheet.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setColor(new Color(30, 30, 40));
+        g.fillRect(0, 0, sheet.getWidth(), sheet.getHeight());
+        int row = 0;
+        for (String kind : kinds) {
+            var defs = com.jjkmod.client.model.DomainPieceModels.build(kind);
+            List<Face> fs = new ArrayList<>();
+            for (var def : defs) {
+                var m = new com.jjkmod.client.model.DomainPieceModel(def.bakeRoot());
+                m.setupAnim(40f);
+                fs.addAll(faces(m.root(), tex, "domain " + kind, 17f));
+            }
+            check(fs.size() > 6 * 6, kind + " set piece is nearly empty");
+            draw(g, fs, new float[]{0f, (float) (-Math.PI * 0.2), 0f}, new float[]{0.15f, 0.5f, 1.5707f}, w, h, row, 8.5f, 40);
+            g.setColor(Color.WHITE);
+            g.drawString(kind + "   front / three-quarter / top", 6, row * h + 14);
+            row++;
+        }
+        g.dispose();
+        ImageIO.write(sheet, "png", dir.resolve("domains.png").toFile());
+    }
+
     static void run() throws Exception {
         Path dir = Path.of("build", "model-previews");
         Files.createDirectories(dir);
         god(dir);
+        fox(dir);
+        domains(dir);
         int cell = 240;
         float[] yaws = {0f, (float) (Math.PI / 2), (float) (-Math.PI / 4)}; // front, side (from the right), 3/4
         BufferedImage sheet = new BufferedImage(cell * 3, cell * JjkMobModels.DEFINITIONS.size(), BufferedImage.TYPE_INT_RGB);
