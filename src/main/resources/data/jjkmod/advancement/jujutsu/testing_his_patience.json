@@ -1,0 +1,32 @@
+{
+    "parent":  "jjkmod:jujutsu/root",
+    "display":  {
+                    "icon":  {
+                                 "id":  "jjkmod:ritual_wheel",
+                                 "count":  1
+                             },
+                    "title":  {
+                                  "translate":  "advancements.jjkmod.testing_his_patience.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.jjkmod.testing_his_patience.description"
+                                    },
+                    "frame":  "goal",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "event":  {
+                                   "trigger":  "jjkmod:event",
+                                   "conditions":  {
+                                                      "event":  "testing_his_patience"
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "event"
+                         ]
+                     ]
+}

@@ -1,0 +1,32 @@
+{
+    "parent":  "jjkmod:jujutsu/you_have_awakened_me",
+    "display":  {
+                    "icon":  {
+                                 "id":  "jjkmod:divine_sword",
+                                 "count":  1
+                             },
+                    "title":  {
+                                  "translate":  "advancements.jjkmod.a_god_among_mortals.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.jjkmod.a_god_among_mortals.description"
+                                    },
+                    "frame":  "challenge",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  true
+                },
+    "criteria":  {
+                     "event":  {
+                                   "trigger":  "jjkmod:event",
+                                   "conditions":  {
+                                                      "event":  "a_god_among_mortals"
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "event"
+                         ]
+                     ]
+}

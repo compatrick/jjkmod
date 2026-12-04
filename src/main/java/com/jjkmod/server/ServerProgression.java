@@ -168,6 +168,11 @@ public final class ServerProgression {
         ProgressionData d = data(p);
         boolean hadInnate = d.equipped != null;
         ProgressionService.SpinOutcome out = SERVICE.spin(d, creative, rng);
+        if (!creative && out != null && out.roll() != null) {
+            // Advancements: a Special Grade by luck alone, or one delivered by the pity guarantee.
+            if (out.roll().hardPity()) ServerAdvancements.fire(p, "patience_pays_off");
+            else if (out.roll().grade() == com.jjkmod.core.innate.Grade.SPECIAL && !out.roll().targetBoost()) ServerAdvancements.fire(p, "getting_lucky");
+        }
         if (!hadInnate && d.equipped != null && !creative) {
             // First innate ever: start with a full reserve.
             d.energy = SERVICE.maxEnergy(d, false);
@@ -176,6 +181,7 @@ public final class ServerProgression {
     }
 
     public static void sync(ServerPlayer p) {
+        ServerAdvancements.checkState(p);
         send(p, new Payloads.ProgressionSync(ProgressionJson.toJson(data(p)), p.isCreative()));
         lastEnergySent.remove(p.getUUID());
         syncEnergy(p, true);
@@ -252,7 +258,10 @@ public final class ServerProgression {
         if (wasCreative && !nowCreative) {
             ProgressionService.LeaveResult r = SERVICE.onLeaveCreative(data(p));
             // Spec 9: the token appears with closed eyes: "So you do not choose me."
-            if (r.divineRevoked()) send(p, new Payloads.DivineScene("reject"));
+            if (r.divineRevoked()) {
+                send(p, new Payloads.DivineScene("reject"));
+                ServerVoice.play(p, "divine_reject");
+            }
         }
         // Sync after the change has been applied (stats depend on the new mode too).
         p.level().getServer().execute(() -> {
@@ -315,6 +324,9 @@ public final class ServerProgression {
         if (visible.equals(p.getData(com.jjkmod.registry.ModAttachments.VISIBLE_FORM))) return false;
         p.setData(com.jjkmod.registry.ModAttachments.VISIBLE_FORM, visible);
         broadcastForm(p);
+        ServerAdvancements.award(p, com.jjkmod.core.advancement.AdvancementRules.forForm(visible));
+        if ("heian".equals(visible)) ServerVoice.play(p, "heian");
+        if ("god".equals(visible)) ServerVoice.play(p, "full_god");
         return true;
     }
 

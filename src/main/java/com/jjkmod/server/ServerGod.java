@@ -53,6 +53,7 @@ public final class ServerGod {
         if (!GodRules.checkUnlock(d, InnateRoster.defaults(), TechniqueRoster.defaults())) return false;
         // Permanent legitimate access; the original skin stays until a deliberate transformation.
         PacketHelper.send(p, new Payloads.DivineScene("awaken_legit"));
+        ServerVoice.play(p, "divine_awaken");
         p.level().playSound(null, p.blockPosition(), com.jjkmod.registry.ModSounds.GOD_AWAKENS.get(), SoundSource.PLAYERS, 1f, 0.5f);
         p.displayClientMessage(Component.translatable("jjkmod.god.unlocked"), false);
         JjkMod.LOGGER.info("{} legitimately awakened the God of Jujutsu", p.getGameProfile().name());

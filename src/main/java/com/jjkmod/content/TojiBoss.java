@@ -73,6 +73,7 @@ public class TojiBoss extends Zombie {
         if (breaking && getMainHandItem().isEmpty()) {
             setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModContent.INVERTED_SPEAR.get()));
             p.displayClientMessage(Component.translatable("jjkmod.toji.phase2"), false);
+            com.jjkmod.server.ServerVoice.play(p, "toji_phase2");
             playSound(SoundEvents.ANVIL_PLACE, 1f, 0.6f);
         }
         double dist = distanceTo(p);

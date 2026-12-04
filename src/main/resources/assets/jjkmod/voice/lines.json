@@ -1,0 +1,167 @@
+{
+    "_comment":  "Voice lines (spec 19: original voice lines). A line plays only if assets/jjkmod/sounds/voice/\u003cid\u003e.ogg (or \u003cid\u003e_1.ogg, \u003cid\u003e_2.ogg ... for several takes) is in the mod; otherwise the on-screen text is all that appears. Import recordings with: gradlew importVoiceLines -PvoiceDir=\u003cfolder\u003e",
+    "lines":  [
+                  {
+                      "id":  "divine_awaken",
+                      "speaker":  "Divine Token",
+                      "text":  "You have awakened me.",
+                      "when":  "The God of Jujutsu is awakened (Divine Token scene)."
+                  },
+                  {
+                      "id":  "divine_reject",
+                      "speaker":  "Divine Token",
+                      "text":  "So you do not choose me.",
+                      "when":  "Divine access ends when leaving Creative (token with closed eyes)."
+                  },
+                  {
+                      "id":  "honored_one",
+                      "speaker":  "Player (awakening)",
+                      "text":  "Throughout heaven and earth, I alone am the honored one.",
+                      "when":  "Healing with Reverse Cursed Technique in the Toji challenge."
+                  },
+                  {
+                      "id":  "toji_arrives",
+                      "speaker":  "Toji",
+                      "text":  "So you are the one they call strongest. Let us find out.",
+                      "when":  "Toji appears at the start of the challenge."
+                  },
+                  {
+                      "id":  "toji_phase2",
+                      "speaker":  "Toji",
+                      "text":  "Your Infinity will not save you from this.",
+                      "when":  "Toji draws the Inverted Spear of Heaven."
+                  },
+                  {
+                      "id":  "toji_falls",
+                      "speaker":  "Toji",
+                      "text":  "Heh. Not bad... sorcerer.",
+                      "when":  "Toji is defeated."
+                  },
+                  {
+                      "id":  "hollow_purple",
+                      "speaker":  "Player",
+                      "text":  "Hollow Purple.",
+                      "when":  "Releasing a 200% Hollow Purple."
+                  },
+                  {
+                      "id":  "black_flash",
+                      "speaker":  "Player",
+                      "text":  "Black Flash!",
+                      "when":  "Landing a Black Flash."
+                  },
+                  {
+                      "id":  "vessel_accept",
+                      "speaker":  "Sukuna",
+                      "text":  "So this is my new vessel. Try not to break.",
+                      "when":  "Your body accepts the first finger."
+                  },
+                  {
+                      "id":  "vessel_overload",
+                      "speaker":  "Sukuna",
+                      "text":  "Too much, too fast. This body is mine for now.",
+                      "when":  "Overload on a 21st finger."
+                  },
+                  {
+                      "id":  "heian",
+                      "speaker":  "Sukuna",
+                      "text":  "Behold the form that terrified an age.",
+                      "when":  "Taking the Heian Era form."
+                  },
+                  {
+                      "id":  "full_god",
+                      "speaker":  "Divine voice",
+                      "text":  "I am the God of Jujutsu.",
+                      "when":  "Taking the Full God form."
+                  },
+                  {
+                      "id":  "hardcore_tagline",
+                      "speaker":  "Narrator",
+                      "text":  "Even gods have only one life.",
+                      "when":  "Unlocking Hardcore."
+                  },
+                  {
+                      "id":  "vow_sworn",
+                      "speaker":  "Player",
+                      "text":  "I bind myself to this vow.",
+                      "when":  "Swearing a Binding Vow."
+                  },
+                  {
+                      "id":  "vow_broken",
+                      "speaker":  "Player",
+                      "text":  "The vow is broken... and so am I.",
+                      "when":  "Breaking a Binding Vow."
+                  },
+                  {
+                      "id":  "domain_expansion",
+                      "speaker":  "Caster",
+                      "text":  "Domain Expansion.",
+                      "when":  "Any domain whose own line is not recorded."
+                  },
+                  {
+                      "id":  "domain_throne_of_eternity",
+                      "speaker":  "Caster",
+                      "text":  "Domain Expansion: Throne of Eternity.",
+                      "when":  "Casting Throne of Eternity."
+                  },
+                  {
+                      "id":  "domain_enhanced_unlimited_void",
+                      "speaker":  "Caster",
+                      "text":  "Domain Expansion: Enhanced Unlimited Void.",
+                      "when":  "Casting Enhanced Unlimited Void."
+                  },
+                  {
+                      "id":  "domain_unlimited_void",
+                      "speaker":  "Caster",
+                      "text":  "Domain Expansion: Unlimited Void.",
+                      "when":  "Casting Unlimited Void."
+                  },
+                  {
+                      "id":  "domain_malevolent_shrine",
+                      "speaker":  "Caster",
+                      "text":  "Domain Expansion: Malevolent Shrine.",
+                      "when":  "Casting Malevolent Shrine."
+                  },
+                  {
+                      "id":  "domain_authentic_mutual_love",
+                      "speaker":  "Caster",
+                      "text":  "Domain Expansion: Authentic Mutual Love.",
+                      "when":  "Casting Authentic Mutual Love."
+                  },
+                  {
+                      "id":  "domain_self_embodiment_of_perfection",
+                      "speaker":  "Caster",
+                      "text":  "Domain Expansion: Self-Embodiment of Perfection.",
+                      "when":  "Casting Self-Embodiment of Perfection."
+                  },
+                  {
+                      "id":  "domain_deadly_sentencing",
+                      "speaker":  "Caster",
+                      "text":  "Domain Expansion: Deadly Sentencing.",
+                      "when":  "Casting Deadly Sentencing."
+                  },
+                  {
+                      "id":  "domain_coffin_of_the_iron_mountain",
+                      "speaker":  "Caster",
+                      "text":  "Domain Expansion: Coffin of the Iron Mountain.",
+                      "when":  "Casting Coffin of the Iron Mountain."
+                  },
+                  {
+                      "id":  "domain_idle_death_gamble",
+                      "speaker":  "Caster",
+                      "text":  "Domain Expansion: Idle Death Gamble.",
+                      "when":  "Casting Idle Death Gamble."
+                  },
+                  {
+                      "id":  "domain_chimera_shadow_garden",
+                      "speaker":  "Caster",
+                      "text":  "Domain Expansion: Chimera Shadow Garden.",
+                      "when":  "Casting Chimera Shadow Garden."
+                  },
+                  {
+                      "id":  "domain_horizon_of_the_captivating_skandha",
+                      "speaker":  "Caster",
+                      "text":  "Domain Expansion: Horizon of the Captivating Skandha.",
+                      "when":  "Casting Horizon of the Captivating Skandha."
+                  }
+              ]
+}

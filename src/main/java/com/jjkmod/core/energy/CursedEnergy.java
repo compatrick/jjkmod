@@ -43,7 +43,8 @@ public final class CursedEnergy {
     /** Advances regeneration by one tick and clamps to [0, max]. */
     public static void tick(ProgressionData d, double max, Mode mode, boolean focused, boolean inCombat) {
         if (mode == Mode.CREATIVE) return; // infinite: never drains, nothing to regenerate
-        d.energy = clamp(d.energy + regenPerTick(max, mode, focused, inCombat), max);
+        double regen = regenPerTick(max, mode, focused, inCombat) * com.jjkmod.core.vow.VowRules.regenFactor(d, false); // "Energy Sacrifice"
+        d.energy = clamp(d.energy + regen, max);
     }
 
     /** Spends energy if available. Creative never drains. */

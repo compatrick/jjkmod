@@ -1,0 +1,32 @@
+{
+    "parent":  "jjkmod:jujutsu/awakening",
+    "display":  {
+                    "icon":  {
+                                 "id":  "minecraft:amethyst_shard",
+                                 "count":  1
+                             },
+                    "title":  {
+                                  "translate":  "advancements.jjkmod.getting_lucky.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.jjkmod.getting_lucky.description"
+                                    },
+                    "frame":  "goal",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "event":  {
+                                   "trigger":  "jjkmod:event",
+                                   "conditions":  {
+                                                      "event":  "getting_lucky"
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "event"
+                         ]
+                     ]
+}

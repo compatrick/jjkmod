@@ -228,6 +228,9 @@ public final class ServerAbilities {
             case "mission_cancel" -> ServerMissions.cancel(p);
             case "hardcore_accept" -> ServerHardcore.accept(p);
             case "innate_tutorial" -> TrainingManager.startInnate(p, SERVICE.activeInnate(d, creative));
+            case "vow_swear" -> ServerVows.swear(p, arg);
+            case "vow_break" -> ServerVows.breakVow(p, arg);
+            case "sign" -> ServerAdvancements.onSign(p, arg);
             default -> { }
         }
     }
@@ -249,6 +252,7 @@ public final class ServerAbilities {
         if (!ServerProgression.SERVICE.creativeAwaken(d, innate, p.isCreative())) return false;
         if (AbilityService.GOD.equals(innate)) {
             PacketHelper.send(p, new Payloads.DivineScene("awaken"));
+            ServerVoice.play(p, "divine_awaken");
             p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1f, 0.6f);
         }
         JjkMod.LOGGER.info("{} awakened {} (Creative test only)", p.getGameProfile().name(), innate);

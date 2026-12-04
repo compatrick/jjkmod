@@ -1,0 +1,32 @@
+{
+    "parent":  "jjkmod:jujutsu/the_sorcerer_killer_falls",
+    "display":  {
+                    "icon":  {
+                                 "id":  "minecraft:light_blue_dye",
+                                 "count":  1
+                             },
+                    "title":  {
+                                  "translate":  "advancements.jjkmod.throughout_heaven_and_earth.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.jjkmod.throughout_heaven_and_earth.description"
+                                    },
+                    "frame":  "challenge",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "event":  {
+                                   "trigger":  "jjkmod:event",
+                                   "conditions":  {
+                                                      "event":  "throughout_heaven_and_earth"
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "event"
+                         ]
+                     ]
+}

@@ -1,0 +1,32 @@
+{
+    "parent":  "jjkmod:jujutsu/awakening",
+    "display":  {
+                    "icon":  {
+                                 "id":  "minecraft:clock",
+                                 "count":  1
+                             },
+                    "title":  {
+                                  "translate":  "advancements.jjkmod.patience_pays_off.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.jjkmod.patience_pays_off.description"
+                                    },
+                    "frame":  "goal",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "event":  {
+                                   "trigger":  "jjkmod:event",
+                                   "conditions":  {
+                                                      "event":  "patience_pays_off"
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "event"
+                         ]
+                     ]
+}

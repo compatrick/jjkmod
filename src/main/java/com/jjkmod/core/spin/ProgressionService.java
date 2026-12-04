@@ -173,6 +173,7 @@ public final class ProgressionService {
         d.creativeFingers = 0;
         d.creativePity = 0;
         d.creativeEquipped = null;
+        com.jjkmod.core.vow.VowRules.onLeaveCreative(d);
         if (!GOD.equals(d.equipped)) {
             d.godChannel = null;
             d.godChannelOff = null;
@@ -188,6 +189,7 @@ public final class ProgressionService {
     public double maxEnergy(ProgressionData d, boolean creative) {
         double base = CursedEnergy.maxCapacity(effectiveInnate(d, creative).map(Innate::grade).orElse(null), d.earnedCapacity);
         boolean god = GOD.equals(creative && d.creativeEquipped != null ? d.creativeEquipped : d.equipped);
+        base *= com.jjkmod.core.vow.VowRules.capacityFactor(d, creative); // Binding Vow "Energy Sacrifice"
         return god && com.jjkmod.core.divine.GodRules.mortal(d) ? base * com.jjkmod.core.divine.GodRules.stats(
                 CursedEnergy.Mode.HARDCORE, true).energyMultiplier() : base;
     }

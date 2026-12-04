@@ -138,6 +138,7 @@ public final class ServerToji {
         // The lesson: start hurt so the heal is visible. Never below 1 heart.
         p.setHealth(Math.max(2f, p.getMaxHealth() / 2f));
         p.level().playSound(null, p.blockPosition(), com.jjkmod.registry.ModSounds.TOJI_ARRIVES.get(), SoundSource.HOSTILE, 0.6f, 1.4f);
+        ServerVoice.play(p, "toji_arrives");
         p.displayClientMessage(Component.translatable("jjkmod.toji.arrives"), false);
         p.displayClientMessage(Component.translatable("jjkmod.toji.tutorial"), false);
         JjkMod.LOGGER.info("{} started the Honored One challenge ({})", p.getGameProfile().name(), mode);
@@ -164,6 +165,7 @@ public final class ServerToji {
             if (toji != null) toji.freeze(false);
         } else {
             p.displayClientMessage(Component.translatable("jjkmod.toji.awakening"), false);
+            ServerVoice.play(p, "honored_one");
             p.level().playSound(null, p.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.5f, 0.5f);
             com.jjkmod.server.Fx.send(p.level(), ParticleTypes.END_ROD, p.getX(), p.getY() + 1, p.getZ(), 80, 0.6, 1.2, 0.6, 0.15);
         }
@@ -243,6 +245,8 @@ public final class ServerToji {
         sessions.remove(p.getUUID());
         boolean creative = s.challenge.mode() == CursedEnergy.Mode.CREATIVE;
         TojiChallenge.awaken(ServerProgression.data(p), creative);
+        ServerAdvancements.awardAs(p, "the_sorcerer_killer_falls", s.challenge.mode());
+        ServerVoice.play(p, "toji_falls");
         returnSpear(p, s);
         if (creative) p.getInventory().add(new ItemStack(ModContent.INVERTED_SPEAR.get())); // Creative never lost one
         p.displayClientMessage(Component.translatable(creative ? "jjkmod.toji.victory_creative" : "jjkmod.toji.victory"), false);

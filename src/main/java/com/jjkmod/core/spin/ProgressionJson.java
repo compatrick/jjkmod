@@ -91,6 +91,9 @@ public final class ProgressionJson {
         if (v < 11) {
             v = 11; // v10 -> v11: no off-hand channel yet
         }
+        if (v < 12) {
+            v = 12; // v11 -> v12: no Binding Vows known or sworn yet
+        }
         o.addProperty("schemaVersion", v);
     }
 
@@ -103,6 +106,20 @@ public final class ProgressionJson {
         if (d.cooldowns == null) d.cooldowns = new LinkedHashMap<>();
         if (d.trainingRewarded == null) d.trainingRewarded = new LinkedHashSet<>();
         if (d.missionReadyAt == null) d.missionReadyAt = new LinkedHashMap<>();
+        // Binding Vows (v12): drop unknown ids, keep at most the allowed number sworn, no negative lock.
+        if (d.vowsKnown == null) d.vowsKnown = new LinkedHashSet<>();
+        if (d.vows == null) d.vows = new LinkedHashSet<>();
+        if (d.creativeVows == null) d.creativeVows = new LinkedHashSet<>();
+        if (d.vowSince == null) d.vowSince = new LinkedHashMap<>();
+        java.util.function.Predicate<String> badVow = id -> id == null || com.jjkmod.core.vow.VowRules.Vow.byId(id).isEmpty();
+        d.vowsKnown.removeIf(badVow);
+        d.vows.removeIf(id -> badVow.test(id) || !d.vowsKnown.contains(id));
+        d.creativeVows.removeIf(badVow);
+        while (d.vows.size() > com.jjkmod.core.vow.VowRules.MAX_ACTIVE) d.vows.remove(d.vows.iterator().next());
+        while (d.creativeVows.size() > com.jjkmod.core.vow.VowRules.MAX_ACTIVE) d.creativeVows.remove(d.creativeVows.iterator().next());
+        d.vowSince.keySet().removeIf(id -> id == null || !d.vows.contains(id));
+        d.vowSince.values().removeIf(java.util.Objects::isNull);
+        if (d.vowLockUntil < 0) d.vowLockUntil = 0;
         d.missionReadyAt.entrySet().removeIf(e -> e.getKey() == null || e.getValue() == null);
         if (d.mission != null && (d.mission.grade == null || d.mission.dimension == null
                 || com.jjkmod.core.mission.Missions.Grade.byId(d.mission.grade).isEmpty())) d.mission = null;

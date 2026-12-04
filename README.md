@@ -53,6 +53,8 @@ Clients that flood requests are rate-limited (logged). Hardcore eligibility is s
 | Unlock Heavenly Restriction | Use the Heavenly Restriction scroll, then switch in Abilities (or its sign) | same |
 | Innate Spinner | Jujutsu Menu, Collection, or the title-screen button | same |
 | Hand Sign Guide | Pause menu → *Hand Sign Guide* (top-left) | same |
+| Binding Vows (learn from vow scrolls, then swear/break) | Jujutsu Menu > Binding Vows | same |
+| Advancements | Advancements screen (L) > *Jujutsu VR* tab | same |
 
 Admin commands (gamemaster permission, audit-logged): `/jujutsu progression get|reset <players>`,
 `/jujutsu energy fill <players>`, `/jujutsu spinner guarantee <players> <innate>` (next spin lands on that innate, once),
@@ -71,6 +73,7 @@ gradlew.bat runClient          # launch a dev client with the mod
 gradlew.bat verifyJar          # check the built jar is complete (also part of build)
 gradlew.bat modelPreview       # render every 3D model to build/model-previews/ without launching the game
 scripts/server-smoke-test.sh   # (Linux/CI) install a real NeoForge server, add the jar, boot, run a command, stop
+gradlew.bat importVoiceLines -PvoiceDir="<folder>"  # add voice recordings (see assets/jjkmod/voice/lines.json)
 ```
 
 CI (GitHub Actions) runs the build, the unit tests, the GameTests and the server smoke test on every push, and keeps

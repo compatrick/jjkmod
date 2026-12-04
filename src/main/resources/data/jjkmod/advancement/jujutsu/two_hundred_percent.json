@@ -1,0 +1,32 @@
+{
+    "parent":  "jjkmod:jujutsu/throughout_heaven_and_earth",
+    "display":  {
+                    "icon":  {
+                                 "id":  "minecraft:purple_dye",
+                                 "count":  1
+                             },
+                    "title":  {
+                                  "translate":  "advancements.jjkmod.two_hundred_percent.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.jjkmod.two_hundred_percent.description"
+                                    },
+                    "frame":  "challenge",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "event":  {
+                                   "trigger":  "jjkmod:event",
+                                   "conditions":  {
+                                                      "event":  "two_hundred_percent"
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "event"
+                         ]
+                     ]
+}

@@ -161,4 +161,129 @@ final class Phase10Tests {
             h.assertTrue(ticks >= 5, "a million-cell crater should be spread over many ticks, took " + ticks);
         });
     }
-}
+
+    // ------------------------------------------------------------------ advancements (spec 19)
+
+    static boolean done(ServerPlayer p, String name) {
+        var holder = p.level().getServer().getAdvancements().get(com.jjkmod.server.ServerAdvancements.id(name));
+        if (holder == null) throw new IllegalStateException("advancement not loaded: " + name);
+        return p.getAdvancements().getOrStartProgress(holder).isDone();
+    }
+
+    /** All advancements load from the datapack; moment awards work outside Creative and never in Creative. */
+    static void advancementsLoadAndAward(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        for (String name : com.jjkmod.core.advancement.AdvancementRules.ALL.keySet()) {
+            h.assertTrue(p.level().getServer().getAdvancements().get(com.jjkmod.server.ServerAdvancements.id(name)) != null, "not loaded: " + name);
+        }
+        h.assertFalse(com.jjkmod.server.ServerAdvancements.awardAs(p, "black_flash", com.jjkmod.core.energy.CursedEnergy.Mode.CREATIVE), "Creative qualified");
+        h.assertFalse(done(p, "black_flash"), "Creative awarded Black Flash");
+        h.assertTrue(com.jjkmod.server.ServerAdvancements.awardAs(p, "black_flash", com.jjkmod.core.energy.CursedEnergy.Mode.SURVIVAL), "not awarded");
+        h.assertTrue(done(p, "black_flash"), "Black Flash not completed");
+        h.succeed();
+    }
+
+    /** State advancements follow the earned profile: a Creative God awards nothing; an earned vessel with 3 fingers does. */
+    static void stateAdvancementsFollowEarnedProgress(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        ProgressionData d = ServerProgression.data(p);
+        d.creativeOwned.add(com.jjkmod.core.advancement.AdvancementRules.GOD);
+        com.jjkmod.server.ServerAdvancements.checkState(p);
+        h.assertFalse(done(p, "you_have_awakened_me") || done(p, "awakening"), "Creative progress qualified");
+        d.owned.add(com.jjkmod.core.advancement.AdvancementRules.VESSEL);
+        d.fingers = 3;
+        com.jjkmod.server.ServerAdvancements.checkState(p);
+        h.assertTrue(done(p, "awakening") && done(p, "the_vessel") && done(p, "cursed_trinity"), "earned progress not awarded");
+        h.assertFalse(done(p, "king_of_curses"), "King of Curses needs 20 fingers");
+        h.succeed();
+    }
+
+    /** "Natural Talent" only counts signs for things the player has earned. */
+    static void signAdvancementNeedsEarnedTechnique(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        ProgressionData d = ServerProgression.data(p);
+        var survival = com.jjkmod.core.energy.CursedEnergy.Mode.SURVIVAL;
+        h.assertFalse(com.jjkmod.server.ServerAdvancements.onSignAs(p, ServerTechniquesIds.RCT, survival), "unlearned sign counted");
+        d.learned.add(ServerTechniquesIds.RCT);
+        h.assertTrue(com.jjkmod.server.ServerAdvancements.onSignAs(p, ServerTechniquesIds.RCT, survival), "learned sign didn't count");
+        h.assertTrue(done(p, "natural_talent"), "Natural Talent not completed");
+        h.succeed();
+    }
+
+    static final class ServerTechniquesIds {
+        static final String RCT = com.jjkmod.server.ServerTechniques.RCT;
+    }
+
+    // ------------------------------------------------------------------ Binding Vows (spec 18)
+
+    /**
+     * Glass Cannon in Survival: max health halves and health is clamped; breaking too early is refused; breaking later
+     * drains energy, restores max health WITHOUT healing, and blocks a new vow.
+     */
+    static void glassCannonCostsCannotBeDodged(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        var survival = com.jjkmod.core.energy.CursedEnergy.Mode.SURVIVAL;
+        ProgressionData d = ServerProgression.data(p);
+        d.vowsKnown.add("glass_cannon");
+        d.vowsKnown.add("last_stand");
+        float fullMax = p.getMaxHealth();
+        p.setHealth(fullMax);
+        h.assertTrue(com.jjkmod.server.ServerVows.swearAs(p, "glass_cannon", survival) == com.jjkmod.core.vow.VowRules.Result.OK, "swear failed");
+        h.assertTrue(Math.abs(p.getMaxHealth() - fullMax / 2) < 0.01, "max health not halved: " + p.getMaxHealth());
+        h.assertTrue(p.getHealth() <= p.getMaxHealth() + 0.01, "health above the new max");
+        h.assertTrue(Math.abs(com.jjkmod.server.ServerVows.damageMultiplier(p, survival) - 1.3) < 1e-6, "no damage bonus");
+        h.assertTrue(com.jjkmod.server.ServerVows.breakAs(p, "glass_cannon", survival) == com.jjkmod.core.vow.VowRules.Result.TOO_SOON, "broke too early");
+        // Pretend the vow was sworn long ago.
+        d.vowSince.put("glass_cannon", -com.jjkmod.core.vow.VowRules.MIN_HOLD_TICKS * 2);
+        d.energy = 1000;
+        float before = p.getHealth();
+        h.assertTrue(com.jjkmod.server.ServerVows.breakAs(p, "glass_cannon", survival) == com.jjkmod.core.vow.VowRules.Result.OK, "break failed");
+        h.assertTrue(Math.abs(p.getMaxHealth() - fullMax) < 0.01, "max health not restored");
+        h.assertTrue(p.getHealth() <= before + 0.01, "breaking a vow healed the player");
+        h.assertTrue(d.energy == 0, "breaking didn't drain energy");
+        h.assertTrue(com.jjkmod.server.ServerVows.swearAs(p, "last_stand", survival) == com.jjkmod.core.vow.VowRules.Result.LOCKED, "no lock after breaking");
+        h.succeed();
+    }
+
+    /** Last Stand forbids RCT; Energy Sacrifice raises capacity; Creative vows stay separate. */
+    static void vowEffectsApply(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        var survival = com.jjkmod.core.energy.CursedEnergy.Mode.SURVIVAL;
+        ProgressionData d = ServerProgression.data(p);
+        d.owned.add("jjkmod:limitless");
+        d.equipped = "jjkmod:limitless";
+        d.learned.add(com.jjkmod.server.ServerTechniques.RCT);
+        d.vowsKnown.add("last_stand");
+        d.vowsKnown.add("energy_sacrifice");
+        double before = ServerProgression.SERVICE.maxEnergy(d, false);
+        com.jjkmod.server.ServerVows.swearAs(p, "last_stand", survival);
+        com.jjkmod.server.ServerVows.swearAs(p, "energy_sacrifice", survival);
+        double after = ServerProgression.SERVICE.maxEnergy(d, false);
+        h.assertTrue(Math.abs(after - before * 1.25) < 1e-6, "capacity " + before + " -> " + after);
+        d.energy = after;
+        var check = com.jjkmod.server.ServerTechniques.castAs(p, com.jjkmod.server.ServerTechniques.RCT, survival);
+        h.assertTrue(check != com.jjkmod.core.technique.TechniqueService.CastCheck.OK, "RCT worked under Last Stand");
+        // Creative: a separate test set that doesn't touch the earned vows.
+        var creative = com.jjkmod.core.energy.CursedEnergy.Mode.CREATIVE;
+        h.assertTrue(com.jjkmod.server.ServerVows.swearAs(p, "maximum_output", creative) == com.jjkmod.core.vow.VowRules.Result.OK, "Creative couldn't test a vow");
+        h.assertTrue(d.creativeVows.contains("maximum_output") && !d.vows.contains("maximum_output"), "Creative vow leaked into earned vows");
+        h.succeed();
+    }
+    // ------------------------------------------------------------------ voice lines (spec 19)
+
+    /** Lines play only when recorded; unknown or unrecorded lines stay silent; a domain falls back to the generic call. */
+    static void voiceLinesPlayOnlyWhenRecorded(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        h.assertFalse(com.jjkmod.server.ServerVoice.play(p, "not_a_line"), "an unknown line played");
+        int recorded = 0;
+        for (String id : com.jjkmod.core.voice.VoiceLines.defaults().all().keySet()) {
+            boolean installed = com.jjkmod.server.ServerVoice.installed(id);
+            h.assertTrue(com.jjkmod.server.ServerVoice.play(p, id) == installed, id + ": played=" + !installed + " but installed=" + installed);
+            if (installed) recorded++;
+        }
+        String line = com.jjkmod.core.voice.VoiceLines.domainLine("jjkmod:malevolent_shrine_vessel", com.jjkmod.server.ServerVoice::installed);
+        h.assertTrue(line.equals(com.jjkmod.server.ServerVoice.installed("domain_malevolent_shrine") ? "domain_malevolent_shrine" : "domain_expansion"),
+                "wrong domain line " + line);
+        com.jjkmod.JjkMod.LOGGER.info("Voice lines recorded: {} of {}", recorded, com.jjkmod.core.voice.VoiceLines.defaults().all().size());
+        h.succeed();
+    }}

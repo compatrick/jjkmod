@@ -145,8 +145,14 @@ public final class ClientController {
                 if (e.is("jjkmod:emergency_menu")) openMenu(mc);
                 if (e.is("jjkmod:restriction_switch")) ClientPacketDistributor.sendToServer(new Payloads.AbilityRequest("restriction", ""));
                 if (e.is("jjkmod:finger_extraction")) ClientPacketDistributor.sendToServer(new Payloads.AbilityRequest("extract", ""));
-                TechniqueRoster.defaults().byGesture(e.gesture().id()).ifPresent(t -> castTechnique(t.id()));
-                if (com.jjkmod.core.ability.AbilityRoster.defaults().get(e.gesture().id()).isPresent()) castTechnique(e.gesture().id());
+                TechniqueRoster.defaults().byGesture(e.gesture().id()).ifPresent(t -> {
+                    ClientPacketDistributor.sendToServer(new Payloads.AbilityRequest("sign", t.id())); // "Natural Talent"
+                    castTechnique(t.id());
+                });
+                if (com.jjkmod.core.ability.AbilityRoster.defaults().get(e.gesture().id()).isPresent()) {
+                    ClientPacketDistributor.sendToServer(new Payloads.AbilityRequest("sign", e.gesture().id()));
+                    castTechnique(e.gesture().id());
+                }
             }
             if (intent.turnDegrees() != 0) player.setYRot(player.getYRot() + (float) intent.turnDegrees());
         } else if (mode.usesGestures() && frame != null && mc.screen != null) {

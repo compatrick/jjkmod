@@ -160,6 +160,7 @@ public final class ServerMahoraga {
                 r.fighting = true;
                 if (m != null) m.enrage(r.mode, MahoragaRitual.bossHealth(r.mode));
                 p.displayClientMessage(Component.translatable("jjkmod.mahoraga.enraged"), false);
+                ServerAdvancements.awardAs(p, "testing_his_patience", r.mode);
                 JjkMod.LOGGER.info("Mahoraga lost patience with {}", p.getGameProfile().name());
                 PacketHelper.send(p, new Payloads.ChallengeStatus("mahoraga", "fight", 0, 100));
             }
@@ -179,6 +180,7 @@ public final class ServerMahoraga {
         Ritual r = rituals.remove(p.getUUID());
         if (r == null) return;
         MahoragaRitual.onDefeated(ServerProgression.data(p));
+        ServerAdvancements.awardAs(p, "against_all_odds", r.mode);
         p.displayClientMessage(Component.translatable("jjkmod.mahoraga.defeated", MahoragaRitual.DEFEAT_BONUS), false);
         PacketHelper.send(p, new Payloads.ChallengeStatus("none", "", 0, 0));
         ServerProgression.sync(p);

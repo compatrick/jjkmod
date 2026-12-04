@@ -111,6 +111,10 @@ public final class ModContent {
             com.jjkmod.content.DivineSwordItem::new, p -> p.sword(net.minecraft.world.item.ToolMaterial.NETHERITE, 10f, -2.4f)
                     .rarity(Rarity.EPIC).stacksTo(1).fireResistant());
 
+    /** The Divine Token: the Jujutsu VR advancement tab's icon (spec 19: "gold token icon"). Decorative. */
+    public static final DeferredItem<net.minecraft.world.item.Item> DIVINE_TOKEN = ITEMS.registerItem("divine_token",
+            net.minecraft.world.item.Item::new, p -> p.stacksTo(1).rarity(Rarity.EPIC));
+
     /** Fox Charm (proposed Fox Spirit unlock, D-074). */
     public static final DeferredItem<com.jjkmod.content.FoxCharmItem> FOX_CHARM = ITEMS.registerItem("fox_charm",
             com.jjkmod.content.FoxCharmItem::new, p -> p.stacksTo(1).rarity(Rarity.EPIC));
@@ -160,11 +164,22 @@ public final class ModContent {
         }
     }
 
+    /** One scroll per Binding Vow (spec 18), found in school chests (20%, D-064/D-090). */
+    public static final Map<String, DeferredItem<com.jjkmod.content.VowScrollItem>> VOW_SCROLLS = new LinkedHashMap<>();
+
+    static {
+        for (String vow : com.jjkmod.content.VowScrollItem.ids()) {
+            VOW_SCROLLS.put(vow, ITEMS.registerItem("vow_" + vow, props -> new com.jjkmod.content.VowScrollItem(props, vow),
+                    p -> p.stacksTo(16).rarity(Rarity.RARE)));
+        }
+    }
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.jjkmod"))
             .icon(() -> new ItemStack(SCROLLS.values().iterator().next().get()))
             .displayItems((params, out) -> {
                 SCROLLS.values().forEach(s -> out.accept(s.get()));
+                VOW_SCROLLS.values().forEach(s -> out.accept(s.get()));
                 out.accept(RESTRICTION_SCROLL.get());
                 out.accept(SUKUNA_FINGER.get());
                 out.accept(RITUAL_WHEEL.get());

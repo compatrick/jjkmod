@@ -1,0 +1,32 @@
+{
+    "parent":  "jjkmod:jujutsu/the_vessel",
+    "display":  {
+                    "icon":  {
+                                 "id":  "minecraft:tnt",
+                                 "count":  1
+                             },
+                    "title":  {
+                                  "translate":  "advancements.jjkmod.too_much_power.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.jjkmod.too_much_power.description"
+                                    },
+                    "frame":  "goal",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  true
+                },
+    "criteria":  {
+                     "event":  {
+                                   "trigger":  "jjkmod:event",
+                                   "conditions":  {
+                                                      "event":  "too_much_power"
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "event"
+                         ]
+                     ]
+}

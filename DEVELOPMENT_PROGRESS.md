@@ -23,6 +23,21 @@ been verified on a headset, and no Phase 2–4 screen has been opened in a live 
 | 9 | Graphics presets, comfort (reduced flashes), original 3D enemy models and skins, Full God regalia, Fox Spirit model, Sukuna/Heian markings and four arms, set pieces for all 12 domains (incl. Throne of Eternity), 3D Divine Sword, sound events with subtitles | **Mostly done. Automated tests and model previews pass; in-game/VR look not yet checked.** Sukuna/Heian markings and Heian's four arms done. Still missing: voice lines (need a voice actor) |
 | 10 | Multiplayer and release: request rate limits, packet/permission tests, frozen save-migration fixtures, 50-block blast time budget, verified jar, real dedicated-server install test | **Done. Automated tests pass (CI); multiplayer playtest with real players and a headset still needed.** Open: Hardcore eligibility on multiplayer servers (spec: TBD), release version/publishing |
 
+## Binding Vows, advancements, voice lines (D-090 to D-092)
+
+- [x] Binding Vows: five vows with scrolls in school chests, Jujutsu Menu > Binding Vows with cost/benefit confirmation,
+  2 at once, 5-minute hold, breaking drains energy and locks new vows, no health/energy/cooldown exploits, Creative
+  testing kept separate. Save schema v12. Tests: 7 unit, 2 GameTests (Glass Cannon round trip never heals; Last Stand
+  blocks RCT; Energy Sacrifice capacity; Creative separation).
+- [x] Advancement tab with the spec's 25 advancements plus the root; earned-progress and moment rules, never Creative,
+  secrets hidden. Tests: 6 unit (files match rules, lang, state logic), 3 GameTests (all load, award/Creative refusal,
+  state awards, Natural Talent).
+- [x] Voice lines: 27-line script, playback hooks, `importVoiceLines` (checked with real and broken files), folder
+  `JJK MOD\Voices` with README and SCRIPT.csv for the voice actor. Tests: 5 unit, 1 GameTest.
+- [ ] Record the lines (creator is finding a voice actor), then `gradlew importVoiceLines -PvoiceDir=...` and rebuild.
+- [ ] Playtest vows and the advancement tab in game. **Needs a person.**
+
+Results (2026-12-03, local): `gradlew build` (328 unit tests, verifyJar OK), `gradlew runGameTestServer` (74 passed).
 ## Phase 10: multiplayer and release (D-089)
 
 Exit test (spec 21): dedicated server tests, permission/packet tests, save migrations, performance under 50-block

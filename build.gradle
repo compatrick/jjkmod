@@ -298,3 +298,57 @@ tasks.register('verifyJar') {
     }
 }
 tasks.named('build') { dependsOn 'verifyJar' }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Voice lines: import recordings from a folder (the voice actor's files) into the mod.
+//   gradlew importVoiceLines -PvoiceDir="C:\path\to\voice_lines"     (or set the JJK_VOICE_DIR environment variable)
+// Files are named after the line ids in assets/jjkmod/voice/lines.json: <id>.ogg, or <id>_1.ogg, <id>_2.ogg ... for
+// several takes (one is picked at random each time). Minecraft needs Ogg Vorbis (not MP3/WAV/Opus).
+def voiceDirProvider = providers.gradleProperty('voiceDir').orElse(providers.environmentVariable('JJK_VOICE_DIR'))
+def resourcesDir = file('src/main/resources')
+tasks.register('importVoiceLines') {
+    group = 'jujutsu'
+    description = 'Copies voice-line recordings into the mod and registers them in sounds.json.'
+    doLast {
+        if (!voiceDirProvider.isPresent()) throw new GradleException('Pass -PvoiceDir=<folder with the .ogg files> (or set JJK_VOICE_DIR).')
+        def dir = new File(voiceDirProvider.get())
+        if (!dir.isDirectory()) throw new GradleException("Not a folder: ${dir}")
+        def slurper = new groovy.json.JsonSlurper()
+        def lines = slurper.parse(new File(resourcesDir, 'assets/jjkmod/voice/lines.json')).lines
+        def ids = lines.collect { it.id } as Set
+        def out = new File(resourcesDir, 'assets/jjkmod/sounds/voice')
+        out.mkdirs()
+        out.listFiles().findAll { it.name.endsWith('.ogg') }.each { it.delete() } // a fresh import each time
+        def takes = new TreeMap<String, List<String>>()
+        def problems = []
+        dir.listFiles().findAll { it.isFile() }.sort { it.name }.each { f ->
+            def name = f.name.toLowerCase()
+            if (name.endsWith('.txt') || name.endsWith('.md') || name.endsWith('.csv') || name.startsWith('.') || name == 'desktop.ini') return
+            if (!name.endsWith('.ogg')) { problems << "${f.name}: not .ogg. Export it as Ogg Vorbis (e.g. Audacity: File > Export > Ogg)."; return }
+            def base = name.substring(0, name.length() - 4)
+            def id = ids.contains(base) ? base : ((base =~ /^(.+)_(\d+)$/).with { it.matches() && ids.contains(it.group(1)) ? it.group(1) : null })
+            if (id == null) { problems << "${f.name}: no line with that name (see the script for the names)."; return }
+            byte[] head = new byte[Math.min(256, (int) f.length())]
+            f.withInputStream { it.read(head) }
+            def text = new String(head, 'ISO-8859-1')
+            if (!text.startsWith('OggS')) { problems << "${f.name}: not really an Ogg file (renamed?)."; return }
+            if (text.contains('OpusHead')) { problems << "${f.name}: Ogg Opus; Minecraft needs Ogg Vorbis."; return }
+            if (!text.contains('vorbis')) { problems << "${f.name}: not Vorbis audio."; return }
+            new File(out, base + '.ogg').bytes = f.bytes
+            takes.computeIfAbsent(id) { [] } << base
+        }
+        def soundsFile = new File(resourcesDir, 'assets/jjkmod/sounds.json')
+        def sounds = new LinkedHashMap(slurper.parse(soundsFile))
+        sounds.keySet().removeIf { it.startsWith('voice.') }
+        takes.each { id, files ->
+            sounds['voice.' + id] = [sounds: files.collect { [name: 'jjkmod:voice/' + it, stream: false] }, subtitle: 'jjkmod.voice.' + id]
+        }
+        soundsFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(sounds)) + '\n'
+        println "Imported ${takes.size()} of ${ids.size()} voice lines (${takes.values().sum(0) { it.size() }} files):"
+        takes.each { id, files -> println "  + ${id}" + (files.size() > 1 ? " (${files.size()} takes)" : '') }
+        def missing = ids.findAll { !takes.containsKey(it) }
+        if (missing) println "Not recorded yet (silent, text only): ${missing.join(', ')}"
+        if (problems) { println 'Skipped:'; problems.each { println '  ! ' + it } }
+        println 'Rebuild (gradlew build) to put them in the mod jar.'
+    }
+}

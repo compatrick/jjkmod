@@ -126,6 +126,12 @@ public final class JjkGameTests {
         TESTS.put("admin_commands_need_operator", Phase10Tests::adminCommandsNeedOperator);
         TESTS.put("fifty_block_blast_stays_within_tick_budget", Phase10Tests::fiftyBlockBlastStaysWithinTickBudget);
         MAX_TICKS.put("fifty_block_blast_stays_within_tick_budget", 600);
+        TESTS.put("advancements_load_and_award", Phase10Tests::advancementsLoadAndAward);
+        TESTS.put("state_advancements_follow_earned_progress", Phase10Tests::stateAdvancementsFollowEarnedProgress);
+        TESTS.put("sign_advancement_needs_earned_technique", Phase10Tests::signAdvancementNeedsEarnedTechnique);
+        TESTS.put("glass_cannon_costs_cannot_be_dodged", Phase10Tests::glassCannonCostsCannotBeDodged);
+        TESTS.put("vow_effects_apply", Phase10Tests::vowEffectsApply);
+        TESTS.put("voice_lines_play_only_when_recorded", Phase10Tests::voiceLinesPlayOnlyWhenRecorded);
         MAX_TICKS.put("domain_sure_hit_and_simple_domain", 80);
         MAX_TICKS.put("domain_clash_higher_grade_wins", 100);
         MAX_TICKS.put("domain_tie_stability_fight", 100);

@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * edit them; when the schema changes, add a fixture for the outgoing version instead.
  */
 class SaveMigrationTest {
-    static final int OLDEST = 0, NEWEST_FIXTURE = 10;
+    static final int OLDEST = 0, NEWEST_FIXTURE = 11;
 
     static String fixture(int v) throws Exception {
         try (InputStream in = SaveMigrationTest.class.getResourceAsStream("/saves/progression_v" + v + ".json")) {
@@ -25,7 +25,7 @@ class SaveMigrationTest {
     }
 
     @ParameterizedTest(name = "schema v{0} loads into the current schema")
-    @ValueSource(ints = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10})
+    @ValueSource(ints = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11})
     void everyOldSchemaLoadsWithoutLoss(int v) throws Exception {
         ProgressionData d = ProgressionJson.fromJson(fixture(v));
         assertEquals(ProgressionData.SCHEMA_VERSION, d.schemaVersion, "not upgraded");
@@ -52,10 +52,11 @@ class SaveMigrationTest {
         if (v >= 6) assertEquals(3, d.missionsCompleted, "mission count lost");
         assertNotNull(d.missionReadyAt);
         assertNull(d.godChannelOff);
+        assertTrue(d.vowsKnown.isEmpty() && d.vows.isEmpty() && d.creativeVows.isEmpty(), "no vows before v12");
     }
 
     @ParameterizedTest(name = "schema v{0} is stable after one save")
-    @ValueSource(ints = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10})
+    @ValueSource(ints = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11})
     void migratedSavesRoundTripUnchanged(int v) throws Exception {
         String once = ProgressionJson.toJson(ProgressionJson.fromJson(fixture(v)));
         String twice = ProgressionJson.toJson(ProgressionJson.fromJson(once));
@@ -72,7 +73,7 @@ class SaveMigrationTest {
 
     @Test
     void aSaveFromANewerModIsRefusedNotOverwritten() throws Exception {
-        String future = fixture(NEWEST_FIXTURE).replace("\"schemaVersion\":10", "\"schemaVersion\":" + (ProgressionData.SCHEMA_VERSION + 1));
+        String future = fixture(NEWEST_FIXTURE).replace("\"schemaVersion\":11", "\"schemaVersion\":" + (ProgressionData.SCHEMA_VERSION + 1));
         assertThrows(RuntimeException.class, () -> ProgressionJson.fromJson(future));
     }
 }

@@ -161,6 +161,7 @@ public final class ServerDomains {
         }
         if (!DomainRules.pay(d, def, mode, max)) return false;
         long dur = DomainRules.durationTicks(def, mode);
+        if (dur > 0) dur = Math.round(dur * com.jjkmod.core.vow.VowRules.domainDurationFactor(d, creative)); // "Domain Specialist"
         boolean god = ServerAbilities.SERVICE.godEquipped(d, p.isCreative());
         Active a = new Active(p.getUUID(), def, p.level(), p.position(), dur < 0 ? -1 : now + dur,
                 DomainRules.effectiveGrade(def, god), mode);
@@ -171,7 +172,9 @@ public final class ServerDomains {
             if (near.distanceTo(p) < 64) near.displayClientMessage(line, false);
         }
         p.level().playSound(null, p.blockPosition(), com.jjkmod.registry.ModSounds.DOMAIN_EXPAND.get(), SoundSource.PLAYERS, 1.2f, 1.4f);
+        ServerVoice.playDomain(p, def.id());
         if (def.isThrone()) giveSword(p);
+        ServerAdvancements.awardAs(p, "domain_master", mode);
         JjkMod.LOGGER.info("{} expanded {} ({}{})", p.getGameProfile().name(), def.name(), a.grade, god ? ", Divine Authority" : "");
         // Overlap with another active domain starts a clash (each domain clashes with one other at a time).
         for (Active o : List.copyOf(domains)) {
@@ -214,7 +217,12 @@ public final class ServerDomains {
         }
         shatterEffect(a);
         if (p != null) {
-            DomainRules.onEnded(ServerProgression.data(p), a.def, a.mode, now(p));
+            ProgressionData pd = ServerProgression.data(p);
+            DomainRules.onEnded(pd, a.def, a.mode, now(p));
+            // Binding Vow "Domain Specialist": the cooldown that just started is longer (existing cooldowns untouched).
+            double cdf = com.jjkmod.core.vow.VowRules.domainCooldownFactor(pd, a.mode == CursedEnergy.Mode.CREATIVE);
+            Long ready = pd.cooldowns.get(DomainRules.cooldownKey(a.def));
+            if (cdf != 1 && ready != null && ready > now(p)) pd.cooldowns.put(DomainRules.cooldownKey(a.def), now(p) + Math.round((ready - now(p)) * cdf));
             if (a.def.isThrone()) removeSwords(p);
             p.displayClientMessage(Component.translatable("jjkmod.domain.ended." + reason, a.def.name()), true);
             PacketHelper.send(p, new Payloads.ChallengeStatus("none", "", 0, 0));
@@ -323,6 +331,7 @@ public final class ServerDomains {
             if (t instanceof ServerPlayer sp && ServerTechniques.isSimpleDomainActive(sp)) {
                 // Simple Domain blocks the sure-hit, even Divine, but stronger domains wear it down (spec 10/12).
                 ServerTechniques.drainSimpleDomain(sp, DomainRules.simpleDomainDrainTicks(a.grade));
+                ServerAdvancements.award(sp, "the_art_of_defense");
                 com.jjkmod.server.Fx.send(a.level, ParticleTypes.ENCHANT, sp.getX(), sp.getY() + 1, sp.getZ(), 10, 0.6, 0.6, 0.6, 0.2);
                 continue;
             }

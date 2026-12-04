@@ -99,8 +99,10 @@ public final class ServerHardcore {
         }
         d.hardcoreOffer = false;
         JjkMod.LOGGER.info("{} unlocked Hardcore", p.getGameProfile().name());
+        ServerAdvancements.fire(p, "a_new_beginning"); // only reachable legitimately (a Dragon win as the God)
         p.displayClientMessage(Component.translatable("jjkmod.hardcore.unlocked"), false);
         PacketHelper.send(p, new Payloads.DivineScene("hardcore_ok"));
+        ServerVoice.play(p, "hardcore_tagline");
         ServerProgression.sync(p);
         return true;
     }

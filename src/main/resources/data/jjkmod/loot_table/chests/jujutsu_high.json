@@ -206,6 +206,42 @@
                                           "weight":  1
                                       }
                                   ]
+                  },
+                  {
+                      "rolls":  1,
+                      "conditions":  [
+                                         {
+                                             "condition":  "minecraft:random_chance",
+                                             "chance":  0.2
+                                         }
+                                     ],
+                      "entries":  [
+                                      {
+                                          "type":  "minecraft:item",
+                                          "name":  "jjkmod:vow_glass_cannon",
+                                          "weight":  1
+                                      },
+                                      {
+                                          "type":  "minecraft:item",
+                                          "name":  "jjkmod:vow_energy_sacrifice",
+                                          "weight":  1
+                                      },
+                                      {
+                                          "type":  "minecraft:item",
+                                          "name":  "jjkmod:vow_last_stand",
+                                          "weight":  1
+                                      },
+                                      {
+                                          "type":  "minecraft:item",
+                                          "name":  "jjkmod:vow_domain_specialist",
+                                          "weight":  1
+                                      },
+                                      {
+                                          "type":  "minecraft:item",
+                                          "name":  "jjkmod:vow_maximum_output",
+                                          "weight":  1
+                                      }
+                                  ]
                   }
               ]
 }

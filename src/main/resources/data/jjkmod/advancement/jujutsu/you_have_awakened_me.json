@@ -1,0 +1,32 @@
+{
+    "parent":  "jjkmod:jujutsu/the_collector",
+    "display":  {
+                    "icon":  {
+                                 "id":  "jjkmod:divine_token",
+                                 "count":  1
+                             },
+                    "title":  {
+                                  "translate":  "advancements.jjkmod.you_have_awakened_me.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.jjkmod.you_have_awakened_me.description"
+                                    },
+                    "frame":  "challenge",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  true
+                },
+    "criteria":  {
+                     "event":  {
+                                   "trigger":  "jjkmod:event",
+                                   "conditions":  {
+                                                      "event":  "you_have_awakened_me"
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "event"
+                         ]
+                     ]
+}

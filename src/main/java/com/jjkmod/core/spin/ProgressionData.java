@@ -19,7 +19,7 @@ public final class ProgressionData {
      *  v6: Mahoraga ritual and missions. v7: admin-guaranteed next spin.
      *  v8: Creative test finger count. v9: God Ascension.
      *  v10: Hardcore offer and admin-assisted flag. v11: God's second (off-hand) channel. */
-    public static final int SCHEMA_VERSION = 11;
+    public static final int SCHEMA_VERSION = 12;
 
     public int schemaVersion = SCHEMA_VERSION;
 
@@ -119,6 +119,18 @@ public final class ProgressionData {
     // ---- v11
     /** God of Jujutsu's second channel: the innate whose one-handed signs the off hand makes (godChannel = dominant). */
     public String godChannelOff;
+
+    // v12: Binding Vows (spec 18)
+    /** Vows learned from scrolls (earned). */
+    public Set<String> vowsKnown = new LinkedHashSet<>();
+    /** Vows currently sworn (earned). */
+    public Set<String> vows = new LinkedHashSet<>();
+    /** Game tick each earned vow was sworn (for the minimum hold before breaking). */
+    public Map<String, Long> vowSince = new LinkedHashMap<>();
+    /** After breaking a vow, no vow may be sworn until this tick. */
+    public long vowLockUntil;
+    /** Vows sworn in Creative (tests only; cleared on leaving Creative). */
+    public Set<String> creativeVows = new LinkedHashSet<>();
 
     public ProgressionData copy() {
         ProgressionData c = new ProgressionData();

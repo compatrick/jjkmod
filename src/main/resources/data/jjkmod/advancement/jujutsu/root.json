@@ -1,0 +1,31 @@
+{
+    "display":  {
+                    "icon":  {
+                                 "id":  "jjkmod:divine_token",
+                                 "count":  1
+                             },
+                    "title":  {
+                                  "translate":  "advancements.jjkmod.root.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancements.jjkmod.root.description"
+                                    },
+                    "frame":  "task",
+                    "background":  "minecraft:gui/advancements/backgrounds/end",
+                    "show_toast":  false,
+                    "announce_to_chat":  false
+                },
+    "criteria":  {
+                     "event":  {
+                                   "trigger":  "jjkmod:event",
+                                   "conditions":  {
+                                                      "event":  "root"
+                                                  }
+                               }
+                 },
+    "requirements":  [
+                         [
+                             "event"
+                         ]
+                     ]
+}

@@ -95,6 +95,11 @@ public final class ServerTechniques {
         if (RCT.equals(id) && ServerToji.onRct(p)) return TechniqueService.CastCheck.OK;
         long now = now(p);
         ProgressionData d = ServerProgression.data(p);
+        // Binding Vow "Last Stand": no Reverse Cursed Technique while it is sworn (spec 18).
+        if (RCT.equals(id) && !com.jjkmod.core.vow.VowRules.rctAllowed(d, mode == CursedEnergy.Mode.CREATIVE)) {
+            p.displayClientMessage(Component.translatable("jjkmod.vow.rct_forbidden"), true);
+            return TechniqueService.CastCheck.UNAVAILABLE;
+        }
         boolean practice = TrainingManager.inSession(p);
         double max = ServerProgression.SERVICE.maxEnergy(d, mode == CursedEnergy.Mode.CREATIVE);
         TechniqueService.CastCheck check = SERVICE.check(d, id, mode, practice, now, max);
@@ -245,6 +250,8 @@ public final class ServerTechniques {
         BlackFlashWindow.Result r = w.strike(now);
         if (r == BlackFlashWindow.Result.BLACK_FLASH) {
             blackFlashHit.put(p.getUUID(), now);
+            ServerAdvancements.award(p, "black_flash");
+            ServerVoice.play(p, "black_flash");
             Entity target = e.getTarget();
             com.jjkmod.server.Fx.send(p.level(), ParticleTypes.SQUID_INK, target.getX(), target.getY() + target.getBbHeight() / 2,
                     target.getZ(), 30, 0.3, 0.3, 0.3, 0.15);

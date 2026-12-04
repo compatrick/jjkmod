@@ -124,7 +124,9 @@ public final class ServerPurple {
                 return false;
             }
         }
-        charges.put(p.getUUID(), new Charge(tutorial, mode, now, tutorial ? Purple200.TUTORIAL_CHARGE_TICKS : Purple200.chargeTicks(mode)));
+        // Binding Vow "Maximum Output": a longer charge for a stronger blast (never in the Toji tutorial).
+        double chargeFactor = tutorial ? 1 : com.jjkmod.core.vow.VowRules.chargeFactor(ServerProgression.data(p), mode == CursedEnergy.Mode.CREATIVE);
+        charges.put(p.getUUID(), new Charge(tutorial, mode, now, tutorial ? Purple200.TUTORIAL_CHARGE_TICKS : (int) Math.round(Purple200.chargeTicks(mode) * chargeFactor)));
         p.level().playSound(null, p.blockPosition(), com.jjkmod.registry.ModSounds.PURPLE_CHARGE.get(), SoundSource.PLAYERS, 1.5f, 0.5f);
         p.displayClientMessage(Component.translatable("jjkmod.purple.start"), true);
         return true;
@@ -136,6 +138,7 @@ public final class ServerPurple {
         Vec3 from = p.getEyePosition();
         Vec3 dir = p.getLookAngle().normalize();
         level.playSound(null, p.blockPosition(), com.jjkmod.registry.ModSounds.PURPLE_RELEASE.get(), SoundSource.PLAYERS, 3f, 0.5f);
+        ServerVoice.play(p, "hollow_purple");
         // The beam: a white core with a swirling purple shell.
         for (int i = 2; i < 80; i += 2) {
             Vec3 at = from.add(dir.scale(i));
@@ -158,12 +161,17 @@ public final class ServerPurple {
         int radius = Purple200.radius(c.mode, ServerSettings.purpleCreativeRadius());
         HitResult hit = level.clip(new ClipContext(from, from.add(dir.scale(160)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
         Vec3 impact = hit.getType() == HitResult.Type.MISS ? from.add(dir.scale(160)) : hit.getLocation();
-        detonate(p, level, impact, radius);
+        detonate(p, level, impact, radius, com.jjkmod.core.vow.VowRules.chargedDamageFactor(d, c.mode == CursedEnergy.Mode.CREATIVE));
+        if (c.mode != CursedEnergy.Mode.CREATIVE) ServerAdvancements.award(p, "two_hundred_percent");
         PacketHelper.send(p, new Payloads.ChallengeStatus("purple", "released", 100, 0));
     }
 
     /** Damage (respecting PvP) and the queued crater. */
     static void detonate(ServerPlayer p, ServerLevel level, Vec3 impact, int radius) {
+        detonate(p, level, impact, radius, 1);
+    }
+
+    static void detonate(ServerPlayer p, ServerLevel level, Vec3 impact, int radius, double damageFactor) {
         com.jjkmod.server.Fx.send(level, ParticleTypes.EXPLOSION_EMITTER, impact.x, impact.y, impact.z, 6, radius / 6.0, radius / 6.0, radius / 6.0, 0);
         com.jjkmod.server.Fx.send(level, net.minecraft.core.particles.ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFFFFF), impact.x, impact.y, impact.z, 3, 0, 0, 0, 0);
         com.jjkmod.server.Fx.send(level, new DustParticleOptions(0x9B30FF, 4f), impact.x, impact.y, impact.z, 400, radius / 3.0, radius / 3.0, radius / 3.0, 0);
@@ -172,7 +180,7 @@ public final class ServerPurple {
         for (LivingEntity t : level.getEntitiesOfClass(LivingEntity.class, new AABB(BlockPos.containing(impact)).inflate(radius))) {
             if (t == p) continue;
             if (t instanceof Player && !pvp) continue;
-            double dmg = Purple200.damageAt(t.position().distanceTo(impact), radius);
+            double dmg = Purple200.damageAt(t.position().distanceTo(impact), radius) * damageFactor;
             if (dmg > 0) t.hurtServer(level, level.damageSources().indirectMagic(p, p), (float) dmg);
         }
         if (ServerSettings.purpleTerrain()) craters.add(new Crater(level, BlockPos.containing(impact), radius, p.getUUID()));

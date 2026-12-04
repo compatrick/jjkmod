@@ -77,6 +77,7 @@ public final class ServerVessel {
         switch (out) {
             case ACCEPTED -> {
                 p.displayClientMessage(Component.translatable("jjkmod.vessel.accepted"), false);
+                ServerVoice.play(p, "vessel_accept");
                 p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.WITHER_SPAWN, SoundSource.PLAYERS, 0.5f, 1.4f);
                 JjkMod.LOGGER.info("{} became Sukuna's Vessel{}", p.getGameProfile().name(), mode == CursedEnergy.Mode.CREATIVE ? " (Creative test)" : "");
             }
@@ -87,6 +88,8 @@ public final class ServerVessel {
             case FINGER_ADDED -> p.displayClientMessage(Component.translatable("jjkmod.vessel.finger_added",
                     VesselRules.fingersEaten(d, mode == CursedEnergy.Mode.CREATIVE), VesselRules.MAX_FINGERS), true);
             case OVERLOAD -> {
+                ServerAdvancements.awardAs(p, "too_much_power", mode);
+                ServerVoice.play(p, "vessel_overload");
                 p.displayClientMessage(Component.translatable("jjkmod.vessel.overload", (d.overloadUntil - now) / 20), false);
                 ServerAbilities.applyStats(p, true);
             }
@@ -113,6 +116,7 @@ public final class ServerVessel {
             ItemEntity drop = new ItemEntity(p.level(), p.getX(), p.getY() + 1, p.getZ(), new ItemStack(ModContent.SUKUNA_FINGER.get()));
             p.level().addFreshEntity(drop);
             p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, VesselRules.EXTRACTION_WEAKNESS_TICKS, 0));
+            ServerAdvancements.award(p, "not_today");
             p.displayClientMessage(Component.translatable("jjkmod.vessel.extracted"), false);
             PacketHelper.send(p, new Payloads.VesselEvent("extracted", 0));
             ServerProgression.sync(p);
