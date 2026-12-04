@@ -118,6 +118,14 @@ public final class JjkGameTests {
         TESTS.put("sound_events_registered", Phase9Tests::soundEventsRegistered);
         TESTS.put("form_mirrored_for_other_clients", Phase9Tests::formMirroredForOtherClients);
         TESTS.put("domain_set_piece_follows_the_domain", Phase9Tests::domainSetPieceFollowsTheDomain);
+        // Phase 10: multiplayer and release.
+        TESTS.put("request_flood_is_rate_limited", Phase10Tests::requestFloodIsRateLimited);
+        TESTS.put("dead_players_cannot_act", Phase10Tests::deadPlayersCannotAct);
+        TESTS.put("forged_requests_are_harmless", Phase10Tests::forgedRequestsAreHarmless);
+        TESTS.put("oversized_packets_are_refused", Phase10Tests::oversizedPacketsAreRefused);
+        TESTS.put("admin_commands_need_operator", Phase10Tests::adminCommandsNeedOperator);
+        TESTS.put("fifty_block_blast_stays_within_tick_budget", Phase10Tests::fiftyBlockBlastStaysWithinTickBudget);
+        MAX_TICKS.put("fifty_block_blast_stays_within_tick_budget", 600);
         MAX_TICKS.put("domain_sure_hit_and_simple_domain", 80);
         MAX_TICKS.put("domain_clash_higher_grade_wins", 100);
         MAX_TICKS.put("domain_tie_stability_fight", 100);

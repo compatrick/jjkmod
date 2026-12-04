@@ -21,8 +21,40 @@ been verified on a headset, and no Phase 2–4 screen has been opened in a live 
 | 7 | God of Jujutsu unlock and powers, Full God, Fox Charm, Divine/Mortal Ascension | **Done. Automated tests pass; in-game playtest needed.** |
 | 8 | Secret Hardcore: Dragon verdict, credits, eligibility outside worlds, hidden option, no Creative escape | **Done. Automated tests pass; in-game playtest needed.** |
 | 9 | Graphics presets, comfort (reduced flashes), original 3D enemy models and skins, Full God regalia, Fox Spirit model, Sukuna/Heian markings and four arms, set pieces for all 12 domains (incl. Throne of Eternity), 3D Divine Sword, sound events with subtitles | **Mostly done. Automated tests and model previews pass; in-game/VR look not yet checked.** Sukuna/Heian markings and Heian's four arms done. Still missing: voice lines (need a voice actor) |
-| 10 | Multiplayer and release | Not started |
+| 10 | Multiplayer and release: request rate limits, packet/permission tests, frozen save-migration fixtures, 50-block blast time budget, verified jar, real dedicated-server install test | **Done. Automated tests pass (CI); multiplayer playtest with real players and a headset still needed.** Open: Hardcore eligibility on multiplayer servers (spec: TBD), release version/publishing |
 
+## Phase 10: multiplayer and release (D-089)
+
+Exit test (spec 21): dedicated server tests, permission/packet tests, save migrations, performance under 50-block
+blasts, installable jar.
+
+- [x] **Dedicated server:** every GameTest runs on a dedicated server (`gradlew runGameTestServer`), including the check
+  that no client or VR class loads there. CI also runs `scripts/server-smoke-test.sh`: it installs a real NeoForge
+  server with the official installer, adds only the built jar, boots a fresh world, runs a mod command from the console
+  and stops cleanly, failing on any error from the mod.
+- [x] **Packets:** every client request goes through one gate (`ServerProgression.receive`): dead and spectating players
+  can't act; each player and request kind has a token bucket (burst 20, 10 a second, far above human pace); excess is
+  dropped and logged. Tests: flood cut to the burst, dead player blocked, forged requests (God channels without God,
+  awakening other innates, unknown ids/actions, forged missions, garbage preferences) change nothing, 5000-character
+  arguments refused by the codecs in both directions.
+- [x] **Permissions:** all `/jujutsu` commands need game-master level and are audit-logged; a test runs five admin
+  commands as a non-operator (all refused) and one as an operator (works).
+- [x] **Save migrations:** frozen saves for every past schema (v0 to v10) in `src/test/resources/saves`; each loads into
+  v11 with collection, pity, spins, duplicates, capacity, techniques, training records, Restriction access, fingers
+  and missions intact, Creative progress still separate, and stays unchanged after a second load. A test forces a new
+  fixture whenever the schema version goes up. Saves from a newer mod are refused, not overwritten.
+- [x] **50-block blast:** the 200% Purple crater now has a time budget as well as a cell budget (default 10 ms of each
+  50 ms tick, `/jujutsu purple millis_per_tick`). Test: a radius-50 crater (1.03 million cells) through a solid stone
+  ball finished in 12 ticks with the worst tick at 11.6 ms (local run, 2026-12-03).
+- [x] **Installable jar:** `gradlew verifyJar` (part of `build`) checks metadata and version, classes, assets, data, the
+  mixin config, optional Vivecraft, and that development-only preview code isn't shipped. `jjkmod-0.1.0.jar`, 915 KB.
+- [x] README: player and server install, server settings, multiplayer notes, release checks.
+- [ ] Multiplayer playtest with several real players (domains clashing, forms seen by others, missions) and a headset.
+  **Needs people.**
+- [ ] Hardcore eligibility on multiplayer servers: the spec leaves the admission architecture TBD. **Creator decision.**
+
+Commands and results (2026-12-03, local): `gradlew build` (unit tests 308, verifyJar OK), `gradlew runGameTestServer`
+("All 68 required tests passed"), `gradlew modelPreview` (OK). The server smoke test runs on CI (Linux).
 ## Phase 4 checklist
 
 - [x] Ability sheets for all 36 innates except God (119 abilities), each with a name, description, effects, cost, cooldown and sign. God channels any innate.

@@ -31,6 +31,8 @@ public final class ServerSettings {
         public Boolean purpleTerrain;
         /** Blocks removed per tick by a 200% Purple crater (server limit). */
         public Integer purpleBlocksPerTick;
+        /** Server-thread time a 200% Purple crater may use per tick, in milliseconds (keeps big blasts lag-free). */
+        public Integer purpleMillisPerTick;
         public Boolean missionsEnabled;
         /** Spec 9: Divine Ascension switches to Creative only when the server explicitly permits it. Default false. */
         public Boolean divineAscensionCreative;
@@ -51,6 +53,7 @@ public final class ServerSettings {
     public static int mahoragaCreativeChance() { return values.mahoragaCreativeChance == null ? 100 : values.mahoragaCreativeChance; }
     public static int purpleCreativeRadius() { return values.purpleCreativeRadius == null ? 50 : values.purpleCreativeRadius; }
     public static boolean purpleTerrain() { return values.purpleTerrain == null || values.purpleTerrain; }
+    public static int purpleMillisPerTick() { return values.purpleMillisPerTick == null ? 10 : values.purpleMillisPerTick; }
     public static int purpleBlocksPerTick() { return values.purpleBlocksPerTick == null ? 60_000 : values.purpleBlocksPerTick; }
     public static boolean missionsEnabled() { return values.missionsEnabled == null || values.missionsEnabled; }
     public static boolean divineAscensionCreative() { return values.divineAscensionCreative != null && values.divineAscensionCreative; }

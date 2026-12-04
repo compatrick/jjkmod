@@ -27,6 +27,17 @@ jobs:
       - name: Dedicated-server GameTests
         run: ./gradlew runGameTestServer
 
+      - name: Installable jar on a real dedicated server (official NeoForge installer)
+        run: bash scripts/server-smoke-test.sh
+
+      - name: Upload server log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-smoke-log
+          path: build/server-smoke/server.log
+          if-no-files-found: ignore
+
       - name: Upload mod jar
         uses: actions/upload-artifact@v4
         with:

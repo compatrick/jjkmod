@@ -264,3 +264,37 @@ tasks.register('modelPreview', JavaExec) {
     mainClass = 'com.jjkmod.preview.ModelPreview'
     workingDir = projectDir
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Release check (Phase 10): the built jar is installable: correct metadata with the real version, the mod's classes,
+// assets and data, the mixin config, and nothing that only belongs to development (model previews).
+def builtJar = tasks.named('jar').flatMap { it.archiveFile }
+def expectedVersion = project.mod_version
+tasks.register('verifyJar') {
+    group = 'verification'
+    description = 'Checks that the built mod jar is complete and installable.'
+    dependsOn 'jar'
+    inputs.file(builtJar)
+    doLast {
+        def f = builtJar.get().asFile
+        def zip = new java.util.zip.ZipFile(f)
+        try {
+            def names = zip.entries().collect { it.name } as Set
+            def need = ['META-INF/neoforge.mods.toml', 'com/jjkmod/JjkMod.class', 'com/jjkmod/JjkModClient.class',
+                        'assets/jjkmod/lang/en_us.json', 'assets/jjkmod/sounds.json', 'data/jjkmod/jujutsu/domains.json',
+                        'data/jjkmod/jujutsu/abilities.json', 'assets/jjkmod/textures/entity/god_regalia.png']
+            def missing = need.findAll { !names.contains(it) }
+            if (!missing.isEmpty()) throw new GradleException("jar is missing: ${missing}")
+            if (!names.any { it.endsWith('.mixins.json') }) throw new GradleException('jar has no mixin config')
+            if (names.any { it.startsWith('com/jjkmod/preview/') }) throw new GradleException('development-only preview classes leaked into the jar')
+            def toml = zip.getInputStream(zip.getEntry('META-INF/neoforge.mods.toml')).text
+            if (toml.contains('${')) throw new GradleException('mods.toml has unexpanded placeholders')
+            if (!toml.contains("version=\"${expectedVersion}\"")) throw new GradleException("mods.toml version is not ${expectedVersion}")
+            if (!(toml =~ /modId="vivecraft"\s+type="optional"/)) throw new GradleException('Vivecraft must stay an optional dependency')
+            println "verifyJar: ${f.name} OK (${names.size()} entries, ${(f.length() / 1024) as int} KB)"
+        } finally {
+            zip.close()
+        }
+    }
+}
+tasks.named('build') { dependsOn 'verifyJar' }

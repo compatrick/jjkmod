@@ -4,21 +4,34 @@ A Jujutsu Kaisen-inspired Minecraft mod for **NeoForge 1.21.11**, built around h
 collectible innate techniques. It plays with keyboard/mouse, and with VR controllers through
 [Vivecraft](https://modrinth.com/mod/vivecraft).
 
-> **Status: early development (Phase 4 of 10).** Currently included: input framework and full onboarding, the innate
-> spinner and collection, the cursed-energy bar, six universal techniques with scroll training, abilities for every
-> innate (119), transformations (Sukuna, Heian, Fox, Mahoraga, Amber), Heavenly Restriction, four cursed tools, the
-> Hand Sign Guide, and Creative "Awaken" buttons for God of Jujutsu and Fox Spirit. Domains, structures and bosses
-> come in later phases. See
-> [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md).
+> **Status: release candidate (all 10 phases implemented, version 0.1.0).** Spinner and collection of 37 innates,
+> cursed energy, universal techniques with scroll training, 119 abilities, transformations (Sukuna, Heian, Fox, Mahoraga,
+> Amber, Full God), Heavenly Restriction, cursed tools, structures, missions, Disaster Curses, Toji and Mahoraga,
+> 12 Domain Expansions with clashes, the God of Jujutsu and Ascensions, secret Hardcore, original 3D models, graphics
+> presets and comfort options. Automated tests cover the rules, a dedicated server and the installed jar. **Playtesting
+> in VR is still in progress**: see [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md) for what has been checked on a
+> headset.
 >
-> **Hand-sign recognition needs finger tracking, which Vivecraft doesn't currently provide**
-> ([D-003](docs/DECISIONS.md)). VR players use controller mode for now.
-
+> Hand signs need optical hand tracking (for example a Quest through SteamVR) with Vivecraft; the mod adds SteamVR's
+> hand-skeleton actions itself ([D-051](docs/DECISIONS.md)). Without hand tracking, everything works from controllers
+> and menus.
 ## Install (players)
 1. Install Minecraft **1.21.11** with **NeoForge 21.11.48** or newer.
 2. Put `jjkmod-<version>.jar` in your `mods` folder.
 3. Optional, for VR: install **Vivecraft 1.21.11 (NeoForge)** 1.3.15 or newer. In Vivecraft's controller bindings,
    bind **Jujutsu Menu** to **Grip**.
+
+## Install (servers)
+1. Install a **NeoForge 21.11.48+** dedicated server (the NeoForge installer's *Install server* option).
+2. Put the same `jjkmod-<version>.jar` in the server's `mods` folder. Vivecraft is not needed on the server.
+3. Every player needs the mod too (same version). Progression, cooldowns and unlocks are decided by the server only.
+
+Server settings are saved per world as `<world>/jjkmod_server.json` and are changed live with the admin commands
+below: 200% Purple terrain damage, its blocks-per-tick and milliseconds-per-tick limits (a 50-block blast is
+spread over ticks to keep the server smooth), Creative blast radius, Vessel/Mahoraga odds, missions on/off, and whether
+Divine Ascension may switch a player to Creative (off by default). PvP follows the server's own `pvp` setting.
+Clients that flood requests are rate-limited (logged). Hardcore eligibility is stored per installation in
+`jjkmod/hardcore_eligibility.json`, outside any world.
 
 ## Controls
 | Action | Keyboard/mouse | VR controller |
@@ -44,7 +57,7 @@ collectible innate techniques. It plays with keyboard/mouse, and with VR control
 Admin commands (gamemaster permission, audit-logged): `/jujutsu progression get|reset <players>`,
 `/jujutsu energy fill <players>`, `/jujutsu spinner guarantee <players> <innate>` (next spin lands on that innate, once),
 `/jujutsu spinner clear|get <players>`, `/jujutsu vessel chance|get|reset`, `/jujutsu mahoraga chance|creative_chance|get|reset`,
-`/jujutsu purple creative_radius|terrain|blocks_per_tick`, `/jujutsu missions enabled|cancel`, `/jujutsu challenge end <players>`,
+`/jujutsu purple creative_radius|terrain|blocks_per_tick|millis_per_tick`, `/jujutsu god ascension_creative`, `/jujutsu missions enabled|cancel`, `/jujutsu challenge end <players>`,
 `/jujutsu structure <kind>`.
 
 ## Develop
@@ -55,7 +68,13 @@ gradlew.bat build              # compile, run unit tests, build build/libs/jjkmo
 gradlew.bat test               # unit tests only (gesture/locomotion/calibration/tutorial core)
 gradlew.bat runGameTestServer  # headless dedicated-server integration tests
 gradlew.bat runClient          # launch a dev client with the mod
+gradlew.bat verifyJar          # check the built jar is complete (also part of build)
+gradlew.bat modelPreview       # render every 3D model to build/model-previews/ without launching the game
+scripts/server-smoke-test.sh   # (Linux/CI) install a real NeoForge server, add the jar, boot, run a command, stop
 ```
+
+CI (GitHub Actions) runs the build, the unit tests, the GameTests and the server smoke test on every push, and keeps
+the jar as a build artifact.
 
 In IntelliJ, open the folder as a Gradle project and set the Gradle JVM to Java 21.
 
@@ -67,6 +86,8 @@ Vivecraft fail with `Could not initialize class ...GraphicsHelper` ([D-015](docs
 - `com.jjkmod.core.*`: platform-independent logic (no Minecraft imports), fully unit tested
 - `com.jjkmod.client.*`: client-only integration (screens, HUD, Vivecraft adapter). Never loaded on servers.
 - `com.jjkmod.gametest`: in-game GameTests
+- `src/preview`: the model preview tool (not shipped)
+- `src/test/resources/saves`: frozen saves from every past schema version; they must keep loading
 - `src/main/resources/assets/jjkmod/gestures/`: the data-driven gesture registry (JSON). It drives gameplay,
   tutorials and the Hand Sign Guide.
 - `docs/`: design spec, reference art and decision log

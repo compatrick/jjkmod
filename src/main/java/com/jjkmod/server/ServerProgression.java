@@ -60,14 +60,14 @@ public final class ServerProgression {
 
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar r = event.registrar("1");
-        r.playToServer(Payloads.SpinRequest.TYPE, Payloads.SpinRequest.CODEC, (p, ctx) -> handle(ctx, ServerProgression::handleSpin));
-        r.playToServer(Payloads.EquipRequest.TYPE, Payloads.EquipRequest.CODEC, (p, ctx) -> handle(ctx, sp -> handleEquip(sp, p.innateId())));
-        r.playToServer(Payloads.TargetRequest.TYPE, Payloads.TargetRequest.CODEC, (p, ctx) -> handle(ctx, sp -> handleTarget(sp, p.innateId())));
-        r.playToServer(Payloads.FocusRequest.TYPE, Payloads.FocusRequest.CODEC, (p, ctx) -> handle(ctx, sp -> focusInput.put(sp.getUUID(), p.focusing())));
-        r.playToServer(Payloads.CastRequest.TYPE, Payloads.CastRequest.CODEC, (p, ctx) -> handle(ctx, sp -> ServerTechniques.cast(sp, p.techniqueId())));
-        r.playToServer(Payloads.TrainingRequest.TYPE, Payloads.TrainingRequest.CODEC, (p, ctx) -> handle(ctx, sp -> handleTraining(sp, p)));
-        r.playToServer(Payloads.TutorialPulse.TYPE, Payloads.TutorialPulse.CODEC, (p, ctx) -> handle(ctx, ServerProgression::handlePulse));
-        r.playToServer(Payloads.AbilityRequest.TYPE, Payloads.AbilityRequest.CODEC, (p, ctx) -> handle(ctx, sp -> ServerAbilities.handleRequest(sp, p.action(), p.arg())));
+        r.playToServer(Payloads.SpinRequest.TYPE, Payloads.SpinRequest.CODEC, (p, ctx) -> handle(ctx, "spin", ServerProgression::handleSpin));
+        r.playToServer(Payloads.EquipRequest.TYPE, Payloads.EquipRequest.CODEC, (p, ctx) -> handle(ctx, "equip", sp -> handleEquip(sp, p.innateId())));
+        r.playToServer(Payloads.TargetRequest.TYPE, Payloads.TargetRequest.CODEC, (p, ctx) -> handle(ctx, "target", sp -> handleTarget(sp, p.innateId())));
+        r.playToServer(Payloads.FocusRequest.TYPE, Payloads.FocusRequest.CODEC, (p, ctx) -> handle(ctx, "focus", sp -> focusInput.put(sp.getUUID(), p.focusing())));
+        r.playToServer(Payloads.CastRequest.TYPE, Payloads.CastRequest.CODEC, (p, ctx) -> handle(ctx, "cast", sp -> ServerTechniques.cast(sp, p.techniqueId())));
+        r.playToServer(Payloads.TrainingRequest.TYPE, Payloads.TrainingRequest.CODEC, (p, ctx) -> handle(ctx, "training", sp -> handleTraining(sp, p)));
+        r.playToServer(Payloads.TutorialPulse.TYPE, Payloads.TutorialPulse.CODEC, (p, ctx) -> handle(ctx, "pulse", ServerProgression::handlePulse));
+        r.playToServer(Payloads.AbilityRequest.TYPE, Payloads.AbilityRequest.CODEC, (p, ctx) -> handle(ctx, "ability:" + p.action(), sp -> ServerAbilities.handleRequest(sp, p.action(), p.arg())));
         // Client handlers are registered separately on the client (JjkModClient) so servers never load client code.
         r.playToClient(Payloads.ProgressionSync.TYPE, Payloads.ProgressionSync.CODEC);
         r.playToClient(Payloads.SpinResult.TYPE, Payloads.SpinResult.CODEC);
@@ -120,9 +120,42 @@ public final class ServerProgression {
         return combat != null && p.level().getGameTime() - combat < ticks;
     }
 
-    private static void handle(IPayloadContext ctx, java.util.function.Consumer<ServerPlayer> action) {
-        if (ctx.player() instanceof ServerPlayer sp) action.accept(sp);
+    private static void handle(IPayloadContext ctx, String kind, java.util.function.Consumer<ServerPlayer> action) {
+        if (ctx.player() instanceof ServerPlayer sp) receive(sp, kind, () -> action.accept(sp));
     }
+
+    /**
+     * Every request from a client passes through here (spec 20: never trust the client, validate input rates). Dead and
+     * spectating players can't act (they may still send display preferences). Each player and request kind has a token
+     * bucket: a burst of {@link #REQUEST_BURST}, refilling {@link #REQUEST_PER_SECOND} a second, far above human pace.
+     * Excess requests are dropped and logged (at most once a minute). Each request's own handler still validates
+     * ownership, mode, cost and cooldown. Returns whether the request was run.
+     */
+    public static boolean receive(ServerPlayer sp, String kind, Runnable action) {
+        if (!mayAct(sp, kind)) return false;
+        if (!LIMITER.allow(sp.getUUID() + ":" + kind, sp.level().getGameTime())) {
+            long now = System.currentTimeMillis();
+            if (now - lastRateLog > 60_000) {
+                lastRateLog = now;
+                JjkMod.LOGGER.warn("Dropping requests over the rate limit ({} so far, latest: {} from {})",
+                        LIMITER.takeDropped(), kind, sp.getGameProfile().name());
+            }
+            return false;
+        }
+        action.run();
+        return true;
+    }
+
+    /** Preferences are always accepted; gameplay requests only from living, non-spectating players. */
+    public static boolean mayAct(ServerPlayer sp, String kind) {
+        if ("ability:fx_prefs".equals(kind)) return true;
+        return sp.isAlive() && !sp.isSpectator();
+    }
+
+    public static final int REQUEST_BURST = 20;
+    public static final int REQUEST_PER_SECOND = 10;
+    static final com.jjkmod.core.net.RequestLimiter LIMITER = new com.jjkmod.core.net.RequestLimiter(REQUEST_BURST, REQUEST_PER_SECOND);
+    private static long lastRateLog;
 
     // ------------------------------------------------------------------ public API (also used by commands/tests)
 
@@ -197,6 +230,7 @@ public final class ServerProgression {
     private static void onLogout(PlayerEvent.PlayerLoggedOutEvent e) {
         UUID id = e.getEntity().getUUID();
         lastSpinTick.remove(id);
+        LIMITER.forget(id + ":");
         lastCombatTick.remove(id);
         focusInput.remove(id);
         lastEnergySent.remove(id);

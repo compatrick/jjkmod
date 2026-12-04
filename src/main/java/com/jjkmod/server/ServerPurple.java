@@ -211,8 +211,37 @@ public final class ServerPurple {
         if (!craters.isEmpty()) carve(craters.get(0));
     }
 
+    /** Longest single tick a crater has spent carving since the last reset, in nanoseconds (performance tests). */
+    static long maxCarveNanos;
+    /** Ticks spent carving since the last reset. */
+    static int carveTicks;
+
+    public static long takeMaxCarveNanos() {
+        long n = maxCarveNanos;
+        maxCarveNanos = 0;
+        carveTicks = 0;
+        return n;
+    }
+
+    public static int carveTicks() {
+        return carveTicks;
+    }
+
+    /** Queues a crater directly (GameTests; the blast itself goes through detonate). */
+    public static void queueCrater(ServerLevel level, BlockPos center, int radius, UUID owner) {
+        craters.add(new Crater(level, center, radius, owner));
+    }
+
+    /**
+     * Carves the next part of a crater. Two limits per tick, whichever comes first: a number of cells scanned
+     * ({@code purpleBlocksPerTick}) and server-thread time ({@code purpleMillisPerTick}, default 10 ms of the 50 ms tick),
+     * so even a 50-block blast through solid stone never stalls the server; it just takes a few more ticks.
+     */
     private static void carve(Crater c) {
+        long start = System.nanoTime();
+        long deadline = start + ServerSettings.purpleMillisPerTick() * 1_000_000L;
         int budget = ServerSettings.purpleBlocksPerTick();
+        int edits = 0;
         int r = c.radius;
         long side = 2L * r + 1;
         long r2 = (long) r * r;
@@ -231,8 +260,12 @@ public final class ServerPurple {
             if (s.isAir() || s.getDestroySpeed(c.level, pos) < 0) continue;
             if (owner != null && c.level.getServer().isUnderSpawnProtection(c.level, pos, owner)) continue;
             c.level.setBlock(pos, air, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
+            if ((++edits & 63) == 0 && System.nanoTime() > deadline) break;
         }
         if (c.index >= c.total) craters.remove(c);
+        long spent = System.nanoTime() - start;
+        maxCarveNanos = Math.max(maxCarveNanos, spent);
+        carveTicks++;
     }
 
     /** GameTests: blocks still to scan in queued craters. */
