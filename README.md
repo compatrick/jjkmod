@@ -4,7 +4,7 @@ A Jujutsu Kaisen-inspired Minecraft mod for **NeoForge 1.21.11**, built around h
 collectible innate techniques. It plays with keyboard/mouse, and with VR controllers through
 [Vivecraft](https://modrinth.com/mod/vivecraft).
 
-> **Status: release candidate (all 10 phases implemented, version 0.1.0).** Spinner and collection of 37 innates,
+> **Version 1.0.0**: download it from [Releases](https://github.com/compatrick/jjkmod/releases). Spinner and collection of 37 innates,
 > cursed energy, universal techniques with scroll training, 119 abilities, transformations (Sukuna, Heian, Fox, Mahoraga,
 > Amber, Full God), Heavenly Restriction, cursed tools, structures, missions, Disaster Curses, Toji and Mahoraga,
 > 12 Domain Expansions with clashes, the God of Jujutsu and Ascensions, secret Hardcore, original 3D models, graphics
@@ -17,7 +17,7 @@ collectible innate techniques. It plays with keyboard/mouse, and with VR control
 > and menus.
 ## Install (players)
 1. Install Minecraft **1.21.11** with **NeoForge 21.11.48** or newer.
-2. Put `jjkmod-<version>.jar` in your `mods` folder.
+2. Download `jjkmod-<version>.jar` from [Releases](https://github.com/compatrick/jjkmod/releases) and put it in your `mods` folder.
 3. Optional, for VR: install **Vivecraft 1.21.11 (NeoForge)** 1.3.15 or newer. In Vivecraft's controller bindings,
    bind **Jujutsu Menu** to **Grip**.
 
@@ -31,7 +31,8 @@ below: 200% Purple terrain damage, its blocks-per-tick and milliseconds-per-tick
 spread over ticks to keep the server smooth), Creative blast radius, Vessel/Mahoraga odds, missions on/off, and whether
 Divine Ascension may switch a player to Creative (off by default). PvP follows the server's own `pvp` setting.
 Clients that flood requests are rate-limited (logged). Hardcore eligibility is stored per installation in
-`jjkmod/hardcore_eligibility.json`, outside any world.
+`jjkmod/hardcore_eligibility.json`, outside any world. On a server, one player unlocking Hardcore unlocks it for everyone
+there (players who join later too), and each player's own game remembers it.
 
 ## Controls
 | Action | Keyboard/mouse | VR controller |
@@ -77,7 +78,8 @@ gradlew.bat importVoiceLines -PvoiceDir="<folder>"  # add voice recordings (see 
 ```
 
 CI (GitHub Actions) runs the build, the unit tests, the GameTests and the server smoke test on every push, and keeps
-the jar as a build artifact.
+the jar as a build artifact. **Releasing:** set `mod_version` in `gradle.properties`, add `docs/release-notes/<version>.md`,
+then push a tag `v<version>`; the Release workflow re-runs every check and publishes the GitHub Release with the jar.
 
 In IntelliJ, open the folder as a Gradle project and set the Gradle JVM to Java 21.
 

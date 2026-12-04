@@ -131,6 +131,14 @@ public final class Payloads {
         @Override public Type<FormSync> type() { return TYPE; }
     }
 
+    /** Hardcore was unlocked on this server by {@code by}: every player gets it (D-093); the client records it locally. */
+    public record HardcoreShared(String by) implements CustomPacketPayload {
+        public static final Type<HardcoreShared> TYPE = typeOf("hardcore_shared");
+        public static final StreamCodec<ByteBuf, HardcoreShared> CODEC =
+                ByteBufCodecs.stringUtf8(64).map(HardcoreShared::new, HardcoreShared::by);
+        @Override public Type<HardcoreShared> type() { return TYPE; }
+    }
+
     /** Divine Token scene: "awaken" ("You have awakened me.") or "reject" ("So you do not choose me."). */
     public record DivineScene(String kind) implements CustomPacketPayload {
         public static final Type<DivineScene> TYPE = typeOf("divine_scene");

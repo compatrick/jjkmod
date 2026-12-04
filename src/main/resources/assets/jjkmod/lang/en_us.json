@@ -712,5 +712,7 @@
   "jjkmod.voice.domain_coffin_of_the_iron_mountain": "Caster: Domain Expansion: Coffin of the Iron Mountain.",
   "jjkmod.voice.domain_idle_death_gamble": "Caster: Domain Expansion: Idle Death Gamble.",
   "jjkmod.voice.domain_chimera_shadow_garden": "Caster: Domain Expansion: Chimera Shadow Garden.",
-  "jjkmod.voice.domain_horizon_of_the_captivating_skandha": "Caster: Domain Expansion: Horizon of the Captivating Skandha."
+  "jjkmod.voice.domain_horizon_of_the_captivating_skandha": "Caster: Domain Expansion: Horizon of the Captivating Skandha.",
+  "jjkmod.hardcore.shared": "%s defeated the Ender Dragon as the God of Jujutsu and unlocked Hardcore for everyone on this server.",
+  "jjkmod.hardcore.shared_local": "Hardcore is now unlocked in your game too (shared by %s). It appears when you create a world."
 }

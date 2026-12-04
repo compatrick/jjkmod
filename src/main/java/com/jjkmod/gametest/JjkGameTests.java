@@ -112,6 +112,13 @@ public final class JjkGameTests {
             }
         });
         TESTS.put("hardcore_no_creative_escape", Phase8Tests::noCreativeEscapeInHardcore);
+        TESTS.put("one_unlock_shares_hardcore_with_everyone", h -> {
+            try {
+                Phase8Tests.oneUnlockSharesHardcoreWithEveryone(h);
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+        });
         TESTS.put("end_transformation_button", Phase7Tests::endTransformationButton);
         TESTS.put("god_creative_progress", Phase7Tests::creativeProgressAwakensCreativeGod);
         TESTS.put("fx_presets_scale_per_player", Phase9Tests::presetsScaleParticlesPerPlayer);

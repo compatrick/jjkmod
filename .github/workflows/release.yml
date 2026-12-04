@@ -1,0 +1,56 @@
+name: Release
+
+# Pushing a tag like v1.0.0 builds, tests and publishes a GitHub Release with the mod jar.
+# The release is only created if every check passes.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Tag matches the mod version
+        run: |
+          VERSION=$(grep '^mod_version=' gradle.properties | cut -d= -f2 | tr -d '\r')
+          if [ "v$VERSION" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match mod_version $VERSION"; exit 1
+          fi
+          if [ ! -f "docs/release-notes/$VERSION.md" ]; then
+            echo "Missing docs/release-notes/$VERSION.md"; exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Build (compile, unit tests, jar check)
+        run: ./gradlew build
+
+      - name: Dedicated-server GameTests
+        run: ./gradlew runGameTestServer
+
+      - name: Installable jar on a real dedicated server
+        run: bash scripts/server-smoke-test.sh
+
+      - name: Publish the release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Jujutsu VR ${{ env.VERSION }}
+          body_path: docs/release-notes/${{ env.VERSION }}.md
+          files: build/libs/jjkmod-${{ env.VERSION }}.jar
+          fail_on_unmatched_files: true

@@ -21,7 +21,7 @@ been verified on a headset, and no Phase 2–4 screen has been opened in a live 
 | 7 | God of Jujutsu unlock and powers, Full God, Fox Charm, Divine/Mortal Ascension | **Done. Automated tests pass; in-game playtest needed.** |
 | 8 | Secret Hardcore: Dragon verdict, credits, eligibility outside worlds, hidden option, no Creative escape | **Done. Automated tests pass; in-game playtest needed.** |
 | 9 | Graphics presets, comfort (reduced flashes), original 3D enemy models and skins, Full God regalia, Fox Spirit model, Sukuna/Heian markings and four arms, set pieces for all 12 domains (incl. Throne of Eternity), 3D Divine Sword, sound events with subtitles | **Mostly done. Automated tests and model previews pass; in-game/VR look not yet checked.** Sukuna/Heian markings and Heian's four arms done. Still missing: voice lines (need a voice actor) |
-| 10 | Multiplayer and release: request rate limits, packet/permission tests, frozen save-migration fixtures, 50-block blast time budget, verified jar, real dedicated-server install test | **Done. Automated tests pass (CI); multiplayer playtest with real players and a headset still needed.** Open: Hardcore eligibility on multiplayer servers (spec: TBD), release version/publishing |
+| 10 | Multiplayer and release: request rate limits, packet/permission tests, frozen save-migration fixtures, 50-block blast time budget, verified jar, real dedicated-server install test | **Done; released as 1.0.0 on GitHub (D-094).** Hardcore on multiplayer: one unlocks it, all get it (D-093). Multiplayer playtest with real players and a headset still needed |
 
 ## Binding Vows, advancements, voice lines (D-090 to D-092)
 
@@ -66,7 +66,8 @@ blasts, installable jar.
 - [x] README: player and server install, server settings, multiplayer notes, release checks.
 - [ ] Multiplayer playtest with several real players (domains clashing, forms seen by others, missions) and a headset.
   **Needs people.**
-- [ ] Hardcore eligibility on multiplayer servers: the spec leaves the admission architecture TBD. **Creator decision.**
+- [x] Hardcore eligibility on multiplayer servers: one unlocks it, all get it (creator decision, D-093). Tests: 1 unit, 1 GameTest.
+- [x] Release 1.0.0 published by the tag-triggered Release workflow (D-094).
 
 Commands and results (2026-12-03, local): `gradlew build` (unit tests 308, verifyJar OK), `gradlew runGameTestServer`
 ("All 68 required tests passed"), `gradlew modelPreview` (OK). The server smoke test runs on CI (Linux).

@@ -68,6 +68,7 @@ public final class ClientProgression {
         event.register(Payloads.ChallengeStatus.TYPE, (msg, ctx) -> com.jjkmod.client.ClientChallenge.update(msg));
         event.register(Payloads.MissionBoard.TYPE, (msg, ctx) ->
                 Minecraft.getInstance().setScreen(new com.jjkmod.client.screen.MissionBoardScreen(msg.data())));
+        event.register(Payloads.HardcoreShared.TYPE, (msg, ctx) -> com.jjkmod.JjkModClient.recordSharedHardcore(msg.by()));
         event.register(Payloads.FormSync.TYPE, (msg, ctx) -> com.jjkmod.client.ClientForms.set(msg.entityId(), msg.form()));
         event.register(Payloads.DivineScene.TYPE, (msg, ctx) -> {
             switch (msg.kind()) {

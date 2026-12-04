@@ -138,10 +138,25 @@ public class JjkModClient {
         com.jjkmod.client.ClientChallenge.clear();
     }
 
+    /**
+     * Someone unlocked Hardcore on the server we're playing on: everyone gets it (D-093), so this installation records
+     * it for the local player and Hardcore appears when creating worlds here too.
+     */
+    public static void recordSharedHardcore(String by) {
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc.player == null || hardcoreUnlocked()) return;
+        var store = new com.jjkmod.core.hardcore.EligibilityStore(com.jjkmod.server.ServerHardcore.file());
+        var id = mc.getUser().getProfileId();
+        if (id != null && store.grant(id.toString(), mc.player.getGameProfile().name(), System.currentTimeMillis(), by == null ? "?" : by)) {
+            mc.player.displayClientMessage(net.minecraft.network.chat.Component.translatable("jjkmod.hardcore.shared_local", by), false);
+        }
+    }
+
     /** Hardcore eligibility of the local player (the same file the integrated server writes). */
     public static boolean hardcoreUnlocked() {
         var id = Minecraft.getInstance().getUser().getProfileId();
-        return id != null && new com.jjkmod.core.hardcore.EligibilityStore(com.jjkmod.server.ServerHardcore.file()).isEligible(id.toString());
+        var store = new com.jjkmod.core.hardcore.EligibilityStore(com.jjkmod.server.ServerHardcore.file());
+        return (id != null && store.isEligible(id.toString())) || store.anyUnlocked(); // one unlocks it, all get it (D-093)
     }
 
     private static void onScreenInit(ScreenEvent.Init.Post event) {

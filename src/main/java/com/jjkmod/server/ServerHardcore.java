@@ -51,10 +51,17 @@ public final class ServerHardcore {
     public static void register(IEventBus gameBus) {
         gameBus.addListener(ServerHardcore::onDeath);
         gameBus.addListener(ServerHardcore::onGameMode);
+        // Players joining later get the shared unlock too (D-093).
+        gameBus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent e) -> {
+            if (e.getEntity() instanceof ServerPlayer p && store().anyUnlocked() && !store().isEligible(p.getUUID().toString())) {
+                PacketHelper.send(p, new Payloads.HardcoreShared(store().firstUnlocker()));
+            }
+        });
     }
 
+    /** Eligible: unlocked by this player, or by anyone on this server/installation ("one unlocks it, all get it"). */
     public static boolean eligible(ServerPlayer p) {
-        return store().isEligible(p.getUUID().toString());
+        return store().isEligible(p.getUUID().toString()) || store().anyUnlocked();
     }
 
     private static void onDeath(LivingDeathEvent e) {
@@ -102,6 +109,12 @@ public final class ServerHardcore {
         ServerAdvancements.fire(p, "a_new_beginning"); // only reachable legitimately (a Dragon win as the God)
         p.displayClientMessage(Component.translatable("jjkmod.hardcore.unlocked"), false);
         PacketHelper.send(p, new Payloads.DivineScene("hardcore_ok"));
+        // Everyone gets it (D-093): tell every player online so their own game records it too.
+        for (ServerPlayer other : p.level().getServer().getPlayerList().getPlayers()) {
+            if (other == p) continue;
+            other.displayClientMessage(Component.translatable("jjkmod.hardcore.shared", p.getGameProfile().name()), false);
+            PacketHelper.send(other, new Payloads.HardcoreShared(p.getGameProfile().name()));
+        }
         ServerVoice.play(p, "hardcore_tagline");
         ServerProgression.sync(p);
         return true;

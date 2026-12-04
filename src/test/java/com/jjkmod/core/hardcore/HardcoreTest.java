@@ -80,6 +80,28 @@ class HardcoreTest {
     }
 
     @Test
+    void oneUnlocksItAndAllGetIt(@TempDir Path dir) {
+        Path f = dir.resolve("e.json");
+        EligibilityStore s = new EligibilityStore(f);
+        assertFalse(s.anyUnlocked());
+        assertTrue(s.grant("alice", "Alice", 100));
+        assertTrue(s.anyUnlocked(), "one player unlocking counts for everyone");
+        assertEquals("Alice", s.firstUnlocker());
+        // A shared unlock on another installation: eligible, credited, but not itself an "earned" unlock.
+        EligibilityStore bob = new EligibilityStore(dir.resolve("bob.json"));
+        assertTrue(bob.grant("bob", "Bob", 200, "Alice"));
+        assertTrue(bob.isEligible("bob"));
+        assertEquals("Alice", bob.sharedBy("bob"));
+        assertFalse(bob.anyUnlocked(), "a shared unlock doesn't make Bob's game an unlock source for others");
+        assertEquals("Alice", new EligibilityStore(dir.resolve("bob.json")).sharedBy("bob"), "kept after reload");
+        // Earning it later upgrades the record; a share never downgrades an earned one.
+        assertTrue(bob.grant("bob", "Bob", 300));
+        assertNull(bob.sharedBy("bob"));
+        assertTrue(bob.grant("bob", "Bob", 400, "Carol"));
+        assertNull(bob.sharedBy("bob"), "an earned unlock was downgraded to shared");
+    }
+
+    @Test
     void aCorruptEligibilityFileIsNeverOverwritten(@TempDir Path dir) throws Exception {
         Path f = dir.resolve("hardcore_eligibility.json");
         Files.writeString(f, "{ this is not json");
